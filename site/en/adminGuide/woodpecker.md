@@ -130,7 +130,7 @@ kubectl apply -f https://raw.githubusercontent.com/zilliztech/milvus-operator/ma
 
 ```
 
-This sample configures Woodpecker as the message queue and enables the Streaming Node. The first startup may take time to pull images; wait until all pods are ready:
+This sample configures Woodpecker as the message queue and enables the Streaming Node. To deploy a specific Milvus release (for example, `v{{var.milvus_release_version}}`), download `milvus_cluster_woodpecker.yaml` and set `spec.components.image` to `milvusdb/milvus:v{{var.milvus_release_version}}` before running `kubectl apply`. The first startup may take time to pull images; wait until all pods are ready:
 
 ```bash
 kubectl get pods
@@ -248,6 +248,7 @@ Woodpecker **service mode** is a **Milvus 3.0** feature. For distributed/cluster
 ```bash
 helm install my-release zilliztech/milvus \
   --set image.all.tag=v{{var.milvus_release_version}} \
+  --set pulsarv3.enabled=false \
   --set woodpecker.enabled=true \
   --set woodpecker.image.tag=v{{var.woodpecker_release_version}} \
   --set streaming.enabled=true \
