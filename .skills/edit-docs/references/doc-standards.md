@@ -27,6 +27,8 @@ summary: Get started with Milvus.
 Field order is not enforced (`id, summary, title` is common in older files); keep
 one field per line.
 
+Use the `beta` frontmatter field when the page needs a title badge for verified feature availability. Match the repository's badge format and confirm the version against release evidence before adding it. Put setup requirements that readers must act on near the affected step.
+
 ## File naming
 
 - Lowercase. Hyphens between words for new pages (`analyzer-overview.md`);
@@ -41,6 +43,8 @@ one field per line.
   second-person imperative ("Install Milvus", not "Installing Milvus").
 - Conceptual/reference pages: open with a definition or overview before details.
 - The opening paragraph (1–3 sentences) says what the page covers and for whom.
+- For a feature guide, open with the reader's problem and the result they can get. Use representative scenarios to establish scope. Introduce fixture-specific values and API parameters in the example where readers use them.
+- Use **Limits** as the first section after the introduction when feature-wide restrictions affect whether readers can use the feature. Keep task-specific requirements beside the affected action. A single field eligibility rule can live in **Limits** or in the step that defines the field.
 
 ## Voice and style
 
@@ -90,9 +94,19 @@ comments are exempt.
   copying repeated content (install caveats, FAQ blurbs, tab scaffolds), check
   whether a fragment already covers it.
 - **Variables** — `site/en/Variables.json`, referenced as `{{var.<key>}}` in
-  prose, links, and code (e.g. `{{var.milvus_release_version}}`). Use variables
-  for version numbers and download URLs instead of hardcoding, so a release
-  only touches `Variables.json`.
+  prose, links, and code (e.g. `{{var.milvus_release_version}}`). Check
+  `site/en/Variables.json` before hardcoding values that vary across releases
+  or downstream documentation builds, and define new shared variables in
+  `site/en/Variables.json` before referencing them.
+  - For pages under `site/en/userGuide/` that may be reused across downstream
+    documentation targets, use `{{var.product_name}}`,
+    `{{var.connection_target}}`, `{{var.example_endpoint}}`, and
+    `{{var.example_token}}` where applicable (keep SDK identifiers, version
+    badges, and intentional sample strings unchanged).
+  - Use `plaintext` for shared output code fences rather than `text`.
+  - Use paired `<!-- doc:block:start|end id="..." -->` markers with stable IDs
+    only for regions consumed by a downstream transform, and preserve existing
+    markers when editing.
 - **Images** — a new image file goes in `assets/` at the repo root and is
   referenced by its path relative to the page
   (`![Alt](../../../../../assets/<file>.png)` — depth depends on the page's
@@ -183,6 +197,7 @@ these pages on docs.zilliz.com / docs.zilliz.com.cn. The repo `AGENTS.md`
 - Always tag the fence with its language; `bash` for shell commands.
 - Keep style consistent with the surrounding page (imports, client
   initialization, variable naming) rather than introducing a new style.
+- Use the language's comment syntax with `highlight-next-line` or a paired `highlight-start` and `highlight-end` to emphasize the lines that readers need to understand or change. Add brief comments when a field's role or a value's purpose needs explanation.
 
 ## Templates
 
@@ -193,7 +208,7 @@ New pages start from the closest template in `site/template/`:
 | `how-to-doc-template.md` | Goal-driven task pages (default for user guide additions) |
 | `conceptual-doc-template.md` | Explaining a concept or architecture |
 | `reference-doc-template.md` | Lookup material — config tables, API lists |
-| `tutorial-doc-template.md` | End-to-end walkthroughs |
+| `tutorial-doc-template.md` | Guided practice that helps readers acquire a skill |
 
 ## Language
 
