@@ -66,7 +66,7 @@ Once {{var.product_name}} references a segment or index file in a snapshot, it d
 ## Limits and restrictions
 
 - Snapshots become immutable after creation.
-- You can restore a snapshot only to a new collection within the same cluster as the original.
+- A snapshot can be restored only to a new collection that does not exist yet. Within a cluster, a snapshot restores only alongside its source storage; to move a snapshot to other storage or another cluster, export it first and restore the exported bundle (see [Manage Snapshots](manage-snapshots.md)).
 - Restored collections retain the same schema, number of shards, and partition count.
 - Restored historical data may conflict with TTL policies. You are advised to disable TTL or adjust TTL settings before creating snapshots.
 <!-- doc:block:start id="snapshots-milvus-table" -->
@@ -76,7 +76,7 @@ Once {{var.product_name}} references a segment or index file in a snapshot, it d
 <!-- doc:block:start id="snapshots-further-readings" -->
 ## Further readings
 
-- [Manage Snapshots](manage-snapshots.md) — create, list, describe, pin, restore, and delete snapshots.
+- [Manage Snapshots](manage-snapshots.md) — create, list, describe, pin, restore, export, and delete snapshots.
 - [Snapshot Use Cases](snapshot-use-cases.md) — common patterns and workflows.
 - [Milvus Backup](milvus_backup_overview.md) — long-term backup and restore across clusters.
 <!-- doc:block:end id="snapshots-further-readings" -->
