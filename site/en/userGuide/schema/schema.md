@@ -34,30 +34,30 @@ The following code snippet demonstrates how to create a schema.​
 </div>
 
 ```python
-from pymilvus import MilvusClient, DataType​
-​
-schema = MilvusClient.create_schema()​
+from pymilvus import MilvusClient, DataType
+
+schema = MilvusClient.create_schema()
 
 ```
 
 ```java
-import io.milvus.v2.service.collection.request.CreateCollectionReq;​
-​
-CreateCollectionReq.CollectionSchema schema = client.createSchema();​
+import io.milvus.v2.service.collection.request.CreateCollectionReq;
+
+CreateCollectionReq.CollectionSchema schema = client.createSchema();
 
 ```
 
 ```javascript
-import { MilvusClient, DataType } from "@zilliz/milvus2-sdk-node";​
-​
-const schema = []​
+import { MilvusClient, DataType } from "@zilliz/milvus2-sdk-node";
+
+const schema = []
 
 ```
 
 ```curl
-export schema='{​
-    "fields": []​
-}'​
+export schema='{
+    "fields": []
+}'
 
 ```
 
@@ -73,57 +73,57 @@ The primary field in a collection uniquely identifies an entity. It only accepts
 </div>
 
 ```python
-schema.add_field(​
-    field_name="my_id",​
-    datatype=DataType.INT64,​
-    # highlight-start​
-    is_primary=True,​
-    auto_id=False,​
-    # highlight-end​
-)​
+schema.add_field(
+    field_name="my_id",
+    datatype=DataType.INT64,
+    # highlight-start
+    is_primary=True,
+    auto_id=False,
+    # highlight-end
+)
 
 ```
 
 ```java
-import io.milvus.v2.common.DataType;​
-import io.milvus.v2.service.collection.request.AddFieldReq; ​
-​
-schema.addField(AddFieldReq.builder()​
-        .fieldName("my_id")​
-        .dataType(DataType.Int64)​
-        // highlight-start​
-        .isPrimaryKey(true)​
-        .autoID(false)​
-        // highlight-end​
-        .build());​
+import io.milvus.v2.common.DataType;
+import io.milvus.v2.service.collection.request.AddFieldReq; 
+
+schema.addField(AddFieldReq.builder()
+        .fieldName("my_id")
+        .dataType(DataType.Int64)
+        // highlight-start
+        .isPrimaryKey(true)
+        .autoID(false)
+        // highlight-end
+        .build());
 
 ```
 
 ```javascript
-schema.push({​
-    name: "my_id",​
-    data_type: DataType.Int64,​
-    // highlight-start​
-    is_primary_key: true,​
-    autoID: false​
-    // highlight-end​
-});​
+schema.push({
+    name: "my_id",
+    data_type: DataType.Int64,
+    // highlight-start
+    is_primary_key: true,
+    autoID: false
+    // highlight-end
+});
 
 ```
 
 ```curl
-export primaryField='{​
-    "fieldName": "my_id",​
-    "dataType": "Int64",​
-    "isPrimary": true​
-}'​
-​
-export schema='{​
-    \"autoID\": false,​
-    \"fields\": [​
-        $primaryField​
-    ]​
-}'​
+export primaryField='{
+    "fieldName": "my_id",
+    "dataType": "Int64",
+    "isPrimary": true
+}'
+
+export schema='{
+    \"autoID\": false,
+    \"fields\": [
+        $primaryField
+    ]
+}'
 
 ```
 
@@ -145,51 +145,51 @@ Vector fields accept various sparse and dense vector embeddings. In Milvus, you 
 </div>
 
 ```python
-schema.add_field(​
-    field_name="my_vector",​
-    datatype=DataType.FLOAT_VECTOR,​
-    # highlight-next-line​
-    dim=5​
-)​
+schema.add_field(
+    field_name="my_vector",
+    datatype=DataType.FLOAT_VECTOR,
+    # highlight-next-line
+    dim=5
+)
 
 ```
 
 ```java
-schema.addField(AddFieldReq.builder()​
-        .fieldName("my_vector")​
-        .dataType(DataType.FloatVector)​
-        // highlight-next-line​
-        .dimension(5)​
-        .build());​
+schema.addField(AddFieldReq.builder()
+        .fieldName("my_vector")
+        .dataType(DataType.FloatVector)
+        // highlight-next-line
+        .dimension(5)
+        .build());
 
 ```
 
 ```javascript
-schema.push({​
-    name: "my_vector",​
-    data_type: DataType.FloatVector,​
-    // highlight-next-line​
-    dim: 5​
-});​
+schema.push({
+    name: "my_vector",
+    data_type: DataType.FloatVector,
+    // highlight-next-line
+    dim: 5
+});
 
 ```
 
 ```curl
-export vectorField='{​
-    "fieldName": "my_vector",​
-    "dataType": "FloatVector",​
-    "elementTypeParams": {​
-        "dim": 5​
-    }​
-}'​
-​
-export schema="{​
-    \"autoID\": false,​
-    \"fields\": [​
-        $primaryField,​
-        $vectorField​
-    ]​
-}"​
+export vectorField='{
+    "fieldName": "my_vector",
+    "dataType": "FloatVector",
+    "elementTypeParams": {
+        "dim": 5
+    }
+}'
+
+export schema="{
+    \"autoID\": false,
+    \"fields\": [
+        $primaryField,
+        $vectorField
+    ]
+}"
 
 ```
 
@@ -227,52 +227,52 @@ In Milvus, you can use `VARCHAR` fields to store strings. For more on the `VARCH
 </div>
 
 ```python
-schema.add_field(​
-    field_name="my_varchar",​
-    datatype=DataType.VARCHAR,​
-    # highlight-next-line​
-    max_length=512​
-)​
+schema.add_field(
+    field_name="my_varchar",
+    datatype=DataType.VARCHAR,
+    # highlight-next-line
+    max_length=512
+)
 
 ```
 
 ```java
-schema.addField(AddFieldReq.builder()​
-        .fieldName("my_varchar")​
-        .dataType(DataType.VarChar)​
-        // highlight-next-line​
-        .maxLength(512)​
-        .build());​
+schema.addField(AddFieldReq.builder()
+        .fieldName("my_varchar")
+        .dataType(DataType.VarChar)
+        // highlight-next-line
+        .maxLength(512)
+        .build());
 
 ```
 
 ```javascript
-schema.push({​
-    name: "my_varchar",​
-    data_type: DataType.VarChar,​
-    // highlight-next-line​
-    max_length: 512​
-});​
+schema.push({
+    name: "my_varchar",
+    data_type: DataType.VarChar,
+    // highlight-next-line
+    max_length: 512
+});
 
 ```
 
 ```curl
-export varCharField='{​
-    "fieldName": "my_varchar",​
-    "dataType": "VarChar",​
-    "elementTypeParams": {​
-        "max_length": 256​
-    }​
-}'​
-​
-export schema="{​
-    \"autoID\": false,​
-    \"fields\": [​
-        $primaryField,​
-        $vectorField,​
-        $varCharField​
-    ]​
-}"​
+export varCharField='{
+    "fieldName": "my_varchar",
+    "dataType": "VarChar",
+    "elementTypeParams": {
+        "max_length": 256
+    }
+}'
+
+export schema="{
+    \"autoID\": false,
+    \"fields\": [
+        $primaryField,
+        $vectorField,
+        $varCharField
+    ]
+}"
 
 ```
 
@@ -299,44 +299,44 @@ The types of numbers that Milvus supports are `Int8`, `Int16`, `Int32`, `Int64`,
 </div>
 
 ```python
-schema.add_field(​
-    field_name="my_int64",​
-    datatype=DataType.INT64,​
-)​
+schema.add_field(
+    field_name="my_int64",
+    datatype=DataType.INT64,
+)
 
 ```
 
 ```java
-schema.addField(AddFieldReq.builder()​
-        .fieldName("my_int64")​
-        .dataType(DataType.Int64)​
-        .build());​
+schema.addField(AddFieldReq.builder()
+        .fieldName("my_int64")
+        .dataType(DataType.Int64)
+        .build());
 
 ```
 
 ```javascript
-schema.push({​
-    name: "my_int64",​
-    data_type: DataType.Int64,​
-});​
+schema.push({
+    name: "my_int64",
+    data_type: DataType.Int64,
+});
 
 ```
 
 ```curl
-export int64Field='{​
-    "fieldName": "my_int64",​
-    "dataType": "Int64"​
-}'​
-​
-export schema="{​
-    \"autoID\": false,​
-    \"fields\": [​
-        $primaryField,​
-        $vectorField,​
-        $varCharField,​
-        $int64Field​
-    ]​
-}"​
+export int64Field='{
+    "fieldName": "my_int64",
+    "dataType": "Int64"
+}'
+
+export schema="{
+    \"autoID\": false,
+    \"fields\": [
+        $primaryField,
+        $vectorField,
+        $varCharField,
+        $int64Field
+    ]
+}"
 
 ```
 
@@ -352,45 +352,45 @@ Milvus supports boolean fields. The following code snippets demonstrate how to a
 </div>
 
 ```python
-schema.add_field(​
-    field_name="my_bool",​
-    datatype=DataType.BOOL,​
-)​
+schema.add_field(
+    field_name="my_bool",
+    datatype=DataType.BOOL,
+)
 
 ```
 
 ```java
-schema.addField(AddFieldReq.builder()​
-        .fieldName("my_bool")​
-        .dataType(DataType.Bool)​
-        .build());​
+schema.addField(AddFieldReq.builder()
+        .fieldName("my_bool")
+        .dataType(DataType.Bool)
+        .build());
 
 ```
 
 ```javascript
-schema.push({​
-    name: "my_bool",​
-    data_type: DataType.Boolean,​
-});​
+schema.push({
+    name: "my_bool",
+    data_type: DataType.Boolean,
+});
 
 ```
 
 ```curl
-export boolField='{​
-    "fieldName": "my_bool",​
-    "dataType": "Boolean"​
-}'​
-​
-export schema="{​
-    \"autoID\": false,​
-    \"fields\": [​
-        $primaryField,​
-        $vectorField,​
-        $varCharField,​
-        $int64Field,​
-        $boolField​
-    ]​
-}"​
+export boolField='{
+    "fieldName": "my_bool",
+    "dataType": "Boolean"
+}'
+
+export schema="{
+    \"autoID\": false,
+    \"fields\": [
+        $primaryField,
+        $vectorField,
+        $varCharField,
+        $int64Field,
+        $boolField
+    ]
+}"
 
 ```
 
@@ -406,46 +406,46 @@ A JSON field usually stores half-structured JSON data. For more on the JSON fiel
 </div>
 
 ```python
-schema.add_field(​
-    field_name="my_json",​
-    datatype=DataType.JSON,​
-)​
+schema.add_field(
+    field_name="my_json",
+    datatype=DataType.JSON,
+)
 
 ```
 
 ```java
-schema.addField(AddFieldReq.builder()​
-        .fieldName("my_json")​
-        .dataType(DataType.JSON)​
-        .build());​
+schema.addField(AddFieldReq.builder()
+        .fieldName("my_json")
+        .dataType(DataType.JSON)
+        .build());
 
 ```
 
 ```javascript
-schema.push({​
-    name: "my_json",​
-    data_type: DataType.JSON,​
-});​
+schema.push({
+    name: "my_json",
+    data_type: DataType.JSON,
+});
 
 ```
 
 ```curl
-export jsonField='{​
-    "fieldName": "my_json",​
-    "dataType": "JSON"​
-}'​
-​
-export schema="{​
-    \"autoID\": false,​
-    \"fields\": [​
-        $primaryField,​
-        $vectorField,​
-        $varCharField,​
-        $int64Field,​
-        $boolField,​
-        $jsonField​
-    ]​
-}"​
+export jsonField='{
+    "fieldName": "my_json",
+    "dataType": "JSON"
+}'
+
+export schema="{
+    \"autoID\": false,
+    \"fields\": [
+        $primaryField,
+        $vectorField,
+        $varCharField,
+        $int64Field,
+        $boolField,
+        $jsonField
+    ]
+}"
 
 ```
 
@@ -461,60 +461,60 @@ An array field stores a list of elements. The data types of all elements in an a
 </div>
 
 ```python
-schema.add_field(​
-    field_name="my_array",​
-    datatype=DataType.ARRAY,​
-    element_type=DataType.VARCHAR,​
-    max_capacity=5,​
-    max_length=512,​
-)​
+schema.add_field(
+    field_name="my_array",
+    datatype=DataType.ARRAY,
+    element_type=DataType.VARCHAR,
+    max_capacity=5,
+    max_length=512,
+)
 
 ```
 
 ```java
-schema.addField(AddFieldReq.builder()​
-        .fieldName("my_array")​
-        .dataType(DataType.Array)​
-        .elementType(DataType.VarChar)​
-        .maxCapacity(5)​
-        .maxLength(512)​
-        .build());​
+schema.addField(AddFieldReq.builder()
+        .fieldName("my_array")
+        .dataType(DataType.Array)
+        .elementType(DataType.VarChar)
+        .maxCapacity(5)
+        .maxLength(512)
+        .build());
 
 ```
 
 ```javascript
-schema.push({​
-    name: "my_array",​
-    data_type: DataType.Array,​
-    element_type: DataType.VarChar,​
-    max_capacity: 5,​
-    max_length: 512​
-});​
+schema.push({
+    name: "my_array",
+    data_type: DataType.Array,
+    element_type: DataType.VarChar,
+    max_capacity: 5,
+    max_length: 512
+});
 
 ```
 
 ```curl
-export arrayField='{​
-    "fieldName": "my_array",​
-    "dataType": "Array",​
-    "elementDataType": "VarChar",​
-    "elementTypeParams": {​
-        "max_length": 512​
-    }​
-}'​
-​
-export schema="{​
-    \"autoID\": false,​
-    \"fields\": [​
-        $primaryField,​
-        $vectorField,​
-        $varCharField,​
-        $int64Field,​
-        $boolField,​
-        $jsonField,​
-        $arrayField​
-    ]​
-}"​
+export arrayField='{
+    "fieldName": "my_array",
+    "dataType": "Array",
+    "elementDataType": "VarChar",
+    "elementTypeParams": {
+        "max_length": 512
+    }
+}'
+
+export schema="{
+    \"autoID\": false,
+    \"fields\": [
+        $primaryField,
+        $vectorField,
+        $varCharField,
+        $int64Field,
+        $boolField,
+        $jsonField,
+        $arrayField
+    ]
+}"
 
 ```
 
