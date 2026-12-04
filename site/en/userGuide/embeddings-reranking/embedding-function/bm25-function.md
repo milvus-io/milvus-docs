@@ -157,6 +157,7 @@ Your collection schema must include at least three required fields:
     <a href="#go">Go</a>
     <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -323,6 +324,7 @@ export schema='{
         ]
     }'
 ```
+
 <!-- doc:block:end id="bm25-schema" -->
 
 #### Define the BM25 function
@@ -338,6 +340,7 @@ Define the function and add it to your schema:
     <a href="#go">Go</a>
     <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -440,6 +443,7 @@ export schema='{
         ]
     }'
 ```
+
 <!-- doc:block:end id="bm25-function-block" -->
 
 #### Configure the index
@@ -453,6 +457,7 @@ After defining the schema with necessary fields and the built-in function, set u
     <a href="#go">Go</a>
     <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -546,6 +551,7 @@ export indexParams='[
         }
     ]'
 ```
+
 <!-- doc:block:end id="bm25-index" -->
 
 #### Create the collection
@@ -559,6 +565,7 @@ Now create the collection using the schema and index parameters defined:
     <a href="#go">Go</a>
     <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -664,6 +671,7 @@ curl --request POST \
     "collectionName": "my_collection"
 }'
 ```
+
 <!-- doc:block:end id="bm25-create" -->
 
 Once the collection with a BM25 function is created, you can insert text and perform lexical searches based on text query.
@@ -679,6 +687,7 @@ After setting up your collection and index, you're ready to insert text data. In
     <a href="#go">Go</a>
     <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -781,6 +790,7 @@ curl --request POST \
 }'
 
 ```
+
 <!-- doc:block:end id="bm25-insert" -->
 
 ## Step 3: Search with text query
@@ -794,6 +804,7 @@ Once you've inserted data into your collection, you can perform full text search
     <a href="#go">Go</a>
     <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -921,4 +932,5 @@ curl --request POST \
     }
 }'
 ```
+
 <!-- doc:block:end id="bm25-search" -->
