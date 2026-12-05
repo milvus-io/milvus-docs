@@ -198,7 +198,7 @@ res = client.search(
     collection_name="my_collection",
     data=[query_vector],
     limit=3,
-    search_params={"metric_type": "IP"}，
+    search_params={"metric_type": "IP"},
     # highlight-start
     consistency_level="Bounded",
     # highlight-next-line
@@ -264,7 +264,7 @@ res = client.query(
     collection_name="my_collection",
     filter="color like \"red%\"",
     output_fields=["vector", "color"],
-    limit=3，
+    limit=3,
     # highlight-start
     consistency_level="Eventually",
     # highlight-next-line
