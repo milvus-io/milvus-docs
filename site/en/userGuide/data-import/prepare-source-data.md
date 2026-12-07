@@ -31,17 +31,10 @@ There are two more things to consider when designing the schema:
 
 The following code shows how to set up the schema for the collection illustrated in the above diagram.
 
-<div class="language-python">
+- **Python**: For details, refer to [`create_schema()`](https://milvus.io/api-reference/pymilvus/v2.4.x/MilvusClient/Collections/create_schema.md) and [`add_field()`](https://milvus.io/api-reference/pymilvus/v2.4.x/MilvusClient/CollectionSchema/add_field.md) in the SDK reference.
+- **Java**: For details, refer to [`CollectionSchema`](https://milvus.io/api-reference/java/v2.4.x/v2/CollectionSchema/CollectionSchema.md) in the SDK reference.
 
-To obtain more information, refer to [`create_schema()`](https://milvus.io/api-reference/pymilvus/v2.4.x/MilvusClient/Collections/create_schema.md) and [`add_field()`](https://milvus.io/api-reference/pymilvus/v2.4.x/MilvusClient/CollectionSchema/add_field.md) in the SDK reference.
-
-</div>
-
-<div class="language-java">
-
-To obtain more information, refer to [`CollectionSchema`](https://milvus.io/api-reference/java/v2.4.x/v2/CollectionSchema/CollectionSchema.md) in the SDK reference.
-
-</div>
+<!-- doc:block:start id="bulkwriter-schema-setup" -->
 
 <div class="multipleCode">
   <a href="#python">Python</a>
@@ -193,10 +186,12 @@ private static CreateCollectionReq.CollectionSchema createSchema() {
             .fieldName("sparse_vector")
             .dataType(io.milvus.v2.common.DataType.SparseFloatVector)
             .build());
-    
+
     return schema;
 }
 ```
+
+<!-- doc:block:end id="bulkwriter-schema-setup" -->
 
 ## StructArray fields in source files
 
@@ -206,20 +201,20 @@ A [StructArray](array-of-structs.md) field is carried differently by each source
 | --- | --- |
 | JSON, JSONL | The field value is a list of objects, one per Struct element, keyed by subfield name: `"chunks": [{"text": "...", "section": "index", "emb": [0.1, 0.2]}, ...]`. |
 | CSV | The cell holds the same JSON text as the JSON format. The `nullkey` configured for the import job or a JSON `null` marks a null StructArray value. |
-| Parquet | One column per StructArray field with the type `list<struct<...>>`, one struct child per subfield. A scalar subfield is a scalar child, a vector subfield is a list of its element type, such as `list<float32>`, and an array subfield (Milvus 3.0.6 and later) is a `list<T>` child. |
+| Parquet | One column per StructArray field with the type `list<struct<...>>`, one struct child per subfield. A scalar subfield is a scalar child, a vector subfield is a list of its element type, such as `list<float32>`, and an array subfield ({{var.product_name}} 3.0.6 and later) is a `list<T>` child. |
 | NumPy | Not supported. NumPy files hold one file per top-level field and have no representation for a StructArray field. Use JSON, CSV, or Parquet files for collections that have a StructArray field. |
 
 The following rules apply to StructArray values in all supported formats:
 
 - Use subfield names inside each Struct element, not paths such as `chunks[text]`. Flat columns or keys named `chunks[text]` are rejected.
 
-- A Struct element itself cannot be null, such as `[null, {...}]`. A whole StructArray value can be null only when the StructArray field is nullable. Before Milvus 3.0.6, every Struct element must provide every subfield.
+- A Struct element itself cannot be null, such as `[null, {...}]`. A whole StructArray value can be null only when the StructArray field is nullable. Before {{var.product_name}} 3.0.6, every Struct element must provide every subfield.
 
 - Keys or Parquet children that are not subfields of the collection, including dropped subfields, are ignored.
 
-- Starting in Milvus 3.0.6, a missing key or a `null` value for an element-nullable subfield imports as a null value for that Struct element, so files written before a subfield was added import without it. A `null` anywhere else fails the import. For an array subfield, `null` is a null inner array, and `null` inside the inner array is a null inner value when the subfield allows it.
+- Starting in {{var.product_name}} 3.0.6, a missing key or a `null` value for an element-nullable subfield imports as a null value for that Struct element, so files written before a subfield was added import without it. A `null` anywhere else fails the import. For an array subfield, `null` is a null inner array, and `null` inside the inner array is a null inner value when the subfield allows it.
 
-- Starting in Milvus 3.0.6, binlog import, such as a backup restore, and snapshot-source import are rejected for collections that have element-nullable subfields or scalar array subfields.
+- Starting in {{var.product_name}} 3.0.6, binlog import, such as a backup restore, and snapshot-source import are rejected for collections that have element-nullable subfields or scalar array subfields.
 
 pymilvus [BulkWriter](#Set-up-BulkWriter) supports the StructArray shapes above in every supported format, including element-nullable subfields and nullable StructArray values. Use the same row shapes in the writer's `add_row()` calls.
 
@@ -245,8 +240,8 @@ A **LocalBulkWriter** appends rows from the source dataset and commits them to a
 
 ```python
 from pymilvus.bulk_writer import LocalBulkWriter, BulkFileType
-# Use `from pymilvus import LocalBulkWriter, BulkFileType` 
-# when you use pymilvus earlier than 2.4.2 
+# Use `from pymilvus import LocalBulkWriter, BulkFileType`
+# when you use pymilvus earlier than 2.4.2
 
 writer = LocalBulkWriter(
     schema=schema,
@@ -271,31 +266,12 @@ LocalBulkWriterParam localBulkWriterParam = LocalBulkWriterParam.newBuilder()
 LocalBulkWriter localBulkWriter = new LocalBulkWriter(localBulkWriterParam);
 ```
 
-<div class="language-python">
+When creating a **LocalBulkWriter**, configure the following parameters:
 
-When creating a **LocalBulkWriter**, you should:
+- **Python**: Reference the created schema in `schema`, set `local_path` to the output directory, set `file_type` to the output file type, and optionally set `segment_size` to segment large datasets. For details, refer to [LocalBulkWriter](https://milvus.io/api-reference/pymilvus/v2.4.x/DataImport/LocalBulkWriter/LocalBulkWriter.md) in the SDK reference.
+- **Java**: Reference the created schema in `CollectionSchema()`, set the output directory in `withLocalPath()`, set the output file type in `withFileType()`, and optionally set `withChunkSize()` to segment large datasets.
 
-- Reference the created schema in `schema`.
-- Set `local_path` to the output directory.
-- Set `file_type` to the output file type.
-- If your dataset contains a large number of records, you are advised to segment your data by setting `segment_size` to a proper value.
-
-For details on parameter settings, refer to [LocalBulkWriter](https://milvus.io/api-reference/pymilvus/v2.4.x/DataImport/LocalBulkWriter/LocalBulkWriter.md) in the SDK reference.
-
-</div>
-
-<div class="language-java">
-
-When creating a **LocalBulkWriter**, you should:
-
-- Reference the created schema in `CollectionSchema()`.
-- Set the output directory in `withLocalPath()`.
-- Set the output file type in `withFileType()`.
-- If your dataset contains a large number of records, you are advised to segment your data by setting `withChunkSize()` to a proper value.
-
-For details on parameter settings, refer to LocalBulkWriter in the SDK reference.
-
-</div>
+<!-- doc:block:start id="bulkwriter-remote-setup" -->
 
 ### Set up RemoteBulkWriter
 
@@ -309,8 +285,8 @@ Instead of committing appended data to a local file, a **RemoteBulkWriter** comm
 
 ```python
 from pymilvus.bulk_writer import RemoteBulkWriter
-# Use `from pymilvus import RemoteBulkWriter` 
-# when you use pymilvus earlier than 2.4.2 
+# Use `from pymilvus import RemoteBulkWriter`
+# when you use pymilvus earlier than 2.4.2
 
 # Third-party constants
 ACCESS_KEY="minioadmin"
@@ -327,8 +303,8 @@ conn = RemoteBulkWriter.S3ConnectParam(
 )
 
 from pymilvus.bulk_writer import BulkFileType
-# Use `from pymilvus import BulkFileType` 
-# when you use pymilvus earlier than 2.4.2 
+# Use `from pymilvus import BulkFileType`
+# when you use pymilvus earlier than 2.4.2
 
 writer = RemoteBulkWriter(
     schema=schema,
@@ -367,8 +343,8 @@ Once the connection parameters are ready, you can reference it in the **RemoteBu
 
 ```python
 from pymilvus.bulk_writer import BulkFileType
-# Use `from pymilvus import BulkFileType` 
-# when you use pymilvus earlier than 2.4.2 
+# Use `from pymilvus import BulkFileType`
+# when you use pymilvus earlier than 2.4.2
 
 writer = RemoteBulkWriter(
     schema=schema,
@@ -405,19 +381,12 @@ The parameters for creating a **RemoteBulkWriter** are barely the same as those 
 
 </div>
 
+<!-- doc:block:end id="bulkwriter-remote-setup" -->
+
 ## Start writing
 
-<div class="language-python">
-
-A **BulkWriter** has two methods: `append_row()` adds a row from a source dataset, and `commit()` commits added rows to a local file or a remote bucket.
-
-</div>
-
-<div class="language-java">
-
-A **BulkWriter** has two methods: `appendRow()` adds a row from a source dataset, and `commit()` commits added rows to a local file or a remote bucket.
-
-</div>
+- **Python**: A **BulkWriter** provides `append_row()` to add a row from a source dataset and `commit()` to commit added rows to a local file or a remote bucket.
+- **Java**: A **BulkWriter** provides `appendRow()` to add a row from a source dataset and `commit()` to commit added rows to a local file or a remote bucket.
 
 For demonstration purposes, the following code appends randomly generated data.
 
@@ -434,7 +403,7 @@ import tensorflow as tf
 def generate_random_str(length=5):
     letters = string.ascii_uppercase
     digits = string.digits
-    
+
     return ''.join(random.choices(letters + digits, k=length))
 
 # optional input for binary vector:
@@ -628,17 +597,8 @@ public static void main(String[] args) throws Exception {
 
 ## Verify the results
 
-<div class="language-python">
-
-To check the results, you can get the actual output path by printing the `batch_files` property of the writer.
-
-</div>
-
-<div class="language-java">
-
-To check the results, you can get the actual output path by printing the `getBatchFiles()` method of the writer.
-
-</div>
+- **Python**: Get the actual output path by printing the `batch_files` property of the writer.
+- **Java**: Get the actual output path by calling the `getBatchFiles()` method of the writer.
 
 <div class="multipleCode">
   <a href="#python">Python</a>
@@ -650,18 +610,18 @@ print(writer.batch_files)
 
 # [['d4220a9e-45be-4ccb-8cb5-bf09304b9f23/1.parquet'],
 #  ['d4220a9e-45be-4ccb-8cb5-bf09304b9f23/2.parquet']]
-``` 
+```
 
 ```java
 // localBulkWriter.getBatchFiles();
 remoteBulkWriter.getBatchFiles();
 
-// 
+//
 
 // Close the BulkWriter
 try {
     localBulkWriter.close();
-    remoteBulkWriter.close();            
+    remoteBulkWriter.close();
 } catch (Exception e) {
     // TODO: handle exception
     e.printStackTrace();
@@ -676,10 +636,10 @@ Possible folder structures are as follows:
 # JSON
 ├── folder
 │   └── 45ae1139-1d87-4aff-85f5-0039111f9e6b
-│       └── 1.json 
+│       └── 1.json
 
 # Parquet
 ├── folder
 │   └── 45ae1139-1d87-4aff-85f5-0039111f9e6b
-│       └── 1.parquet 
+│       └── 1.parquet
 ```

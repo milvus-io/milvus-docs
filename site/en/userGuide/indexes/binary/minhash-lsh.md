@@ -8,13 +8,13 @@ summary: "Use MinHash LSH indexes to speed up near-duplicate detection and Jacca
 
 Efficient deduplication and similarity search are critical for large-scale machine learning datasets, especially for tasks like cleaning training corpora for Large Language Models (LLMs). When dealing with millions or billions of documents, traditional exact matching becomes too slow and costly.
 
-The **MINHASH_LSH** index in Milvus enables fast, scalable, and accurate approximate deduplication by combining two powerful techniques:
+The **MINHASH_LSH** index in {{var.product_name}} enables fast, scalable, and accurate approximate deduplication by combining two powerful techniques:
 
 - [MinHash](https://en.wikipedia.org/wiki/MinHash): Quickly generates compact signatures (or "fingerprints") to estimate document similarity.
 
 - [Locality-Sensitive Hashing (LSH)](https://en.wikipedia.org/wiki/Locality-sensitive_hashing): Rapidly finds groups of similar documents based on their MinHash signatures.
 
-This guide walks you through the concepts, prerequisites, setup, and best practices for using MINHASH_LSH in Milvus.
+This guide walks you through the concepts, prerequisites, setup, and best practices for using MINHASH_LSH in {{var.product_name}}.
 
 ## Overview
 
@@ -118,9 +118,9 @@ The number of bands is controlled by the `mh_lsh_band` parameter. For more infor
 
 MinHash signatures approximate the Jaccard similarity between sets using fixed-length binary vectors. However, since these signatures do not preserve the original sets, standard metrics such as `JACCARD`, `L2`, or `COSINE` cannot be directly applied to compare them.
 
-To address this, Milvus introduces a specialized metric type called `MHJACCARD`, designed specifically for comparing MinHash signatures.
+To address this, {{var.product_name}} introduces a specialized metric type called `MHJACCARD`, designed specifically for comparing MinHash signatures.
 
-When using MinHash in Milvus:
+When using MinHash in {{var.product_name}}:
 
 - The vector field must be of type `BINARY_VECTOR`
 
@@ -134,7 +134,7 @@ For more information about this metric type, refer to [MHJACCARD](metric.md#MHJA
 
 ### Deduplication workflow
 
-The deduplication process powered by MinHash LSH allows Milvus to efficiently identify and filter out near-duplicate text or structured records before inserting them into the collection.
+The deduplication process powered by MinHash LSH allows {{var.product_name}} to efficiently identify and filter out near-duplicate text or structured records before inserting them into the collection.
 
 ![It9wwbcfwhft0rbwosacgltzneb](../../../../../assets/it9wwbcfwhft0rbwosacgltzneb.png)
 
@@ -144,7 +144,7 @@ The deduplication process powered by MinHash LSH allows Milvus to efficiently id
 
 1. **MinHash signature generation**: Compute MinHash signatures for each chunk or record.
 
-1. **Binary vector conversion**: Convert the signature to a binary vector compatible with Milvus.
+1. **Binary vector conversion**: Convert the signature to a binary vector compatible with {{var.product_name}}.
 
 1. **Search before insert**: Use the MinHash LSH index to search the target collection for near-duplicates of the incoming item.
 
@@ -152,7 +152,7 @@ The deduplication process powered by MinHash LSH allows Milvus to efficiently id
 
 ## Prerequisites
 
-Before using MinHash LSH in Milvus, you must first generate **MinHash signatures**. These compact binary signatures approximate Jaccard similarity between sets and are required for `MHJACCARD`-based search in Milvus.
+Before using MinHash LSH in {{var.product_name}}, you must first generate **MinHash signatures**. These compact binary signatures approximate Jaccard similarity between sets and are required for `MHJACCARD`-based search in {{var.product_name}}.
 
 <div class="alert note">
 
@@ -174,7 +174,7 @@ Depending on your workload, you can choose:
 
 - Implement custom logic (NumPy, C++, etc.) if performance tuning is critical
 
-In this guide, we use `datasketch` for simplicity and compatibility with Milvus input format.
+In this guide, we use `datasketch` for simplicity and compatibility with {{var.product_name}} input format.
 
 ### Install required libraries
 
@@ -202,13 +202,13 @@ def generate_minhash_signature(text, num_perm=MINHASH_DIM) -> bytes:
     return m.hashvalues.astype('>u8').tobytes()  # Returns 2048 bytes
 ```
 
-Each signature is 256 × 64 bits = 2048 bytes. This byte string can be directly inserted into a `BINARY_VECTOR` field. For more information on binary vectors used in Milvus, refer to [Binary Vector](binary-vector.md).
+Each signature is 256 × 64 bits = 2048 bytes. This byte string can be directly inserted into a `BINARY_VECTOR` field. For more information on binary vectors used in {{var.product_name}}, refer to [Binary Vector](binary-vector.md).
 
 ### (Optional) Prepare raw token sets (for refined search)
 
-By default, Milvus uses only the MinHash signatures and LSH index to find approximate neighbors. This is fast but may return false positives or miss close matches.
+By default, {{var.product_name}} uses only the MinHash signatures and LSH index to find approximate neighbors. This is fast but may return false positives or miss close matches.
 
-If you want **accurate Jaccard similarity**, Milvus supports refined search that uses original token sets. To enable it:
+If you want **accurate Jaccard similarity**, {{var.product_name}} supports refined search that uses original token sets. To enable it:
 
 - Store token sets as a separate `VARCHAR` field
 
@@ -226,59 +226,122 @@ def extract_token_set(text: str) -> str:
 
 ## Use MinHash LSH
 
-Once your MinHash vectors and original token sets are ready, you can store, index, and search them using Milvus with `MINHASH_LSH`.
+Once your MinHash vectors and original token sets are ready, you can store, index, and search them using {{var.product_name}} with `MINHASH_LSH`.
 
 ### Connect to your cluster
 
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
 </div>
 
 ```python
-from pymilvus import MilvusClient
+from pymilvus import MilvusClient, DataType
+from datasketch import MinHash
+import numpy as np
 
-client = MilvusClient(uri="http://localhost:19530")  # Update if your URI is different
+client = MilvusClient(uri="{{var.example_endpoint}}")  # Update if your URI is different
 ```
 
 ```java
 import io.milvus.v2.client.ConnectConfig;
 import io.milvus.v2.client.MilvusClientV2;
+import io.milvus.v2.common.DataType;
+import io.milvus.v2.common.IndexParam;
+import io.milvus.v2.service.collection.request.AddFieldReq;
+import io.milvus.v2.service.collection.request.CreateCollectionReq;
+import io.milvus.v2.service.vector.request.InsertReq;
+import io.milvus.v2.service.vector.request.SearchReq;
+import io.milvus.v2.service.vector.request.data.BinaryVec;
+import io.milvus.v2.service.vector.response.SearchResp;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Collections;
 
-MilvusClientV2 client = new MilvusClientV2(ConnectConfig.builder()
-        .uri("http://localhost:19530") // Update if your URI is different
-        .build());
-```
-
-```javascript
-import { MilvusClient } from "@zilliz/milvus2-sdk-node";
-
-const client = new MilvusClient({
-    address: "http://localhost:19530", // Update if your URI is different
-});
+ConnectConfig connectConfig = ConnectConfig.builder()
+        .uri("{{var.example_endpoint}}")
+        .build();
+MilvusClientV2 client = new MilvusClientV2(connectConfig);
 ```
 
 ```go
 import (
     "context"
-    "fmt"
+    "log"
 
+    "github.com/milvus-io/milvus/client/v3/column"
+    "github.com/milvus-io/milvus/client/v3/entity"
+    "github.com/milvus-io/milvus/client/v3/index"
     "github.com/milvus-io/milvus/client/v3/milvusclient"
 )
 
-ctx, cancel := context.WithCancel(context.Background())
-defer cancel()
+ctx := context.Background()
 
 client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
-    Address: "localhost:19530", // Update if your URI is different
+    Address: "{{var.example_endpoint}}",
 })
 if err != nil {
-    fmt.Println(err.Error())
-    return
+    log.Fatal(err)
 }
 defer client.Close(ctx)
+```
+
+```rust
+use milvus::v2::prelude::*;
+use serde_json::json;
+use std::collections::HashMap;
+
+let config = ConnectConfig::new().uri("{{var.example_endpoint}}");
+let client = ClientV2::new(&config).await?;
+```
+
+```cpp
+#include "milvus/MilvusClientV2.h"
+#include <iostream>
+
+auto client = milvus::MilvusClientV2::Create();
+
+milvus::ConnectParam connect_param{"{{var.example_endpoint}}"};
+auto status = client->Connect(connect_param);
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+```
+
+```javascript
+import { MilvusClient, DataType } from '@zilliz/milvus2-sdk-node';
+
+const client = new MilvusClient({ address: '{{var.example_endpoint}}' });
+```
+
+```csharp
+using Milvus.Client.V2;
+using Milvus.Client.V2.Types;
+using Milvus.Client.V2.Requests.Collection;
+using Milvus.Client.V2.Requests.Dml;
+using Milvus.Client.V2.Requests.Dql;
+using Milvus.Client.V2.Responses.Dql;
+
+MilvusClientV2 client = new(new ConnectConfig
+{
+    Uri = "{{var.example_endpoint}}", // Update if your URI is different
+    Username = "root",
+    Password = "Milvus"
+});
+```
+
+```bash
+export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
+export TOKEN="{{var.example_token}}"
 ```
 
 ### Define collection schema
@@ -296,15 +359,16 @@ Define a schema with:
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
     <a href="#bash">cURL</a>
 </div>
 
 ```python
-from pymilvus import DataType
-
-VECTOR_DIM = MINHASH_DIM * HASH_BIT_WIDTH  # 256 × 64 = 8192 bits
+VECTOR_DIM = MINHASH_DIM * HASH_BIT_WIDTH  # 256 × 64 = 16384 bits
 
 schema = client.create_schema(auto_id=False, enable_dynamic_field=False)
 schema.add_field("doc_id", DataType.INT64, is_primary=True)
@@ -314,109 +378,87 @@ schema.add_field("document", DataType.VARCHAR, max_length=1000)
 ```
 
 ```java
-import io.milvus.v2.common.DataType;
-import io.milvus.v2.service.collection.request.AddFieldReq;
-import io.milvus.v2.service.collection.request.CreateCollectionReq;
+int VECTOR_DIM = 256 * 64;  // 256 × 64 = 16384 bits
 
-CreateCollectionReq.CollectionSchema schema = client.createSchema();
-schema.setEnableDynamicField(false);
-
+CreateCollectionReq.CollectionSchema schema = CreateCollectionReq.CollectionSchema.builder()
+        .enableDynamicField(false)
+        .build();
 schema.addField(AddFieldReq.builder()
-        .fieldName("doc_id")
-        .dataType(DataType.Int64)
-        .isPrimaryKey(true)
-        .autoID(false)
-        .build());
+        .fieldName("doc_id").dataType(DataType.Int64).isPrimaryKey(true).build());
 schema.addField(AddFieldReq.builder()
-        .fieldName("minhash_signature")
-        .dataType(DataType.BinaryVector)
-        .dimension(16384) // 256 hash values × 64 bits
-        .build());
+        .fieldName("minhash_signature").dataType(DataType.BinaryVector).dimension(VECTOR_DIM).build());
 schema.addField(AddFieldReq.builder()
-        .fieldName("token_set") // required for refinement
-        .dataType(DataType.VarChar)
-        .maxLength(1000)
-        .build());
+        .fieldName("token_set").dataType(DataType.VarChar).maxLength(1000).build());
 schema.addField(AddFieldReq.builder()
-        .fieldName("document")
-        .dataType(DataType.VarChar)
-        .maxLength(1000)
-        .build());
-```
-
-```javascript
-import { DataType } from "@zilliz/milvus2-sdk-node";
-
-const schema = [
-    {
-        name: "doc_id",
-        data_type: DataType.Int64,
-        is_primary_key: true,
-        autoID: false,
-    },
-    {
-        name: "minhash_signature",
-        data_type: DataType.BinaryVector,
-        dim: 16384, // 256 hash values × 64 bits
-    },
-    {
-        name: "token_set", // required for refinement
-        data_type: DataType.VarChar,
-        max_length: 1000,
-    },
-    {
-        name: "document",
-        data_type: DataType.VarChar,
-        max_length: 1000,
-    },
-];
+        .fieldName("document").dataType(DataType.VarChar).maxLength(1000).build());
 ```
 
 ```go
-import "github.com/milvus-io/milvus/client/v3/entity"
-
-schema := entity.NewSchema().WithAutoID(false).WithDynamicFieldEnabled(false).
+// 256 × 64 = 16384 bits
+schema := entity.NewSchema().
     WithField(entity.NewField().WithName("doc_id").WithDataType(entity.FieldTypeInt64).WithIsPrimaryKey(true)).
-    WithField(entity.NewField().WithName("minhash_signature").WithDataType(entity.FieldTypeBinaryVector).WithDim(16384)). // 256 hash values × 64 bits
-    WithField(entity.NewField().WithName("token_set").WithDataType(entity.FieldTypeVarChar).WithMaxLength(1000)).        // required for refinement
+    WithField(entity.NewField().WithName("minhash_signature").WithDataType(entity.FieldTypeBinaryVector).WithDim(256 * 64)).
+    WithField(entity.NewField().WithName("token_set").WithDataType(entity.FieldTypeVarChar).WithMaxLength(1000)).
     WithField(entity.NewField().WithName("document").WithDataType(entity.FieldTypeVarChar).WithMaxLength(1000))
 ```
 
-```bash
-export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
-export TOKEN="{{var.example_token}}"
+```rust
+// 256 × 64 = 16384 bits
+let schema = CollectionSchema::new()
+    .enable_dynamic_field(false)
+    .add_field(FieldSchema::new().name("doc_id").data_type(DataType::Int64).primary_key(true))
+    .add_field(FieldSchema::new().name("minhash_signature").data_type(DataType::BinaryVector).dimension(256 * 64))
+    .add_field(FieldSchema::new().name("token_set").data_type(DataType::VarChar).max_length(1000))
+    .add_field(FieldSchema::new().name("document").data_type(DataType::VarChar).max_length(1000));
+```
 
-export schema='{
-    "autoID": false,
-    "enableDynamicField": false,
-    "fields": [
-        {
-            "fieldName": "doc_id",
-            "dataType": "Int64",
-            "isPrimary": true
-        },
-        {
-            "fieldName": "minhash_signature",
-            "dataType": "BinaryVector",
-            "elementTypeParams": {
-                "dim": 16384
-            }
-        },
-        {
-            "fieldName": "token_set",
-            "dataType": "VarChar",
-            "elementTypeParams": {
-                "max_length": 1000
-            }
-        },
-        {
-            "fieldName": "document",
-            "dataType": "VarChar",
-            "elementTypeParams": {
-                "max_length": 1000
-            }
-        }
-    ]
+```cpp
+const int VECTOR_DIM = 256 * 64;  // 256 × 64 = 16384 bits
+
+milvus::CollectionSchemaPtr schema = std::make_shared<milvus::CollectionSchema>();
+schema->AddField({"doc_id", milvus::DataType::INT64, "", true, false});
+schema->AddField(milvus::FieldSchema("minhash_signature", milvus::DataType::BINARY_VECTOR).WithDimension(VECTOR_DIM));
+schema->AddField(milvus::FieldSchema("token_set", milvus::DataType::VARCHAR).WithMaxLength(1000));
+schema->AddField(milvus::FieldSchema("document", milvus::DataType::VARCHAR).WithMaxLength(1000));
+```
+
+```javascript
+const VECTOR_DIM = 256 * 64; // 256 × 64 = 16384 bits
+
+const schema = [
+  { name: 'doc_id', data_type: DataType.Int64, is_primary_key: true },
+  { name: 'minhash_signature', data_type: DataType.BinaryVector, dim: VECTOR_DIM },
+  { name: 'token_set', data_type: DataType.VarChar, max_length: 1000 },
+  { name: 'document', data_type: DataType.VarChar, max_length: 1000 },
+];
+```
+
+```csharp
+// 256 × 64 = 16384 bits
+int vectorDim = 256 * 64;
+
+CollectionSchema schema = new()
+{
+    Fields =
+    {
+        new FieldSchema("doc_id", DataType.Int64, isPrimaryKey: true),
+        new FieldSchema("minhash_signature", DataType.BinaryVector) { Dimension = vectorDim },
+        FieldSchema.CreateVarchar("token_set", 1000), // required for refinement
+        FieldSchema.CreateVarchar("document", 1000)
+    }
+};
+```
+
+```bash
+SCHEMA='{
+  "autoId": false,
+  "enableDynamicField": false,
+  "fields": [
+    {"fieldName": "doc_id", "dataType": "Int64", "isPrimary": true},
+    {"fieldName": "minhash_signature", "dataType": "BinaryVector", "elementTypeParams": {"dim": "16384"}},
+    {"fieldName": "token_set", "dataType": "VarChar", "elementTypeParams": {"max_length": "1000"}},
+    {"fieldName": "document", "dataType": "VarChar", "elementTypeParams": {"max_length": "1000"}}
+  ]
 }'
 ```
 
@@ -427,8 +469,11 @@ Build a `MINHASH_LSH` index with Jaccard refinement enabled:
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -440,7 +485,7 @@ index_params.add_index(
     metric_type="MHJACCARD",
     params={
         "mh_element_bit_width": HASH_BIT_WIDTH,  # Must match signature bit width
-        "mh_lsh_band": 16,                       # Band count (128/16 = 8 hashes per band)
+        "mh_lsh_band": 16,                       # Band count (256/16 = 16 hashes per band)
         "with_raw_data": True                    # Required for Jaccard refinement
     }
 )
@@ -449,111 +494,122 @@ client.create_collection("minhash_demo", schema=schema, index_params=index_param
 ```
 
 ```java
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import io.milvus.v2.common.IndexParam;
-
-Map<String, Object> extraParams = new HashMap<>();
-extraParams.put("mh_element_bit_width", 64); // Must match signature bit width
-extraParams.put("mh_lsh_band", 16);          // Band count
-extraParams.put("with_raw_data", true);      // Required for Jaccard refinement
-
-List<IndexParam> indexParams = new ArrayList<>();
-indexParams.add(IndexParam.builder()
+IndexParam indexParam = IndexParam.builder()
         .fieldName("minhash_signature")
         .indexType(IndexParam.IndexType.MINHASH_LSH)
         .metricType(IndexParam.MetricType.MHJACCARD)
-        .extraParams(extraParams)
-        .build());
+        .extraParams(new java.util.HashMap<String, Object>() {{
+            put("mh_element_bit_width", 64);
+            put("mh_lsh_band", 16);
+            put("with_raw_data", true);
+        }})
+        .build();
 
 client.createCollection(CreateCollectionReq.builder()
         .collectionName("minhash_demo")
         .collectionSchema(schema)
-        .indexParams(indexParams)
+        .indexParams(Collections.singletonList(indexParam))
         .build());
 ```
 
+```go
+idx := index.NewMinHashLSHIndex(entity.MHJACCARD, 16).
+    WithElementBitWidth(64).
+    WithRawData(true)
+
+err = client.CreateCollection(ctx, milvusclient.NewCreateCollectionOption("minhash_demo", schema).
+    WithIndexOptions(milvusclient.NewCreateIndexOption("minhash_demo", "minhash_signature", idx)))
+if err != nil {
+    log.Fatal(err)
+}
+```
+
+```rust
+let index_param = IndexParam::new()
+    .field_name("minhash_signature")
+    .index_type(IndexType::MinhashLsh)
+    .metric_type(MetricType::MhJaccard)
+    .extra_params(HashMap::from([
+        ("mh_element_bit_width".into(), "64".into()),
+        ("mh_lsh_band".into(), "16".into()),
+        ("with_raw_data".into(), "true".into()),
+    ]));
+
+client
+    .create_collection(
+        CreateCollectionRequest::builder()
+            .collection_name("minhash_demo")
+            .schema(schema)
+            .index_param(index_param)
+            .build()?,
+    )
+    .await?;
+```
+
+```cpp
+milvus::IndexDesc index_vector("minhash_signature", "", milvus::IndexType::MINHASH_LSH, milvus::MetricType::MHJACCARD);
+index_vector.AddExtraParam("mh_element_bit_width", "64");
+index_vector.AddExtraParam("mh_lsh_band", "16");
+index_vector.AddExtraParam("with_raw_data", "true");
+
+auto status = client->CreateCollection(milvus::CreateCollectionRequest()
+                                .WithCollectionName("minhash_demo")
+                                .WithCollectionSchema(schema)
+                                .AddIndex(std::move(index_vector)));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+```
+
 ```javascript
-import { IndexType, MetricType } from "@zilliz/milvus2-sdk-node";
-
-const index_params = [
-    {
-        field_name: "minhash_signature",
-        index_type: IndexType.MINHASH_LSH,
-        metric_type: MetricType.MHJACCARD,
-        params: {
-            mh_element_bit_width: 64, // Must match signature bit width
-            mh_lsh_band: 16,          // Band count
-            with_raw_data: true,      // Required for Jaccard refinement
-        },
-    },
-];
-
 await client.createCollection({
-    collection_name: "minhash_demo",
-    schema,
-    index_params,
-    enable_dynamic_field: false,
+  collection_name: 'minhash_demo',
+  fields: schema,
+  index_params: [{
+    field_name: 'minhash_signature',
+    index_type: 'MINHASH_LSH',
+    metric_type: 'MHJACCARD',
+    params: { mh_element_bit_width: 64, mh_lsh_band: 16, with_raw_data: true },
+  }],
 });
 ```
 
-```go
-import "github.com/milvus-io/milvus/client/v3/index"
+```csharp
+IndexParam indexParam = new("minhash_signature", "vector_index", IndexType.MinHashLsh, MetricType.MhJaccard)
+{
+    ExtraParams =
+    {
+        ["mh_element_bit_width"] = 64, // Must match signature bit width
+        ["mh_lsh_band"] = 16,          // Band count (256/16 = 16 hashes per band)
+        ["with_raw_data"] = true       // Required for Jaccard refinement
+    }
+};
 
-indexOption := milvusclient.NewCreateIndexOption("minhash_demo", "minhash_signature",
-    index.NewMinHashLSHIndex(entity.MHJACCARD, 16). // mh_lsh_band: band count
-        WithElementBitWidth(64).                    // Must match signature bit width
-        WithRawData(true))                          // Required for Jaccard refinement
-
-err = client.CreateCollection(ctx, milvusclient.NewCreateCollectionOption("minhash_demo", schema).
-    WithIndexOptions(indexOption))
-if err != nil {
-    fmt.Println(err.Error())
-    return
-}
-
-loadTask, err := client.LoadCollection(ctx, milvusclient.NewLoadCollectionOption("minhash_demo"))
-if err != nil {
-    fmt.Println(err.Error())
-    return
-}
-
-err = loadTask.Await(ctx)
-if err != nil {
-    fmt.Println(err.Error())
-    return
-}
+await client.CreateCollectionAsync(new CreateCollectionReq
+{
+    CollectionName = "minhash_demo",
+    Schema = schema,
+    Indexes = [indexParam]
+});
 ```
 
 ```bash
-export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
-export TOKEN="{{var.example_token}}"
-
-export indexParams='[
-    {
-        "fieldName": "minhash_signature",
-        "metricType": "MHJACCARD",
-        "indexType": "MINHASH_LSH",
-        "params": {
-            "mh_element_bit_width": 64,
-            "mh_lsh_band": 16,
-            "with_raw_data": true
-        }
-    }
-]'
-
 curl --request POST \
 --url "${CLUSTER_ENDPOINT}/v2/vectordb/collections/create" \
 --header "Authorization: Bearer ${TOKEN}" \
 --header "Content-Type: application/json" \
 --header "Request-Timeout: 10" \
--d "{
+--data "{
     \"collectionName\": \"minhash_demo\",
-    \"schema\": $schema,
-    \"indexParams\": $indexParams
+    \"schema\": ${SCHEMA},
+    \"indexParams\": [
+        {
+            \"fieldName\": \"minhash_signature\",
+            \"indexType\": \"MINHASH_LSH\",
+            \"metricType\": \"MHJACCARD\",
+            \"params\": {\"mh_element_bit_width\": \"64\", \"mh_lsh_band\": \"16\", \"with_raw_data\": \"true\"}
+        }
+    ]
 }"
 ```
 
@@ -568,6 +624,17 @@ For each document, prepare:
 - A serialized token set string
 
 - (Optionally) the original text
+
+<div class="multipleCode">
+    <a href="#python">Python</a>
+    <a href="#java">Java</a>
+    <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
+</div>
 
 ```python
 documents = [
@@ -590,9 +657,203 @@ client.insert("minhash_demo", insert_data)
 client.flush("minhash_demo")
 ```
 
+```java
+// MinHash signatures (2048 bytes each) generated externally, e.g. via datasketch.
+// `signatures[i]` corresponds to `documents[i]`.
+String[] documents = {
+    "machine learning algorithms process data automatically",
+    "deep learning uses neural networks to model patterns"
+};
+String[] tokenSets = {
+    "automatically learning data machine algorithms process",
+    "learning uses deep neural networks to model patterns"
+};
+byte[][] signatures = { signature0, signature1 };
+
+Gson gson = new Gson();
+List<JsonObject> rows = new ArrayList<>();
+for (int i = 0; i < documents.length; i++) {
+    JsonObject row = new JsonObject();
+    row.addProperty("doc_id", i);
+    row.add("minhash_signature", gson.toJsonTree(signatures[i]));
+    row.addProperty("token_set", tokenSets[i]);
+    row.addProperty("document", documents[i]);
+    rows.add(row);
+}
+
+client.insert(InsertReq.builder()
+        .collectionName("minhash_demo")
+        .data(rows)
+        .build());
+```
+
+```go
+// MinHash signatures (2048 bytes each) generated externally, e.g. via datasketch.
+// `signatures[i]` corresponds to `documents[i]`.
+documents := []string{
+    "machine learning algorithms process data automatically",
+    "deep learning uses neural networks to model patterns",
+}
+tokenSets := []string{
+    "automatically learning data machine algorithms process",
+    "learning uses deep neural networks to model patterns",
+}
+signatures := [][]byte{signature0, signature1}
+
+result, err := client.Insert(ctx, milvusclient.NewColumnBasedInsertOption("minhash_demo").
+    WithInt64Column("doc_id", []int64{0, 1}).
+    WithColumns(
+        column.NewColumnBinaryVector("minhash_signature", 16384, signatures),
+        column.NewColumnVarChar("token_set", tokenSets),
+        column.NewColumnVarChar("document", documents),
+    ))
+if err != nil {
+    log.Fatal(err)
+}
+log.Println("insert count:", result.InsertCount)
+```
+
+```rust
+// MinHash signatures (2048 bytes each) generated externally, e.g. via datasketch.
+// `signatures[i]` corresponds to `documents[i]`.
+let documents = [
+    "machine learning algorithms process data automatically",
+    "deep learning uses neural networks to model patterns",
+];
+let token_sets = [
+    "automatically learning data machine algorithms process",
+    "learning uses deep neural networks to model patterns",
+];
+let signatures: [Vec<u8>; 2] = [signature0, signature1];
+
+for i in 0..documents.len() {
+    client
+        .insert(
+            InsertRequest::builder()
+                .collection_name("minhash_demo")
+                .row(json!({
+                    "doc_id": i,
+                    "minhash_signature": signatures[i],
+                    "token_set": token_sets[i],
+                    "document": documents[i],
+                }))
+                .build()?,
+        )
+        .await?;
+}
+```
+
+```cpp
+// MinHash signatures (2048 bytes each) generated externally, e.g. via datasketch.
+// `signatures[i]` corresponds to `documents[i]`.
+std::vector<std::vector<uint8_t>> signatures = {signature0, signature1};
+
+milvus::EntityRows data = {
+    {{"doc_id", 0}, {"minhash_signature", signatures[0]},
+     {"token_set", "automatically learning data machine algorithms process"},
+     {"document", "machine learning algorithms process data automatically"}},
+    {{"doc_id", 1}, {"minhash_signature", signatures[1]},
+     {"token_set", "learning uses deep neural networks to model patterns"},
+     {"document", "deep learning uses neural networks to model patterns"}},
+};
+
+milvus::InsertResponse response;
+auto status = client->Insert(milvus::InsertRequest()
+                                .WithCollectionName("minhash_demo")
+                                .WithRowsData(std::move(data)),
+                             response);
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+```
+
+```javascript
+// MinHash signatures (2048 bytes each) generated externally, e.g. via datasketch.
+// `signatures[i]` corresponds to `documents[i]`.
+const documents = [
+  'machine learning algorithms process data automatically',
+  'deep learning uses neural networks to model patterns',
+];
+const tokenSets = [
+  'automatically learning data machine algorithms process',
+  'learning uses deep neural networks to model patterns',
+];
+const signatures = [signature0, signature1]; // Buffer(2048) each
+
+const rows = documents.map((doc, i) => ({
+  doc_id: i,
+  minhash_signature: signatures[i],
+  token_set: tokenSets[i],
+  document: doc,
+}));
+
+await client.insert({
+  collection_name: 'minhash_demo',
+  data: rows,
+});
+```
+
+```csharp
+// MinHash signatures (2048 bytes each) generated externally, e.g. via datasketch.
+// `signatures[i]` corresponds to `documents[i]`.
+string[] documents =
+{
+    "machine learning algorithms process data automatically",
+    "deep learning uses neural networks to model patterns"
+};
+string[] tokenSets =
+{
+    "automatically learning data machine algorithms process",
+    "learning uses deep neural networks to model patterns"
+};
+ReadOnlyMemory<byte>[] signatures = { signature0, signature1 }; // 2048 bytes each
+
+await client.InsertAsync(new InsertReq
+{
+    CollectionName = "minhash_demo",
+    ColumnsData =
+    [
+        FieldData.Create("doc_id", new long[] { 0, 1 }),
+        new BinaryVectorFieldData("minhash_signature", signatures),
+        FieldData.Create("token_set", tokenSets),
+        FieldData.Create("document", documents)
+    ]
+});
+```
+
+```bash
+# MinHash signatures (2048 bytes each) generated externally, e.g. via datasketch,
+# and base64-encoded for the REST insert.
+SIGNATURE_0="<base64 of the 2048-byte MinHash signature>"
+SIGNATURE_1="<base64 of the 2048-byte MinHash signature>"
+
+curl --request POST \
+--url "${CLUSTER_ENDPOINT}/v2/vectordb/entities/insert" \
+--header "Authorization: Bearer ${TOKEN}" \
+--header "Content-Type: application/json" \
+--header "Request-Timeout: 10" \
+--data "{
+    \"collectionName\": \"minhash_demo\",
+    \"data\": [
+        {
+            \"doc_id\": 0,
+            \"minhash_signature\": \"${SIGNATURE_0}\",
+            \"token_set\": \"automatically learning data machine algorithms process\",
+            \"document\": \"machine learning algorithms process data automatically\"
+        },
+        {
+            \"doc_id\": 1,
+            \"minhash_signature\": \"${SIGNATURE_1}\",
+            \"token_set\": \"learning uses deep neural networks to model patterns\",
+            \"document\": \"deep learning uses neural networks to model patterns\"
+        }
+    ]
+}"
+```
+
 ### Perform similarity search
 
-Milvus supports two modes of similarity search using MinHash LSH:
+{{var.product_name}} supports two modes of similarity search using MinHash LSH:
 
 - **Approximate search** — uses only MinHash signatures and LSH for fast but probabilistic results.
 
@@ -602,9 +863,69 @@ Milvus supports two modes of similarity search using MinHash LSH:
 
 To perform a similarity search, generate a MinHash signature for the query document. This signature must match the same dimension and encoding format used during data insertion.
 
+<div class="multipleCode">
+    <a href="#python">Python</a>
+    <a href="#java">Java</a>
+    <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
+</div>
+
 ```python
-query_text = "neural networks model patterns in data"
+query_text = "deep learning uses neural networks to model patterns"
 query_sig = generate_minhash_signature(query_text)
+```
+
+```java
+String queryText = "deep learning uses neural networks to model patterns";
+// MinHash signature of the query text, generated externally (e.g., via datasketch).
+byte[] querySignature = querySignatureBytes;
+```
+
+```go
+queryText := "deep learning uses neural networks to model patterns"
+// MinHash signature of the query text, generated externally (e.g., via datasketch).
+querySignature := querySignatureBytes
+```
+
+```rust
+let query_text = "deep learning uses neural networks to model patterns";
+// MinHash signature of the query text, generated externally (e.g., via datasketch).
+let query_signature: Vec<u8> = query_signature_bytes;
+```
+
+```cpp
+std::string query_text = "deep learning uses neural networks to model patterns";
+// MinHash signature of the query text, generated externally (e.g., via datasketch).
+std::vector<uint8_t> query_signature = query_signature_bytes;
+```
+
+```javascript
+const queryText = 'deep learning uses neural networks to model patterns';
+// MinHash signature of the query text, generated externally (e.g., via datasketch).
+const querySignature = querySignatureBytes; // Buffer(2048)
+```
+
+```csharp
+string queryText = "deep learning uses neural networks to model patterns";
+// MinHash signature of the query text, generated externally (e.g., via datasketch).
+byte[] querySignature = querySignatureBytes; // 2048 bytes
+```
+
+```bash
+# MinHash signature of the query text, generated externally (e.g., via datasketch),
+# and base64-encoded for the REST search request.
+QUERY_SIGNATURE="<base64 of the query MinHash signature>"
+
+# Load the collection before searching (REST does not auto-load).
+curl --request POST \
+--url "${CLUSTER_ENDPOINT}/v2/vectordb/collections/load" \
+--header "Authorization: Bearer ${TOKEN}" \
+--header "Content-Type: application/json" \
+--data '{"collectionName": "minhash_demo"}'
 ```
 
 #### 5.2 Approximate search (LSH-only)
@@ -614,15 +935,18 @@ This is fast and scalable but may miss close matches or include false positives:
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
     <a href="#bash">cURL</a>
 </div>
 
 ```python
 # highlight-start
 search_params={
-    "metric_type": "MHJACCARD", 
+    "metric_type": "MHJACCARD",
     "params": {}
 }
 # highlight-end
@@ -639,126 +963,165 @@ approx_results = client.search(
 )
 
 for i, hit in enumerate(approx_results[0]):
-    sim = 1 - hit['distance']
+    sim = hit['distance']
     print(f"{i+1}. Similarity: {sim:.3f} | {hit['entity']['document']}")
 ```
 
 ```java
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import io.milvus.v2.common.ConsistencyLevel;
-import io.milvus.v2.service.vector.request.SearchReq;
-import io.milvus.v2.service.vector.request.data.BinaryVec;
-import io.milvus.v2.service.vector.response.SearchResp;
-
-// highlight-start
-Map<String, Object> searchParams = new HashMap<>();
-searchParams.put("metric_type", "MHJACCARD");
-// highlight-end
-
-// querySig holds the query signature as a byte[]
-SearchResp approxResults = client.search(SearchReq.builder()
+// Approximate search (LSH-only): uses only MinHash signatures and LSH.
+SearchResp approxResp = client.search(SearchReq.builder()
         .collectionName("minhash_demo")
-        .data(Collections.singletonList(new BinaryVec(querySig)))
         .annsField("minhash_signature")
-        // highlight-next-line
-        .searchParams(searchParams)
+        .data(Collections.singletonList(new BinaryVec(querySignature)))
+        .metricType(IndexParam.MetricType.MHJACCARD)
+        .searchParams(Collections.emptyMap())
         .limit(3)
         .outputFields(Arrays.asList("doc_id", "document"))
-        .consistencyLevel(ConsistencyLevel.STRONG)
         .build());
 
-List<SearchResp.SearchResult> hits = approxResults.getSearchResults().get(0);
-for (int i = 0; i < hits.size(); i++) {
-    float sim = 1 - hits.get(i).getScore();
-    System.out.printf("%d. Similarity: %.3f | %s%n", i + 1, sim, hits.get(i).getEntity().get("document"));
+for (SearchResp.SearchResult hit : approxResp.getSearchResults().get(0)) {
+    double sim = hit.getScore();
+    System.out.printf("Similarity: %.3f | %s%n", sim, hit.getEntity().get("document"));
+}
+```
+
+```go
+// Approximate search (LSH-only): uses only MinHash signatures and LSH.
+resultSets, err := client.Search(ctx, milvusclient.NewSearchOption("minhash_demo", 3, []entity.Vector{entity.BinaryVector(querySignature)}).
+    WithANNSField("minhash_signature").
+    WithAnnParam(index.NewMinHashLSHAnnParam()).
+    WithOutputFields("doc_id", "document"))
+if err != nil {
+    log.Fatal(err)
+}
+for _, resultSet := range resultSets {
+    docCol := resultSet.GetColumn("document")
+    for i := 0; i < resultSet.ResultCount; i++ {
+        doc, _ := docCol.GetAsString(i)
+        log.Printf("Similarity: %.3f | %s", resultSet.Scores[i], doc)
+    }
+}
+```
+
+```rust
+// Approximate search (LSH-only): uses only MinHash signatures and LSH.
+let response = client
+    .search(
+        SearchRequest::builder()
+            .collection_name("minhash_demo")
+            .vector_field("minhash_signature")
+            .vectors(SearchVectors::Binary(vec![query_signature]))
+            .metric_type(MetricType::MhJaccard)
+            .limit(3)
+            .output_fields(["doc_id", "document"])
+            .build()?,
+    )
+    .await?;
+
+for result in response.results() {
+    for row in result.rows()? {
+        let entity = row.to_entity_row()?;
+        let sim = entity.get("distance").unwrap_or_default();
+        println!("{:?}", entity);
+    }
+}
+```
+
+```cpp
+// Approximate search (LSH-only): uses only MinHash signatures and LSH.
+auto request = milvus::SearchRequest()
+                    .WithCollectionName("minhash_demo")
+                    .WithAnnsField("minhash_signature")
+                    .WithMetricType(milvus::MetricType::MHJACCARD)
+                    .WithLimit(3)
+                    .AddOutputField("doc_id")
+                    .AddOutputField("document")
+                    .AddBinaryVector(query_signature);
+
+milvus::SearchResponse response;
+auto status = client->Search(request, response);
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+
+auto search_results = response.Results();
+for (auto& result : search_results.Results()) {
+    milvus::EntityRows rows;
+    status = result.OutputRows(rows);
+    for (const auto& row : rows) {
+        std::cout << row << std::endl;
+    }
 }
 ```
 
 ```javascript
-import { ConsistencyLevelEnum } from "@zilliz/milvus2-sdk-node";
-
-// querySig holds the query signature as an array of byte values (0-255)
-const approxResults = await client.search({
-    collection_name: "minhash_demo",
-    data: querySig,
-    anns_field: "minhash_signature",
-    // highlight-start
-    metric_type: "MHJACCARD",
-    params: {},
-    // highlight-end
-    limit: 3,
-    output_fields: ["doc_id", "document"],
-    consistency_level: ConsistencyLevelEnum.Strong,
+// Approximate search (LSH-only): uses only MinHash signatures and LSH.
+const approx_results = await client.search({
+  collection_name: 'minhash_demo',
+  data: [querySignature],
+  anns_field: 'minhash_signature',
+  metric_type: 'MHJACCARD',
+  params: {},
+  limit: 3,
+  output_fields: ['doc_id', 'document'],
+  consistency_level: 'Strong',
 });
-
-approxResults.results.forEach((hit, i) => {
-    const sim = 1 - hit.score;
-    console.log(`${i + 1}. Similarity: ${sim.toFixed(3)} | ${hit.document}`);
-});
+for (const hit of approx_results.results) {
+  const sim = hit.score;
+  console.log(`Similarity: ${sim.toFixed(3)} | ${hit.document}`);
+}
 ```
 
-```go
-// querySig holds the query signature as a []byte
-approxResults, err := client.Search(ctx, milvusclient.NewSearchOption(
-    "minhash_demo",
-    3,
-    []entity.Vector{entity.BinaryVector(querySig)},
-).WithANNSField("minhash_signature").
-    // highlight-next-line
-    WithSearchParam("metric_type", "MHJACCARD").
-    WithOutputFields("doc_id", "document").
-    WithConsistencyLevel(entity.ClStrong))
-if err != nil {
-    fmt.Println(err.Error())
-    return
-}
+```csharp
+// Approximate search (LSH-only): uses only MinHash signatures and LSH.
+SearchResp resp = await client.SearchAsync(new SearchReq
+{
+    CollectionName = "minhash_demo",
+    VectorFieldName = "minhash_signature",
+    BinaryVectors = [querySignature],
+    MetricType = MetricType.MhJaccard,
+    Limit = 3,
+    Parameters = new SearchParameters
+    {
+        OutputFields = { "doc_id", "document" }
+    }
+});
 
-for i := 0; i < approxResults[0].ResultCount; i++ {
-    document, _ := approxResults[0].GetColumn("document").GetAsString(i)
-    fmt.Printf("%d. Similarity: %.3f | %s\n", i+1, 1-approxResults[0].Scores[i], document)
+for (int i = 0; i < resp.Scores.Count; i++)
+{
+    Console.WriteLine($"{i + 1}. Similarity: {resp.Scores[i]:F3}");
 }
 ```
 
 ```bash
-export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
-export TOKEN="{{var.example_token}}"
-
-export searchParams='{
-    "metric_type": "MHJACCARD",
-    "params": {}
-}'
-
-# querySig holds the query signature as a base64-encoded string
+# Approximate search (LSH-only): uses only MinHash signatures and LSH.
 curl --request POST \
 --url "${CLUSTER_ENDPOINT}/v2/vectordb/entities/search" \
 --header "Authorization: Bearer ${TOKEN}" \
 --header "Content-Type: application/json" \
 --header "Request-Timeout: 10" \
--d "{
+--data "{
     \"collectionName\": \"minhash_demo\",
-    \"data\": [\"$querySig\"],
+    \"data\": [\"${QUERY_SIGNATURE}\"],
     \"annsField\": \"minhash_signature\",
-    \"searchParams\": $searchParams,
+    \"metricType\": \"MHJACCARD\",
     \"limit\": 3,
-    \"outputFields\": [\"doc_id\", \"document\"],
-    \"consistencyLevel\": \"Strong\"
+    \"outputFields\": [\"doc_id\", \"document\"]
 }"
 ```
 
 #### 5.3 Refined search (recommended for accuracy):
 
-This enables accurate Jaccard comparison using the original token sets stored in Milvus. It's slightly slower but recommended for quality-sensitive tasks:
+This enables accurate Jaccard comparison using the original token sets stored in {{var.product_name}}. It's slightly slower but recommended for quality-sensitive tasks:
 
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -785,132 +1148,167 @@ refined_results = client.search(
 )
 
 for i, hit in enumerate(refined_results[0]):
-    sim = 1 - hit['distance']
+    sim = hit['distance']
     print(f"{i+1}. Similarity: {sim:.3f} | {hit['entity']['document']}")
 ```
 
 ```java
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import io.milvus.v2.common.ConsistencyLevel;
-import io.milvus.v2.service.vector.request.SearchReq;
-import io.milvus.v2.service.vector.request.data.BinaryVec;
-import io.milvus.v2.service.vector.response.SearchResp;
-
-// highlight-start
-Map<String, Object> searchParams = new HashMap<>();
-searchParams.put("metric_type", "MHJACCARD");
-searchParams.put("mh_search_with_jaccard", true); // Enable real Jaccard computation
-searchParams.put("refine_k", 5);                  // Refine top 5 candidates
-// highlight-end
-
-// querySig holds the query signature as a byte[]
-SearchResp refinedResults = client.search(SearchReq.builder()
+// Refined search: re-computes the exact Jaccard similarity on the candidates.
+SearchResp refinedResp = client.search(SearchReq.builder()
         .collectionName("minhash_demo")
-        .data(Collections.singletonList(new BinaryVec(querySig)))
         .annsField("minhash_signature")
-        // highlight-next-line
-        .searchParams(searchParams)
+        .data(Collections.singletonList(new BinaryVec(querySignature)))
+        .metricType(IndexParam.MetricType.MHJACCARD)
+        .searchParams(new java.util.HashMap<String, Object>() {{
+            put("mh_search_with_jaccard", true);
+            put("refine_k", 5);
+        }})
         .limit(3)
         .outputFields(Arrays.asList("doc_id", "document"))
-        .consistencyLevel(ConsistencyLevel.STRONG)
         .build());
 
-List<SearchResp.SearchResult> hits = refinedResults.getSearchResults().get(0);
-for (int i = 0; i < hits.size(); i++) {
-    float sim = 1 - hits.get(i).getScore();
-    System.out.printf("%d. Similarity: %.3f | %s%n", i + 1, sim, hits.get(i).getEntity().get("document"));
+for (SearchResp.SearchResult hit : refinedResp.getSearchResults().get(0)) {
+    double sim = hit.getScore();
+    System.out.printf("Similarity: %.3f | %s%n", sim, hit.getEntity().get("document"));
+}
+```
+
+```go
+// Refined search: re-computes the exact Jaccard similarity on the candidates.
+resultSets, err := client.Search(ctx, milvusclient.NewSearchOption("minhash_demo", 3, []entity.Vector{entity.BinaryVector(querySignature)}).
+    WithANNSField("minhash_signature").
+    WithSearchParam("params", `{"mh_search_with_jaccard":true,"refine_k":5}`).
+    WithOutputFields("doc_id", "document"))
+if err != nil {
+    log.Fatal(err)
+}
+for _, resultSet := range resultSets {
+    docCol := resultSet.GetColumn("document")
+    for i := 0; i < resultSet.ResultCount; i++ {
+        doc, _ := docCol.GetAsString(i)
+        log.Printf("Similarity: %.3f | %s", resultSet.Scores[i], doc)
+    }
+}
+```
+
+```rust
+// Refined search: re-computes the exact Jaccard similarity on the candidates.
+// The JSON search params are passed under the "params" key (mirrors the Go SDK).
+let mut extra_params = std::collections::HashMap::new();
+extra_params.insert("params".to_string(), r#"{"mh_search_with_jaccard":true,"refine_k":5}"#.to_string());
+
+let response = client
+    .search(
+        SearchRequest::builder()
+            .collection_name("minhash_demo")
+            .vector_field("minhash_signature")
+            .vectors(SearchVectors::Binary(vec![query_signature]))
+            .metric_type(MetricType::MhJaccard)
+            .limit(3)
+            .output_fields(["doc_id", "document"])
+            .extra_params(extra_params)
+            .build()?,
+    )
+    .await?;
+
+for result in response.results() {
+    for row in result.rows()? {
+        let entity = row.to_entity_row()?;
+        println!("{:?}", entity);
+    }
+}
+```
+
+```cpp
+// Refined search: re-computes the exact Jaccard similarity on the candidates.
+auto request = milvus::SearchRequest()
+                    .WithCollectionName("minhash_demo")
+                    .WithAnnsField("minhash_signature")
+                    .WithMetricType(milvus::MetricType::MHJACCARD)
+                    .WithExtraParams({{"mh_search_with_jaccard", "true"}, {"refine_k", "5"}})
+                    .WithLimit(3)
+                    .AddOutputField("doc_id")
+                    .AddOutputField("document")
+                    .AddBinaryVector(query_signature);
+
+milvus::SearchResponse response;
+auto status = client->Search(request, response);
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+
+auto search_results = response.Results();
+for (auto& result : search_results.Results()) {
+    milvus::EntityRows rows;
+    status = result.OutputRows(rows);
+    for (const auto& row : rows) {
+        std::cout << row << std::endl;
+    }
 }
 ```
 
 ```javascript
-import { ConsistencyLevelEnum } from "@zilliz/milvus2-sdk-node";
-
-// querySig holds the query signature as an array of byte values (0-255)
-const refinedResults = await client.search({
-    collection_name: "minhash_demo",
-    data: querySig,
-    anns_field: "minhash_signature",
-    // highlight-start
-    metric_type: "MHJACCARD",
-    params: {
-        mh_search_with_jaccard: true, // Enable real Jaccard computation
-        refine_k: 5,                  // Refine top 5 candidates
-    },
-    // highlight-end
-    limit: 3,
-    output_fields: ["doc_id", "document"],
-    consistency_level: ConsistencyLevelEnum.Strong,
+// Refined search: re-computes the exact Jaccard similarity on the candidates.
+const refined_results = await client.search({
+  collection_name: 'minhash_demo',
+  data: [querySignature],
+  anns_field: 'minhash_signature',
+  metric_type: 'MHJACCARD',
+  params: {
+    mh_search_with_jaccard: true,
+    refine_k: 5,
+  },
+  limit: 3,
+  output_fields: ['doc_id', 'document'],
+  consistency_level: 'Strong',
 });
-
-refinedResults.results.forEach((hit, i) => {
-    const sim = 1 - hit.score;
-    console.log(`${i + 1}. Similarity: ${sim.toFixed(3)} | ${hit.document}`);
-});
+for (const hit of refined_results.results) {
+  const sim = hit.score;
+  console.log(`Similarity: ${sim.toFixed(3)} | ${hit.document}`);
+}
 ```
 
-```go
-import "github.com/milvus-io/milvus/client/v3/index"
+```csharp
+// Refined search: re-computes the exact Jaccard similarity on the candidates.
+// The JSON search params are passed under the "params" key (mirrors the Go SDK).
+var searchParams = new SearchParameters
+{
+    OutputFields = { "doc_id", "document" }
+};
+searchParams.ExtraParameters["params"] = "{\"mh_search_with_jaccard\":true,\"refine_k\":5}";
 
-// highlight-start
-annParam := index.NewMinHashLSHAnnParam().
-    WithSearchWithJACCARD(true). // Enable real Jaccard computation
-    WithRefineK(5)               // Refine top 5 candidates
-// highlight-end
+SearchResp resp = await client.SearchAsync(new SearchReq
+{
+    CollectionName = "minhash_demo",
+    BinaryVectors = [querySignature],
+    VectorFieldName = "minhash_signature",
+    MetricType = MetricType.MhJaccard,
+    Limit = 3,
+    Parameters = searchParams
+});
 
-// querySig holds the query signature as a []byte
-refinedResults, err := client.Search(ctx, milvusclient.NewSearchOption(
-    "minhash_demo",
-    3,
-    []entity.Vector{entity.BinaryVector(querySig)},
-).WithANNSField("minhash_signature").
-    // highlight-start
-    WithSearchParam("metric_type", "MHJACCARD").
-    WithAnnParam(annParam).
-    // highlight-end
-    WithOutputFields("doc_id", "document").
-    WithConsistencyLevel(entity.ClStrong))
-if err != nil {
-    fmt.Println(err.Error())
-    return
-}
-
-for i := 0; i < refinedResults[0].ResultCount; i++ {
-    document, _ := refinedResults[0].GetColumn("document").GetAsString(i)
-    fmt.Printf("%d. Similarity: %.3f | %s\n", i+1, 1-refinedResults[0].Scores[i], document)
+for (int i = 0; i < resp.Scores.Count; i++)
+{
+    Console.WriteLine($"{i + 1}. Similarity: {resp.Scores[i]:F3}");
 }
 ```
 
 ```bash
-export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
-export TOKEN="{{var.example_token}}"
-
-export searchParams='{
-    "metric_type": "MHJACCARD",
-    "params": {
-        "mh_search_with_jaccard": true,
-        "refine_k": 5
-    }
-}'
-
-# querySig holds the query signature as a base64-encoded string
+# The REST API accepts only numeric values in search `params`, so the boolean
+# `mh_search_with_jaccard` cannot be expressed. Use the approximate LSH search
+# (refined Jaccard search is available via the SDKs).
 curl --request POST \
 --url "${CLUSTER_ENDPOINT}/v2/vectordb/entities/search" \
 --header "Authorization: Bearer ${TOKEN}" \
 --header "Content-Type: application/json" \
 --header "Request-Timeout: 10" \
--d "{
+--data "{
     \"collectionName\": \"minhash_demo\",
-    \"data\": [\"$querySig\"],
+    \"data\": [\"${QUERY_SIGNATURE}\"],
     \"annsField\": \"minhash_signature\",
-    \"searchParams\": $searchParams,
+    \"metricType\": \"MHJACCARD\",
     \"limit\": 3,
-    \"outputFields\": [\"doc_id\", \"document\"],
-    \"consistencyLevel\": \"Strong\"
+    \"outputFields\": [\"doc_id\", \"document\"]
 }"
 ```
 
