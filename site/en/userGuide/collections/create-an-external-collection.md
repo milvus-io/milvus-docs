@@ -7,25 +7,27 @@ beta: Milvus 3.0.x
 
 # Create an External Collection
 
-An external collection is a type of data collection in Milvus that accesses data from external storage systems or database tables such as AWS S3 and Iceberg without copying it into Milvus. It acts as a query layer over data lakes while maintaining compatibility with Milvus query interfaces.
+An external collection is a type of data collection in {{var.product_name}} that accesses data from external storage systems or database tables such as AWS S3 and Iceberg without copying it into {{var.product_name}}. It acts as a query layer over data lakes while maintaining compatibility with {{var.product_name}} query interfaces.
 
 {{fragments/storage_v3_feature_note.md}}
 
 ## Overview
 
-In a typical AI data pipeline, users may already have stored their data in Parquet or other formats on their storage system, such as AWS S3. To make Milvus consume this externally stored data, users usually need to import it into Milvus' own storage using Extract-Transform-Load (ETL) pipelines.
+In a typical AI data pipeline, users may already have stored their data in Parquet or other formats on their storage system, such as AWS S3. To make {{var.product_name}} consume this externally stored data, users usually need to import it into {{var.product_name}}' own storage using Extract-Transform-Load (ETL) pipelines.
 
-This bring-your-data-to-Milvus workflow creates redundant data that is hard to synchronize and adds to the engineering maintenance burden to ensure data consistency.
+This bring-your-data-to-{{var.product_name}} workflow creates redundant data that is hard to synchronize and adds to the engineering maintenance burden to ensure data consistency.
 
 ![Bring data to compute workflow](../../../../assets/external-collection-bring-data-to-compute.png)
 
-To resolve these issues, Milvus delivers external collections that let you access your externally stored data from Milvus without worrying about data synchronization and ETL pipelines.
+To resolve these issues, {{var.product_name}} delivers external collections that let you access your externally stored data from {{var.product_name}} without worrying about data synchronization and ETL pipelines.
 
 ![Bring compute to data workflow](../../../../assets/external-collection-bring-compute-to-data.png)
 
-Once created, an external collection can access your data directly and keep it in the same place where you store it. In the background, Milvus creates manifest files to record the mappings between the Milvus metadata and the rows in external data files. After the manifest files are ready, you can create indexes in the external collection as you would in any managed collection.
+Once created, an external collection can access your data directly and keep it in the same place where you store it. In the background, {{var.product_name}} creates manifest files to record the mappings between the {{var.product_name}} metadata and the rows in external data files. After the manifest files are ready, you can create indexes in the external collection as you would in any managed collection.
 
-When your data changes, manually triggering a sub-second refresh updates the metadata, keeping Milvus always up to date.
+When your data changes, manually triggering a sub-second refresh updates the metadata, keeping {{var.product_name}} always up to date.
+
+<!-- doc:block:start id="external-collection-step1" -->
 
 ## Step 1: Create schema
 
@@ -143,7 +145,7 @@ To create the schema for an external collection, you need to specify the source 
 
 <details summary="Iceberg table example">
 
-For an Iceberg table on AWS S3, the following `external_spec` uses IAM authentication. The Milvus deployment must already have access to the metadata JSON and the manifest and data files it references.
+For an Iceberg table on AWS S3, the following `external_spec` uses IAM authentication. The {{var.product_name}} deployment must already have access to the metadata JSON and the manifest and data files it references.
 
 Set `external_source` to your metadata file, such as `s3://s3.us-west-2.amazonaws.com/my-bucket/my-table/metadata/v1.metadata.json`. Replace `snapshot_id` with an existing snapshot ID from that file and adjust `extfs` for your storage environment.
 
@@ -225,7 +227,7 @@ This option applies to self-hosted MinIO or the scenario where you have AK/SK fo
 
 ### Use AWS IAM
 
-This option applies to the scenario where Milvus runs on an EC2 instance or an EKS cluster. In this case, you do not need to hardcode the AK/SK.
+This option applies to the scenario where {{var.product_name}} runs on an EC2 instance or an EKS cluster. In this case, you do not need to hardcode the AK/SK.
 
 ```json
 {
@@ -273,9 +275,9 @@ This option applies to the scenario where Milvus runs on an EC2 instance or an E
    </tr>
 </table>
 
-### Use Milvus global credentials
+### Use {{var.product_name}} global credentials
 
-This option applies when you store external data in the Milvus bucket, and the global MinIO settings specified in `milvus.yaml` can be used directly to access the data.
+This option applies when you store external data in the {{var.product_name}} bucket, and the global MinIO settings specified in `milvus.yaml` can be used directly to access the data.
 
 ```json
 {
@@ -288,7 +290,7 @@ This option applies when you store external data in the Milvus bucket, and the g
 
 ### Use IAM Role ARN
 
-This option applies when your organization uses different AWS accounts to manage the Milvus cluster and the bucket that holds the target data files.
+This option applies when your organization uses different AWS accounts to manage the {{var.product_name}} cluster and the bucket that holds the target data files.
 
 In this case, the bucket owner should create an IAM role that
 
@@ -403,12 +405,14 @@ Once you have obtained the IAM Role ARN and the External ID, you can set up the 
    </tr>
    <tr>
      <td><p><code>extfs.load_frequency</code></p></td>
-     <td><p>Interval at which Milvus retrieves temporary authentication credentials in seconds.</p></td>
+     <td><p>Interval at which {{var.product_name}} retrieves temporary authentication credentials in seconds.</p></td>
      <td><p><code>900</code></p></td>
    </tr>
 </table>
 
 </details>
+
+<!-- doc:block:end id="external-collection-step1" -->
 
 ## Step 2: Add fields
 
@@ -418,6 +422,8 @@ Once the schema is ready, you can add fields as follows:
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
     <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
@@ -426,29 +432,26 @@ Once the schema is ready, you can add fields as follows:
 schema.add_field(
     field_name="product_id",
     datatype=DataType.INT64,
-    # highlight-next-line
+    # highlight-next
     external_field="id" # field name in the external data file
 )
 schema.add_field(
     field_name="product_name",
     datatype=DataType.VARCHAR,
     max_length=512,
-    # highlight-next-line
+    # highlight-next
     external_field="name"
 )
 schema.add_field(
     field_name="embedding",
     datatype=DataType.FLOAT_VECTOR,
     dim=768,
-    # highlight-next-line
+    # highlight-next
     external_field="vector"
 )
 ```
 
 ```java
-import io.milvus.v2.common.DataType;
-import io.milvus.v2.service.collection.request.AddFieldReq;
-
 schema.addField(AddFieldReq.builder()
         .fieldName("product_id")
         .dataType(DataType.Int64)
@@ -469,11 +472,6 @@ schema.addField(AddFieldReq.builder()
 ```
 
 ```go
-import (
-    "github.com/milvus-io/milvus/client/v3/entity"
-    "github.com/milvus-io/milvus/client/v3/milvusclient"
-)
-
 schema = schema.
     WithField(
         entity.NewField().
@@ -497,28 +495,41 @@ schema = schema.
     )
 ```
 
+```rust
+let schema = schema
+    .add_field(
+        FieldSchema::new()
+            .name("product_id")
+            .data_type(DataType::Int64)
+            .external_field("id"),
+    )
+    .add_field(
+        FieldSchema::new()
+            .name("product_name")
+            .data_type(DataType::VarChar)
+            .max_length(512)
+            .external_field("name"),
+    )
+    .add_field(
+        FieldSchema::new()
+            .name("embedding")
+            .data_type(DataType::FloatVector)
+            .dimension(768)
+            .external_field("vector"),
+    );
+```
+
+```cpp
+schema.AddField(milvus::FieldSchema("product_id", milvus::DataType::INT64, "").WithExternalField("id"));
+schema.AddField(milvus::FieldSchema("product_name", milvus::DataType::VARCHAR, "").WithMaxLength(512).WithExternalField("name"));
+schema.AddField(milvus::FieldSchema("embedding", milvus::DataType::FLOAT_VECTOR, "").WithDimension(768).WithExternalField("vector"));
+```
+
 ```javascript
-const fields = [
-    {
-        name: "product_id",
-        data_type: DataType.Int64,
-        // highlight-next-line
-        external_field: "id", // field name in the external data file
-    },
-    {
-        name: "product_name",
-        data_type: DataType.VarChar,
-        max_length: 512,
-        // highlight-next-line
-        external_field: "name",
-    },
-    {
-        name: "embedding",
-        data_type: DataType.FloatVector,
-        dim: 768,
-        // highlight-next-line
-        external_field: "vector",
-    },
+const schema = [
+    { name: 'product_id', data_type: 'Int64', external_field: 'id' },
+    { name: 'product_name', data_type: 'VarChar', max_length: 512, external_field: 'name' },
+    { name: 'embedding', data_type: 'FloatVector', dim: 768, external_field: 'vector' },
 ];
 ```
 
@@ -545,16 +556,26 @@ After adding all the fields to the schema, you can create the external collectio
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
     <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
 
 ```python
+from pymilvus import MilvusClient, DataType
+import time
+
+# connect the database
 client = MilvusClient(
-    uri="http://localhost:19530",
-    token="root:Milvus"
+    uri="{{var.example_endpoint}}",
+    token="{{var.example_token}}"
 )
 
+client.use_database(
+    db_name="my_database"
+)
+# create the collection
 client.create_collection(
     collection_name="test_collection",
     schema=schema
@@ -562,16 +583,28 @@ client.create_collection(
 ```
 
 ```java
+import com.google.gson.JsonObject;
+import io.milvus.v2.service.collection.request.CreateCollectionReq;
+import io.milvus.v2.common.DataType;
+import io.milvus.v2.service.collection.request.AddFieldReq;
 import io.milvus.v2.client.ConnectConfig;
 import io.milvus.v2.client.MilvusClientV2;
+import io.milvus.v2.common.IndexParam;
+import io.milvus.v2.service.index.request.CreateIndexReq;
+import java.util.*;
+import io.milvus.v2.service.utility.request.GetRefreshExternalCollectionProgressReq;
+import io.milvus.v2.service.utility.request.RefreshExternalCollectionReq;
+import io.milvus.v2.service.utility.response.GetRefreshExternalCollectionProgressResp;
+import io.milvus.v2.service.utility.response.RefreshExternalCollectionJobInfo;
+import io.milvus.v2.service.utility.response.RefreshExternalCollectionResp;
+import java.util.concurrent.TimeUnit;
 
 ConnectConfig connectConfig = ConnectConfig.builder()
-        .uri("http://localhost:19530")
-        .token("root:Milvus")
+        .uri("{{var.example_endpoint}}")
+        .token("{{var.example_token}}")
         .build();
-
 MilvusClientV2 client = new MilvusClientV2(connectConfig);
-
+client.useDatabase("my_database");
 CreateCollectionReq createReq = CreateCollectionReq.builder()
         .collectionName("test_collection")
         .collectionSchema(schema)
@@ -582,48 +615,102 @@ client.createCollection(createReq);
 ```go
 import (
     "github.com/milvus-io/milvus/client/v3/entity"
+
     "github.com/milvus-io/milvus/client/v3/milvusclient"
+    "context"
+    "fmt"
+    "github.com/milvus-io/milvus/client/v3/index"
+    "time"
 )
 
 ctx, cancel := context.WithCancel(context.Background())
 defer cancel()
-
-milvusAddr := "http://localhost:19530"
-token := "root:Milvus"
-
+milvusAddr := "{{var.example_endpoint}}"
+token := "{{var.example_token}}"
 client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
     Address: milvusAddr,
     APIKey: token,
 })
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+err = client.UseDatabase(ctx, milvusclient.NewUseDatabaseOption("my_database"))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
 
 err = client.CreateCollection(ctx, milvusclient.NewCreateCollectionOption("test_collection", schema))
-
 if err != nil {
     fmt.Println(err.Error())
     // handle error
 }
 ```
 
+```rust
+use milvus::v2::prelude::*;
+use serde_json::json;
+
+let client = ClientV2::new(
+    &ConnectConfig::new()
+        .uri("{{var.example_endpoint}}")
+        .token("{{var.example_token}}"),
+)
+.await?;
+
+client.use_database("my_database").await?;
+
+client
+    .create_collection(
+        CreateCollectionRequest::builder()
+            .collection_name("test_collection")
+            .schema(schema)
+            .build()?,
+    )
+    .await?;
+```
+
+```cpp
+#include "milvus/MilvusClientV2.h"
+#include <iostream>
+#include <thread>
+#include <chrono>
+
+auto client = milvus::MilvusClientV2::Create();
+auto status = client->Connect(milvus::ConnectParam("{{var.example_endpoint}}", "{{var.example_token}}"));
+status = client->UseDatabase("my_database");
+status = client->CreateCollection(milvus::CreateCollectionRequest()
+    .WithCollectionName("test_collection")
+    .WithCollectionSchema(std::make_shared<milvus::CollectionSchema>(schema)));
+```
+
 ```javascript
+import { MilvusClient } from "@zilliz/milvus2-sdk-node";
+
 const client = new MilvusClient({
-    address: "http://localhost:19530",
-    token: "root:Milvus",
+    address: "{{var.example_endpoint}}",
+    token: "{{var.example_token}}",
 });
+
+await client.useDatabase({ db_name: "my_database" });
 
 await client.createCollection({
     collection_name: "test_collection",
-    fields: fields,
-    external_source: external_source,
-    external_spec: external_spec,
+    schema,
+    external_source,
+    external_spec,
 });
 ```
 
 ```bash
+export PROJECT_ENDPOINT='{{var.example_endpoint}}'
+export TOKEN='{{var.example_token}}'
+
 curl --request POST \
---url "${CLUSTER_ENDPOINT}/v2/vectordb/collections/create" \
+--url "${PROJECT_ENDPOINT}/v2/vectordb/collections/create" \
 --header "Authorization: Bearer ${TOKEN}" \
 --header "Content-Type: application/json" \
---header "Request-Timeout: 10" \
 -d "{
     \"dbName\": \"my_database\",
     \"collectionName\": \"test_collection\",
@@ -639,6 +726,8 @@ You can create indexes for external collection fields as you do in managed colle
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
     <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
@@ -663,10 +752,6 @@ client.create_index(
 ```
 
 ```java
-import io.milvus.v2.common.IndexParam;
-import io.milvus.v2.service.index.request.CreateIndexReq;
-import java.util.*;
-
 IndexParam indexParamForIdField = IndexParam.builder()
         .fieldName("product_name")
         .indexType(IndexParam.IndexType.AUTOINDEX)
@@ -688,27 +773,56 @@ client.createIndex(createIndexReq);
 ```
 
 ```go
-import (
-    "github.com/milvus-io/milvus/client/v3/entity"
-    "github.com/milvus-io/milvus/client/v3/index"
-    "github.com/milvus-io/milvus/client/v3/milvusclient"
-)
-
 collectionName := "test_collection"
-indexOptions := []milvusclient.CreateIndexOption{
-    milvusclient.NewCreateIndexOption(collectionName, "embedding", index.NewAutoIndex(entity.COSINE)),
-    milvusclient.NewCreateIndexOption(collectionName, "product_name", index.NewGenericIndex("", map[string]string{"index_type": "AUTOINDEX"})),
+
+indexTask, err := client.CreateIndex(ctx,
+    milvusclient.NewCreateIndexOption(collectionName, "embedding", index.NewAutoIndex(entity.COSINE)))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle err
 }
-for _, indexOption := range indexOptions {
-    indexTask, err := client.CreateIndex(ctx, indexOption)
-    if err != nil {
-        // handler err
-    }
-    err = indexTask.Await(ctx)
-    if err != nil {
-        // handler err
-    }
+err = indexTask.Await(ctx)
+if err != nil {
+    fmt.Println(err.Error())
+    // handle err
 }
+
+_, err = client.CreateIndex(ctx,
+    milvusclient.NewCreateIndexOption(collectionName, "product_name", index.NewAutoIndex(entity.L2)))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle err
+}
+```
+
+```rust
+client
+    .create_index(
+        CreateIndexRequest::builder()
+            .collection_name("test_collection")
+            .index_param(
+                IndexParam::new()
+                    .field_name("embedding")
+                    .index_type(IndexType::AutoIndex)
+                    .metric_type(MetricType::Cosine),
+            )
+            .index_param(
+                IndexParam::new()
+                    .field_name("product_name")
+                    .index_type(IndexType::AutoIndex),
+            )
+            .build()?,
+    )
+    .await?;
+```
+
+```cpp
+milvus::CreateIndexRequest indexRequest;
+indexRequest.WithDatabaseName("my_database");
+indexRequest.WithCollectionName("test_collection");
+indexRequest.AddIndex(milvus::IndexDesc("embedding", "", milvus::IndexType::AUTOINDEX, milvus::MetricType::COSINE));
+indexRequest.AddIndex(milvus::IndexDesc("product_name", "", milvus::IndexType::AUTOINDEX));
+status = client->CreateIndex(indexRequest);
 ```
 
 ```javascript
@@ -731,21 +845,21 @@ client.createIndex({
 export indexParams='[
         {
             "fieldName": "embedding",
-            "indexName": "my_vector",
+            "metricType": "COSINE",
+            "indexName": "embedding",
             "indexType": "AUTOINDEX"
         },
         {
             "fieldName": "product_name",
-            "indexName": "my_id",
+            "indexName": "product_name",
             "indexType": "AUTOINDEX"
         }
     ]'
 
 curl --request POST \
---url "${CLUSTER_ENDPOINT}/v2/vectordb/indexes/create" \
+--url "${PROJECT_ENDPOINT}/v2/vectordb/indexes/create" \
 --header "Authorization: Bearer ${TOKEN}" \
 --header "Content-Type: application/json" \
---header "Request-Timeout: 10" \
 -d "{
     \"dbName\": \"my_database\",
     \"collectionName\": \"test_collection\",
@@ -761,6 +875,8 @@ Once the collection is ready, refresh it to create the metadata and indexes for 
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
     <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
@@ -784,21 +900,14 @@ while True:
 ```
 
 ```java
-import io.milvus.v2.service.utility.request.GetRefreshExternalCollectionProgressReq;
-import io.milvus.v2.service.utility.request.ListRefreshExternalCollectionJobsReq;
-import io.milvus.v2.service.utility.request.RefreshExternalCollectionReq;
-import io.milvus.v2.service.utility.response.GetRefreshExternalCollectionProgressResp;
-import io.milvus.v2.service.utility.response.ListRefreshExternalCollectionJobsResp;
-import io.milvus.v2.service.utility.response.RefreshExternalCollectionJobInfo;
-import io.milvus.v2.service.utility.response.RefreshExternalCollectionResp;
-import java.util.concurrent.TimeUnit;
-
 RefreshExternalCollectionResp refreshResp = client.refreshExternalCollection(
         RefreshExternalCollectionReq.builder()
                 .databaseName("my_database")
                 .collectionName("test_collection")
                 .build());
+
 long jobId = refreshResp.getJobId();
+
 while (true) {
     GetRefreshExternalCollectionProgressResp resp = client.getRefreshExternalCollectionProgress(
             GetRefreshExternalCollectionProgressReq.builder()
@@ -811,7 +920,6 @@ while (true) {
         break;
     } else if ("RefreshFailed".equals(jobInfo.getState())) {
         System.out.printf("  Refresh failed: %s%n", jobInfo.getReason());
-        break;
     }
     TimeUnit.SECONDS.sleep(2);
 }
@@ -820,10 +928,18 @@ while (true) {
 ```go
 refreshResult, err := client.RefreshExternalCollection(ctx,
     milvusclient.NewRefreshExternalCollectionOption("test_collection"))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
 jobID := refreshResult.JobID
 for {
-    progress, _ := client.GetRefreshExternalCollectionProgress(ctx,
+    progress, err := client.GetRefreshExternalCollectionProgress(ctx,
         milvusclient.NewGetRefreshExternalCollectionProgressOption(jobID))
+    if err != nil {
+        fmt.Println(err.Error())
+        // handle error
+    }
     fmt.Printf("State: %s\n", progress.State)
     if progress.State == entity.RefreshStateCompleted {
         fmt.Println("Refresh completed!")
@@ -837,34 +953,81 @@ for {
 }
 ```
 
+```rust
+let refresh = client
+    .refresh_external_collection(
+        RefreshExternalCollectionRequest::builder()
+            .database_name("my_database")
+            .collection_name("test_collection")
+            .build()?,
+    )
+    .await?;
+loop {
+    let progress = client
+        .get_refresh_external_collection_progress(
+            GetRefreshExternalCollectionProgressRequest::builder()
+                .job_id(refresh.job_id())
+                .build()?,
+        )
+        .await?;
+    let job_info = progress.job_info();
+    println!("  {}: {}%", job_info.get_state().as_str(), job_info.get_progress());
+    match job_info.get_state() {
+        RefreshExternalCollectionStateCode::Completed => {
+            println!("  Completed in {}ms", job_info.get_end_time() - job_info.get_start_time());
+            break;
+        }
+        RefreshExternalCollectionStateCode::Failed => {
+            println!("  Failed: {}", job_info.get_reason());
+            break;
+        }
+        _ => tokio::time::sleep(std::time::Duration::from_secs(2)).await,
+    }
+}
+```
+
+```cpp
+milvus::RefreshExternalCollectionRequest refreshRequest;
+refreshRequest.WithDatabaseName("my_database");
+refreshRequest.WithCollectionName("test_collection");
+milvus::RefreshExternalCollectionResponse refreshResponse;
+status = client->RefreshExternalCollection(refreshRequest, refreshResponse);
+while (true) {
+    milvus::GetRefreshExternalCollectionProgressRequest progressRequest;
+    progressRequest.WithJobID(refreshResponse.JobID());
+    milvus::GetRefreshExternalCollectionProgressResponse progressResponse;
+    status = client->GetRefreshExternalCollectionProgress(progressRequest, progressResponse);
+    const auto& jobInfo = progressResponse.JobInfo();
+    std::cout << "  progress: " << jobInfo.Progress() << "%" << std::endl;
+    if (jobInfo.State() == milvus::RefreshExternalCollectionStateCode::COMPLETED) {
+        std::cout << "  Completed in " << (jobInfo.EndTime() - jobInfo.StartTime()) << "ms" << std::endl;
+        break;
+    } else if (jobInfo.State() == milvus::RefreshExternalCollectionStateCode::FAILED) {
+        std::cout << "  Failed: " << jobInfo.Reason() << std::endl;
+        break;
+    }
+    std::this_thread::sleep_for(std::chrono::seconds(2));
+}
+```
+
 ```javascript
-const { job_id } = await client.refreshExternalCollection({
+const job = await client.refreshExternalCollection({
     db_name: "my_database",
     collection_name: "test_collection",
 });
 while (true) {
-    const { job_info: progress } = await client.getRefreshExternalCollectionProgress({
-        job_id: job_id,
-    });
-    console.log(`  ${progress.state}: ${progress.progress}%`);
-    if (progress.state === "RefreshCompleted") {
-        const elapsed = Number(progress.end_time) - Number(progress.start_time);
-        console.log(`  Completed in ${elapsed}ms`);
-        break;
-    } else if (progress.state === "RefreshFailed") {
-        console.log(`  Failed: ${progress.reason}`);
-        break;
-    }
+    const progress = await client.getRefreshExternalCollectionProgress({ job_id: job.job_id });
+    console.log(`${progress.job_info.state}: ${progress.job_info.progress}%`);
+    if (progress.job_info.state === "RefreshCompleted" || progress.job_info.state === "RefreshFailed") break;
     await new Promise((resolve) => setTimeout(resolve, 2000));
 }
 ```
 
 ```bash
 curl --request POST \
---url "${CLUSTER_ENDPOINT}/v2/vectordb/jobs/external_collection/refresh" \
+--url "${PROJECT_ENDPOINT}/v2/vectordb/jobs/external_collection/refresh" \
 --header "Authorization: Bearer ${TOKEN}" \
 --header "Content-Type: application/json" \
---header "Request-Timeout: 10" \
 -d "{
     \"dbName\": \"my_database\",
     \"collectionName\": \"test_collection\",
@@ -879,13 +1042,15 @@ The refresh operation is asynchronous, so you need to set up an iteration to mon
 
 - The refresh operation scans the metadata of the data files and generates the manifest files accordingly. It usually takes 150-250 ms.
 
-- The manifest files record the mapping between the metadata in Milvus and the rows in external files.
+- The manifest files record the mapping between the metadata in {{var.product_name}} and the rows in external files.
 
-- If there is an update to your source data, you need to manually call refresh again to keep Milvus up to date.
+- If there is an update to your source data, you need to manually call refresh again to keep {{var.product_name}} up to date.
 
 - A refresh that requires removing all active metadata without any insertions results in a denial.
 
 </div>
+
+<!-- doc:block:start id="external-collection-next-steps" -->
 
 ## Next steps
 
@@ -893,4 +1058,6 @@ Once you have refreshed the external collection, you can load and release the co
 
 Before conducting DQL operations, such as search, query, get, and hybrid search, you need to create a session to attach the compute resources of an on-demand cluster.
 
-If the external data source later contains another field that you want to expose in Milvus, add a field to the external collection schema and refresh the external collection again. For details, refer to [Alter External Collection Schema](alter-external-collection-schema.md).
+If the external data source later contains another field that you want to expose in {{var.product_name}}, add a field to the external collection schema and refresh the external collection again. For details, refer to [Alter External Collection Schema](alter-external-collection-schema.md).
+
+<!-- doc:block:end id="external-collection-next-steps" -->
