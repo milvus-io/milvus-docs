@@ -6,7 +6,7 @@ summary: "In many applications, an object can be searched by a rich set of infor
 
 # Multi-Vector Hybrid Search
 
-In many applications, an object can be searched by a rich set of information such as title and description, or with multiple modalities such as text, images, and audio. For example, a tweet with a piece of text and an image shall be searched if either the text or the image matches the semantic of the search query. Hybrid search enhances search experience by combining searches across these diverse fields. Milvus supports this by allowing search on multiple vector fields, conducting several Approximate Nearest Neighbor (ANN) searches simultaneously. Multi-vector hybrid search is particularly useful if you want to search both text and images, multiple text fields that describe the same object, or dense and sparse vectors to improve search quality. 
+In many applications, an object can be searched by a rich set of information such as title and description, or with multiple modalities such as text, images, and audio. For example, a tweet with a piece of text and an image shall be searched if either the text or the image matches the semantic of the search query. Hybrid search enhances search experience by combining searches across these diverse fields. {{var.product_name}} supports this by allowing search on multiple vector fields, conducting several Approximate Nearest Neighbor (ANN) searches simultaneously. Multi-vector hybrid search is particularly useful if you want to search both text and images, multiple text fields that describe the same object, or dense and sparse vectors to improve search quality.
 
 ![Hybrid Search Workflow](https://milvus-docs.s3.us-west-2.amazonaws.com/assets/hybrid-search-workflow.png)
 
@@ -34,7 +34,7 @@ The process of creating a collection involves three key steps: defining the coll
 
 ### Define schema
 
-For multi-vector hybrid search, we should define multiple vector fields within a collection schema. For details about the limits on the number of vector fields allowed in a collection, see [Zilliz Cloud Limits](https://zilliverse.feishu.cn/wiki/PuxkwMWvbiHxvTkHsVkcMZP9n5f#E5yxdHM16okh57xV3WKcTJsYn0f).  However, if necessary, you can adjust the [`proxy.maxVectorFieldNum`](configure_proxy.md#proxymaxVectorFieldNum) to include up to 10 vector fields in a collection as needed.
+For multi-vector hybrid search, we should define multiple vector fields within a collection schema. For details about the limits on the number of vector fields allowed in a collection, see [{{var.product_name}} Limits](limitations.md).<!-- doc:block:start id="hybrid-search-proxy-limit" --> However, if necessary, you can adjust [`proxy.maxVectorFieldNum`](configure_proxy.md#proxymaxVectorFieldNum) to include up to 10 vector fields in a collection as needed.<!-- doc:block:end id="hybrid-search-proxy-limit" -->
 
 This example incorporates the following fields into the schema:
 
@@ -48,25 +48,30 @@ This example incorporates the following fields into the schema:
 
 - `image_dense`: Used to store dense vectors of the product images. This field is of the data type `FLOAT_VECTOR` with a vector dimension of 512.
 
-Since we will use the built-in BM25 algorithm to perform a full-text search on the text field, it is necessary to add the Milvus `Function` to the schema. For further details, please refer to [Full Text Search](full-text-search.md).
+Since we will use the built-in BM25 algorithm to perform a full-text search on the text field, it is necessary to add the {{var.product_name}} `Function` to the schema. For further details, please refer to [Full Text Search](full-text-search.md).
+
+<!-- doc:block:start id="hybrid-search-define-schema" -->
 
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
-    <a href="#javascript">NodeJS</a>
-    <a href="#bash">cURL</a>
+    <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
 </div>
 
 ```python
 from pymilvus import (
-    MilvusClient, DataType, Function, FunctionType
+    MilvusClient, DataType, Function, FunctionType, AnnSearchRequest
 )
+import random
 
 client = MilvusClient(
-    uri="http://localhost:19530",
-    token="root:Milvus"
+    uri="{{var.example_endpoint}}",
+    token="{{var.example_token}}"
 )
 
 # Init schema with auto_id disabled
@@ -97,12 +102,24 @@ import io.milvus.common.clientenum.FunctionType;
 import io.milvus.v2.service.collection.request.AddFieldReq;
 import io.milvus.v2.service.collection.request.CreateCollectionReq;
 import io.milvus.v2.service.collection.request.CreateCollectionReq.Function;
-
+import io.milvus.v2.common.IndexParam;
+import io.milvus.v2.common.ConsistencyLevel;
+import io.milvus.v2.service.vector.request.AnnSearchReq;
+import io.milvus.v2.service.vector.request.HybridSearchReq;
+import io.milvus.v2.service.vector.request.InsertReq;
+import io.milvus.v2.service.vector.request.data.BaseVector;
+import io.milvus.v2.service.vector.request.data.EmbeddedText;
+import io.milvus.v2.service.vector.request.data.FloatVec;
+import io.milvus.v2.service.vector.request.data.SparseFloatVec;
+import io.milvus.v2.service.vector.response.InsertResp;
+import io.milvus.v2.service.vector.response.SearchResp;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import java.util.*;
 
 MilvusClientV2 client = new MilvusClientV2(ConnectConfig.builder()
-        .uri("http://localhost:19530")
-        .token("root:Milvus")
+        .uri("{{var.example_endpoint}}")
+        .token("{{var.example_token}}")
         .build());
 
 CreateCollectionReq.CollectionSchema schema = client.createSchema();
@@ -150,17 +167,17 @@ schema.addFunction(Function.builder()
 import (
     "context"
     "fmt"
+    "math/rand"
 
-    "github.com/milvus-io/milvus/client/v2/column"
-    "github.com/milvus-io/milvus/client/v2/entity"
-    "github.com/milvus-io/milvus/client/v2/index"
-    "github.com/milvus-io/milvus/client/v2/milvusclient"
+    "github.com/milvus-io/milvus/client/v3/entity"
+    "github.com/milvus-io/milvus/client/v3/index"
+    "github.com/milvus-io/milvus/client/v3/milvusclient"
 )
 
 ctx, cancel := context.WithCancel(context.Background())
 defer cancel()
 
-milvusAddr := "localhost:19530"
+milvusAddr := "{{var.example_endpoint}}"
 client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
     Address: milvusAddr,
 })
@@ -201,11 +218,94 @@ schema.WithField(entity.NewField().
 ).WithFunction(function)
 ```
 
+```rust
+use milvus::v2::prelude::*;
+use rand::Rng;
+use serde_json::json;
+use std::collections::HashMap;
+
+let config = ConnectConfig::new().uri("{{var.example_endpoint}}").token("{{var.example_token}}");
+let client = ClientV2::new(&config).await?;
+
+// Init schema with auto_id disabled
+let schema = CollectionSchema::new()
+    .add_field(
+        FieldSchema::new()
+            .name("id")
+            .data_type(DataType::Int64)
+            .primary_key(true)
+            .description("product id"),
+    )
+    .add_field(
+        FieldSchema::new()
+            .name("text")
+            .data_type(DataType::VarChar)
+            .max_length(1000)
+            .enable_analyzer(true)
+            .description("raw text of product description"),
+    )
+    .add_field(
+        FieldSchema::new()
+            .name("text_dense")
+            .data_type(DataType::FloatVector)
+            .dimension(768)
+            .description("text dense embedding"),
+    )
+    .add_field(
+        FieldSchema::new()
+            .name("text_sparse")
+            .data_type(DataType::SparseFloatVector)
+            .description("text sparse embedding auto-generated by the built-in BM25 function"),
+    )
+    .add_field(
+        FieldSchema::new()
+            .name("image_dense")
+            .data_type(DataType::FloatVector)
+            .dimension(512)
+            .description("image dense embedding"),
+    )
+    // Add function to schema
+    .add_function(
+        Function::new()
+            .name("text_bm25_emb")
+            .input_fields(["text"])
+            .output_fields(["text_sparse"])
+            .function_type(FunctionType::Bm25),
+    );
+```
+
+```cpp
+#include "milvus/MilvusClientV2.h"
+#include <iostream>
+#include <random>
+#include <vector>
+
+auto client = milvus::MilvusClientV2::Create();
+
+milvus::ConnectParam connect_param{"{{var.example_endpoint}}", "{{var.example_token}}"};
+auto status = client->Connect(connect_param);
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+
+milvus::FunctionPtr function = std::make_shared<milvus::Function>("text_bm25_emb", milvus::FunctionType::BM25, "text bm25 function");
+function->AddInputFieldName("text");
+function->AddOutputFieldName("text_sparse");
+
+milvus::CollectionSchemaPtr schema = std::make_shared<milvus::CollectionSchema>();
+schema->AddField({"id", milvus::DataType::INT64, "", true, false});
+schema->AddField(milvus::FieldSchema("text", milvus::DataType::VARCHAR).WithMaxLength(1000).EnableAnalyzer(true));
+schema->AddField(milvus::FieldSchema("text_dense", milvus::DataType::FLOAT_VECTOR).WithDimension(768));
+schema->AddField(milvus::FieldSchema("text_sparse", milvus::DataType::SPARSE_FLOAT_VECTOR));
+schema->AddField(milvus::FieldSchema("image_dense", milvus::DataType::FLOAT_VECTOR).WithDimension(512));
+schema->AddFunction(function);
+```
+
 ```javascript
 import { MilvusClient, DataType, FunctionType } from "@zilliz/milvus2-sdk-node";
 
-const address = "http://localhost:19530";
-const token = "root:Milvus";
+const address = "{{var.example_endpoint}}";
+const token = "{{var.example_token}}";
 const client = new MilvusClient({address, token});
 
 // Define fields
@@ -251,18 +351,41 @@ const functions = [
 ];
 ```
 
+```csharp
+using System;
+using Milvus.Client.V2.Types;
+using Milvus.Client.V2.Requests.Collection;
+using Milvus.Client.V2.Requests.Dml;
+using Milvus.Client.V2.Requests.Dql;
+using Milvus.Client.V2.Responses.Dql;
+using System.Collections.Generic;
+
+CollectionSchema schema = new()
+{
+    Fields =
+    {
+        new FieldSchema("id", DataType.Int64, isPrimaryKey: true, description: "product id"),
+        FieldSchema.CreateVarchar("text", 512, enableAnalyzer: true),
+        new FieldSchema("text_dense", DataType.FloatVector) { Dimension = 768 },
+        new FieldSchema("text_sparse", DataType.SparseFloatVector),
+        new FieldSchema("image_dense", DataType.FloatVector) { Dimension = 512 }
+    }
+};
+schema.Functions.Add(new Function("text_bm25_emb", FunctionType.Bm25, inputFieldNames: new[] { "text" }, outputFieldNames: new[] { "text_sparse" }));
+```
+
 ```bash
+export bm25Function='{
+    "name": "text_bm25_emb",
+    "type": "BM25",
+    "inputFieldNames": ["text"],
+    "outputFieldNames": ["text_sparse"],
+    "params": {}
+}'
+
 export schema='{
         "autoId": false,
-        "functions": [
-            {
-                "name": "text_bm25_emb",
-                "type": "BM25",
-                "inputFieldNames": ["text"],
-                "outputFieldNames": ["text_sparse"],
-                "params": {}
-            }
-        ],
+        "functions": [$bm25Function],
         "fields": [
             {
                 "fieldName": "id",
@@ -299,29 +422,7 @@ export schema='{
     }'
 ```
 
-```cpp
-#include "milvus/MilvusClientV2.h"
-
-auto client = milvus::MilvusClientV2::Create();
-
-milvus::ConnectParam connect_param{"http://localhost:19530", "root:Milvus"};
-auto status = client->Connect(connect_param);
-if (!status.IsOk()) {
-    std::cout << status.Message() << std::endl;
-}
-
-milvus::FunctionPtr function = std::make_shared<milvus::Function>("text_bm25_emb", milvus::FunctionType::BM25, "text bm25 function");
-function->AddInputFieldName("text");
-function->AddOutputFieldName("text_sparse");
-
-milvus::CollectionSchemaPtr schema = std::make_shared<milvus::CollectionSchema>();
-schema->AddField({"id", milvus::DataType::INT64, "", true, false});
-schema->AddField(milvus::FieldSchema("text", milvus::DataType::VARCHAR).WithMaxLength(1000).EnableAnalyzer(true));
-schema->AddField(milvus::FieldSchema("text_dense", milvus::DataType::FLOAT_VECTOR).WithDimension(768));
-schema->AddField({"text_sparse", milvus::DataType::SPARSE_FLOAT_VECTOR});
-schema->AddField(milvus::FieldSchema("image_dense", milvus::DataType::FLOAT_VECTOR).WithDimension(512));
-schema->AddFunction(function);
-```
+<!-- doc:block:end id="hybrid-search-define-schema" -->
 
 ### Create index
 
@@ -335,13 +436,17 @@ After defining the collection schema, the next step is to configure the vector i
 
 You can choose other index types as necessary to best suit your needs and data types. For further information on the supported index types, please refer to the documentation on [available index types](index-vector-fields.md).
 
+<!-- doc:block:start id="hybrid-search-create-index" -->
+
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
-    <a href="#javascript">NodeJS</a>
-    <a href="#bash">cURL</a>
+    <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
 </div>
 
 ```python
@@ -359,9 +464,8 @@ index_params.add_index(
 index_params.add_index(
     field_name="text_sparse",
     index_name="text_sparse_index",
-    index_type="SPARSE_INVERTED_INDEX",
-    metric_type="BM25",
-    params={"inverted_index_algo": "DAAT_MAXSCORE"}, # or "DAAT_WAND" or "TAAT_NAIVE"
+    index_type="AUTOINDEX",
+    metric_type="BM25"
 )
 
 index_params.add_index(
@@ -373,9 +477,6 @@ index_params.add_index(
 ```
 
 ```java
-import io.milvus.v2.common.IndexParam;
-import java.util.*;
-
 Map<String, Object> denseParams = new HashMap<>();
 
 IndexParam indexParamForTextDense = IndexParam.builder()
@@ -417,6 +518,36 @@ indexOption3 := milvusclient.NewCreateIndexOption("my_collection", "image_dense"
     index.NewAutoIndex(index.MetricType(entity.IP)))
 ```
 
+```rust
+// Prepare index parameters
+let index_params = vec![
+    IndexParam::new()
+        .field_name("text_dense")
+        .index_name("text_dense_index")
+        .index_type(IndexType::AutoIndex)
+        .metric_type(MetricType::Ip),
+    IndexParam::new()
+        .field_name("text_sparse")
+        .index_name("text_sparse_index")
+        .index_type(IndexType::SparseInvertedIndex)
+        .metric_type(MetricType::Bm25)
+        .extra_params(HashMap::from([("inverted_index_algo".to_owned(), "DAAT_MAXSCORE".to_owned())])), // or "DAAT_WAND" or "TAAT_NAIVE"
+    IndexParam::new()
+        .field_name("image_dense")
+        .index_name("image_dense_index")
+        .index_type(IndexType::AutoIndex)
+        .metric_type(MetricType::Ip),
+];
+```
+
+```cpp
+std::vector<milvus::IndexDesc> indexes = {
+    milvus::IndexDesc("text_dense", "text_dense_index", milvus::IndexType::AUTOINDEX, milvus::MetricType::IP),
+    milvus::IndexDesc("text_sparse", "text_sparse_index", milvus::IndexType::SPARSE_INVERTED_INDEX, milvus::MetricType::BM25),
+    milvus::IndexDesc("image_dense", "image_dense_index", milvus::IndexType::AUTOINDEX, milvus::MetricType::IP),
+};
+```
+
 ```javascript
 const index_params = [{
     field_name: "text_dense",
@@ -429,7 +560,7 @@ const index_params = [{
     index_type: "SPARSE_INVERTED_INDEX",
     metric_type: "BM25",
     params: {
-      inverted_index_algo: "DAAT_MAXSCORE", 
+      inverted_index_algo: "DAAT_MAXSCORE",
     }
 },{
     field_name: "image_dense",
@@ -437,6 +568,15 @@ const index_params = [{
     index_type: "AUTOINDEX",
     metric_type: "IP"
 }]
+```
+
+```csharp
+IndexParam[] indexes =
+[
+    new("text_dense", "text_dense_index", IndexType.AutoIndex, MetricType.Ip),
+    new("text_sparse", "text_sparse_index", IndexType.SparseInvertedIndex, MetricType.Bm25) { ExtraParams = { ["inverted_index_algo"] = "DAAT_MAXSCORE" } },
+    new("image_dense", "image_dense_index", IndexType.AutoIndex, MetricType.Ip)
+];
 ```
 
 ```bash
@@ -463,28 +603,23 @@ export indexParams='[
     ]'
 ```
 
-```cpp
-milvus::IndexDesc text_sparse_index("text_sparse", "text_sparse_index", milvus::IndexType::SPARSE_INVERTED_INDEX, milvus::MetricType::BM25);
-text_sparse_index.AddExtraParam("inverted_index_algo", "DAAT_MAXSCORE");
-
-std::vector<milvus::IndexDesc> indexes = {
-    milvus::IndexDesc("text_dense", "text_dense_index", milvus::IndexType::AUTOINDEX, milvus::MetricType::IP),
-    text_sparse_index,
-    milvus::IndexDesc("image_dense", "image_dense_index", milvus::IndexType::AUTOINDEX, milvus::MetricType::IP),
-};
-```
+<!-- doc:block:end id="hybrid-search-create-index" -->
 
 ### Create collection
 
 Create a collection named `demo` with the collection schema and indexes configured in the previous two steps.
 
+<!-- doc:block:start id="hybrid-search-create-collection" -->
+
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
-    <a href="#javascript">NodeJS</a>
-    <a href="#bash">cURL</a>
+    <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
 </div>
 
 ```python
@@ -514,8 +649,29 @@ if err != nil {
 }
 ```
 
+```rust
+client.create_collection(
+    CreateCollectionRequest::builder()
+        .collection_name("my_collection")
+        .schema(schema)
+        .index_params(index_params)
+        .build()?,
+)
+.await?;
+```
+
+```cpp
+auto status = client->CreateCollection(milvus::CreateCollectionRequest()
+                                        .WithCollectionName("my_collection")
+                                        .WithCollectionSchema(schema)
+                                        .WithIndexes(std::move(indexes)));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+```
+
 ```javascript
-res = await client.createCollection({
+const res = await client.createCollection({
     collection_name: "my_collection",
     fields: fields,
     functions: functions,
@@ -523,9 +679,18 @@ res = await client.createCollection({
 })
 ```
 
+```csharp
+await client.CreateCollectionAsync(new CreateCollectionReq
+{
+    CollectionName = "my_collection",
+    Schema = schema,
+    Indexes = indexes
+});
+```
+
 ```bash
-export CLUSTER_ENDPOINT="http://localhost:19530"
-export TOKEN="root:Milvus"
+export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
+export TOKEN="{{var.example_token}}"
 
 curl --request POST \
 --url "${CLUSTER_ENDPOINT}/v2/vectordb/collections/create" \
@@ -539,15 +704,7 @@ curl --request POST \
 }"
 ```
 
-```cpp
-status = client->CreateCollection(milvus::CreateCollectionRequest()
-                                      .WithCollectionName("my_collection")
-                                      .WithCollectionSchema(schema)
-                                      .WithIndexes(std::move(indexes)));
-if (!status.IsOk()) {
-    std::cout << status.Message() << std::endl;
-}
-```
+<!-- doc:block:end id="hybrid-search-create-collection" -->
 
 ## Insert data
 
@@ -565,18 +722,20 @@ You may use the same or different models to generate dense embeddings for each f
 
 Since this example uses the built-in BM25 function to generate sparse embeddings from the text field, you do not need to supply sparse vectors manually. However, if you opt not to use BM25, you must precompute and provide the sparse embeddings yourself.
 
+<!-- doc:block:start id="hybrid-search-insert-data" -->
+
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
-    <a href="#javascript">NodeJS</a>
-    <a href="#bash">cURL</a>
+    <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
 </div>
 
 ```python
-import random
-
 # Generate example vectors
 def generate_dense_vector(dim):
     return [random.random() for _ in range(dim)]
@@ -606,33 +765,43 @@ res = client.insert(
     collection_name="my_collection",
     data=data
 )
-
 ```
 
 ```java
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-import io.milvus.v2.service.vector.request.InsertReq;
-import io.milvus.v2.service.vector.response.InsertResp;
+java.util.function.IntFunction<float[]> generateFloatVector = dim -> {
+    java.util.Random random = new java.util.Random();
+    float[] vector = new float[dim];
+    for (int i = 0; i < dim; i++) {
+        vector[i] = random.nextFloat();
+    }
+    return vector;
+};
+
+float[] text_dense1 = generateFloatVector.apply(768);
+float[] text_dense2 = generateFloatVector.apply(768);
+float[] dense3 = generateFloatVector.apply(768);
+float[] image_dense = generateFloatVector.apply(512);
+float[] image_dense2 = generateFloatVector.apply(512);
+float[] sparse3 = generateFloatVector.apply(512);
 
 Gson gson = new Gson();
 JsonObject row1 = new JsonObject();
 row1.addProperty("id", 0);
 row1.addProperty("text", "Red cotton t-shirt with round neck");
-row1.add("text_dense", gson.toJsonTree(new float[]{0.3580376395471989f, -0.6023495712049978f, 0.18414012509913835f, ...}));
-row1.add("image_dense", gson.toJsonTree(new float[]{0.6366019600530924f, -0.09323198122475052f, ...}));
+row1.add("text_dense", gson.toJsonTree(text_dense1));
+row1.add("image_dense", gson.toJsonTree(image_dense));
 
 JsonObject row2 = new JsonObject();
 row2.addProperty("id", 1);
 row2.addProperty("text", "Wireless noise-cancelling over-ear headphones");
-row2.add("text_dense", gson.toJsonTree(new float[]{0.19886812562848388f, 0.06023560599112088f, 0.6976963061752597f, ...}));
-row2.add("image_dense", gson.toJsonTree(new float[]{0.6414180010301553f, 0.8976979978567611f, ...}));
+row2.add("text_dense", gson.toJsonTree(text_dense2));
+row2.add("image_dense", gson.toJsonTree(image_dense2));
 
 JsonObject row3 = new JsonObject();
 row3.addProperty("id", 2);
 row3.addProperty("text", "Stainless steel water bottle, 500ml");
-row3.add("text_dense", gson.toJsonTree(new float[]{0.43742130801983836f, -0.5597502546264526f, 0.6457887650909682f, ...}));
-row3.add("image_dense", gson.toJsonTree(new float[]{-0.6901259768402174f, 0.6100500332193755f, ...}));
+row3.add("text_dense", gson.toJsonTree(dense3));
+row3.add("image_dense", gson.toJsonTree(sparse3));
 
 List<JsonObject> data = Arrays.asList(row1, row2, row3);
 InsertReq insertReq = InsertReq.builder()
@@ -644,6 +813,14 @@ InsertResp insertResp = client.insert(insertReq);
 ```
 
 ```go
+generateDenseVector := func(dim int) []float32 {
+    vector := make([]float32, dim)
+    for i := range vector {
+        vector[i] = rand.Float32()
+    }
+    return vector
+}
+
 _, err = client.Insert(ctx, milvusclient.NewColumnBasedInsertOption("my_collection").
     WithInt64Column("id", []int64{0, 1, 2}).
     WithVarcharColumn("text", []string{
@@ -652,14 +829,14 @@ _, err = client.Insert(ctx, milvusclient.NewColumnBasedInsertOption("my_collecti
         "Stainless steel water bottle, 500ml",
     }).
     WithFloatVectorColumn("text_dense", 768, [][]float32{
-        {0.3580376395471989, -0.6023495712049978, 0.18414012509913835, ...},
-        {0.19886812562848388, 0.06023560599112088, 0.6976963061752597, ...},
-        {0.43742130801983836, -0.5597502546264526, 0.6457887650909682, ...},
+        generateDenseVector(768),
+        generateDenseVector(768),
+        generateDenseVector(768),
     }).
     WithFloatVectorColumn("image_dense", 512, [][]float32{
-        {0.6366019600530924, -0.09323198122475052, ...},
-        {0.6414180010301553, 0.8976979978567611, ...},
-        {-0.6901259768402174, 0.6100500332193755, ...},
+        generateDenseVector(512),
+        generateDenseVector(512),
+        generateDenseVector(512),
     }))
 if err != nil {
     fmt.Println(err.Error())
@@ -667,19 +844,105 @@ if err != nil {
 }
 ```
 
+```rust
+// Generate example vectors
+fn generate_dense_vector(dim: usize) -> Vec<f32> {
+    let mut rng = rand::thread_rng();
+    (0..dim).map(|_| rng.gen_range(0.0f32..1.0f32)).collect()
+}
+
+let data = vec![
+    json!({
+        "id": 0,
+        "text": "Red cotton t-shirt with round neck",
+        "text_dense": generate_dense_vector(768),
+        "image_dense": generate_dense_vector(512)
+    }),
+    json!({
+        "id": 1,
+        "text": "Wireless noise-cancelling over-ear headphones",
+        "text_dense": generate_dense_vector(768),
+        "image_dense": generate_dense_vector(512)
+    }),
+    json!({
+        "id": 2,
+        "text": "Stainless steel water bottle, 500ml",
+        "text_dense": generate_dense_vector(768),
+        "image_dense": generate_dense_vector(512)
+    }),
+];
+
+let res = client.insert(
+    InsertRequest::builder()
+        .collection_name("my_collection")
+        .rows(data)
+        .build()?,
+)
+.await?;
+```
+
+```cpp
+auto GenerateFloatVector = [](int dimension) {
+    std::random_device rd;
+    std::mt19937 ran(rd());
+    std::uniform_real_distribution<float> float_gen(0.0, 1.0);
+    std::vector<float> vector(dimension);
+    for (auto d = 0; d < dimension; ++d) {
+        vector[d] = float_gen(ran);
+    }
+    return vector;
+};
+
+milvus::EntityRows data = {
+    {{"id", 0}, {"text", "Red cotton t-shirt with round neck"}, {"text_dense", GenerateFloatVector(768)}, {"image_dense", GenerateFloatVector(512)}},
+    {{"id", 1}, {"text", "Wireless noise-cancelling over-ear headphones"}, {"text_dense", GenerateFloatVector(768)}, {"image_dense", GenerateFloatVector(512)}},
+    {{"id", 2}, {"text", "Stainless steel water bottle, 500ml"}, {"text_dense", GenerateFloatVector(768)}, {"image_dense", GenerateFloatVector(512)}}
+};
+
+milvus::InsertResponse response;
+auto status = client->Insert(milvus::InsertRequest()
+                                .WithCollectionName("my_collection")
+                                .WithRowsData(std::move(data))
+                                , response);
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+```
+
 ```javascript
-const { MilvusClient, DataType } = require("@zilliz/milvus2-sdk-node")
+const generateDenseVector = (dim) => Array.from({ length: dim }, () => Math.random());
 
 var data = [
-    {id: 0, text: "Red cotton t-shirt with round neck" , text_dense: [0.3580376395471989, -0.6023495712049978, 0.18414012509913835, ...], image_dense: [0.6366019600530924, -0.09323198122475052, ...]},
-    {id: 1, text: "Wireless noise-cancelling over-ear headphones" , text_dense: [0.19886812562848388, 0.06023560599112088, 0.6976963061752597, ...], image_dense: [0.6414180010301553, 0.8976979978567611, ...]},
-    {id: 2, text: "Stainless steel water bottle, 500ml" , text_dense: [0.43742130801983836, -0.5597502546264526, 0.6457887650909682, ...], image_dense: [-0.6901259768402174, 0.6100500332193755, ...]}
+    {id: 0, text: "Red cotton t-shirt with round neck" , text_dense: generateDenseVector(768), image_dense: generateDenseVector(512)},
+    {id: 1, text: "Wireless noise-cancelling over-ear headphones" , text_dense: generateDenseVector(768), image_dense: generateDenseVector(512)},
+    {id: 2, text: "Stainless steel water bottle, 500ml" , text_dense: generateDenseVector(768), image_dense: generateDenseVector(512)}
 ]
 
 var res = await client.insert({
     collection_name: "my_collection",
     data: data,
 })
+```
+
+```csharp
+float[] GenerateDenseVector(int dimension)
+{
+    var rnd = new Random();
+    var vector = new float[dimension];
+    for (int i = 0; i < dimension; i++) vector[i] = (float)rnd.NextDouble();
+    return vector;
+}
+
+await client.InsertAsync(new InsertReq
+{
+    CollectionName = "my_collection",
+    RowsData =
+    [
+        new Dictionary<string, object?> { ["id"] = 0L, ["text"] = "Red cotton t-shirt with round neck", ["text_dense"] = GenerateDenseVector(768), ["image_dense"] = GenerateDenseVector(512) },
+        new Dictionary<string, object?> { ["id"] = 1L, ["text"] = "Wireless noise-cancelling over-ear headphones", ["text_dense"] = GenerateDenseVector(768), ["image_dense"] = GenerateDenseVector(512) },
+        new Dictionary<string, object?> { ["id"] = 2L, ["text"] = "Stainless steel water bottle, 500ml", ["text_dense"] = GenerateDenseVector(768), ["image_dense"] = GenerateDenseVector(512) }
+    ]
+});
 ```
 
 ```bash
@@ -698,36 +961,7 @@ curl --request POST \
 }'
 ```
 
-```cpp
-#include <random>
-
-std::vector<float>
-GenerateFloatVector(int dimension) {
-    std::random_device rd;
-    std::mt19937 ran(rd());
-    std::uniform_real_distribution<float> float_gen(0.0, 1.0);
-    std::vector<float> vector(dimension);
-    for (auto d = 0; d < dimension; ++d) {
-        vector[d] = float_gen(ran);
-    }
-    return vector;
-}
-
-milvus::EntityRows data = {
-    {{"id", 0}, {"text", "Red cotton t-shirt with round neck"}, {"text_dense", GenerateFloatVector(768)}, {"image_dense", GenerateFloatVector(512)}},
-    {{"id", 1}, {"text", "Wireless noise-cancelling over-ear headphones"}, {"text_dense", GenerateFloatVector(768)}, {"image_dense", GenerateFloatVector(512)}},
-    {{"id", 2}, {"text", "Stainless steel water bottle, 500ml"}, {"text_dense", GenerateFloatVector(768)}, {"image_dense", GenerateFloatVector(512)}}
-};
-
-milvus::InsertResponse response;
-status = client->Insert(milvus::InsertRequest()
-                            .WithCollectionName("my_collection")
-                            .WithRowsData(std::move(data)),
-                        response);
-if (!status.IsOk()) {
-    std::cout << status.Message() << std::endl;
-}
-```
+<!-- doc:block:end id="hybrid-search-insert-data" -->
 
 ## Perform Hybrid Search
 
@@ -751,18 +985,20 @@ To demonstrate the capabilities of various search vector fields, we will constru
 
 - `image_dense`for multimodal text-to-image search, to retrieve relevant product images based on the semantic content of the query.
 
+<!-- doc:block:start id="hybrid-search-ann-requests" -->
+
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
-    <a href="#javascript">NodeJS</a>
-    <a href="#bash">cURL</a>
+    <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
 </div>
 
 ```python
-from pymilvus import AnnSearchRequest
-
 query_text = "white headphones, quiet and comfortable"
 query_dense_vector = generate_dense_vector(768)
 query_multimodal_vector = generate_dense_vector(512)
@@ -771,7 +1007,7 @@ query_multimodal_vector = generate_dense_vector(512)
 search_param_1 = {
     "data": [query_dense_vector],
     "anns_field": "text_dense",
-    "param": {"nprobe": 10},
+    "param": {},
     "limit": 2
 }
 request_1 = AnnSearchRequest(**search_param_1)
@@ -789,24 +1025,17 @@ request_2 = AnnSearchRequest(**search_param_2)
 search_param_3 = {
     "data": [query_multimodal_vector],
     "anns_field": "image_dense",
-    "param": {"nprobe": 10},
+    "param": {},
     "limit": 2
 }
 request_3 = AnnSearchRequest(**search_param_3)
 
 reqs = [request_1, request_2, request_3]
-
 ```
 
 ```java
-import io.milvus.v2.service.vector.request.AnnSearchReq;
-import io.milvus.v2.service.vector.request.data.BaseVector;
-import io.milvus.v2.service.vector.request.data.FloatVec;
-import io.milvus.v2.service.vector.request.data.SparseFloatVec;
-import io.milvus.v2.service.vector.request.data.EmbeddedText;
-
-float[] queryDense = new float[]{-0.0475336798f,  0.0521207601f,  0.0904406682f, ...};
-float[] queryMultimodal = new float[]{0.0158298651f, 0.5264158340f, ...};
+float[] queryDense = generateFloatVector.apply(768);
+float[] queryMultimodal = generateFloatVector.apply(512);
 
 List<BaseVector> queryTexts = Collections.singletonList(new EmbeddedText("white headphones, quiet and comfortable"));
 List<BaseVector> queryDenseVectors = Collections.singletonList(new FloatVec(queryDense));
@@ -816,7 +1045,6 @@ List<AnnSearchReq> searchRequests = new ArrayList<>();
 searchRequests.add(AnnSearchReq.builder()
         .vectorFieldName("text_dense")
         .vectors(queryDenseVectors)
-        .params("{\"nprobe\": 10}")
         .topK(2)
         .build());
 searchRequests.add(AnnSearchReq.builder()
@@ -827,15 +1055,14 @@ searchRequests.add(AnnSearchReq.builder()
 searchRequests.add(AnnSearchReq.builder()
         .vectorFieldName("image_dense")
         .vectors(queryMultimodalVectors)
-        .params("{\"nprobe\": 10}")
         .topK(2)
         .build());
 ```
 
 ```go
 queryText := entity.Text("white headphones, quiet and comfortable")
-queryVector := []float32{0.3580376395471989, -0.6023495712049978, 0.18414012509913835, ...}
-queryMultimodalVector := []float32{0.015829865178701663, 0.5264158340734488, ...}
+queryVector := generateDenseVector(768)
+queryMultimodalVector := generateDenseVector(512)
 
 request1 := milvusclient.NewAnnRequest("text_dense", 2, entity.FloatVector(queryVector)).
     WithAnnParam(index.NewIvfAnnParam(10))
@@ -849,30 +1076,108 @@ request3 := milvusclient.NewAnnRequest("image_dense", 2, entity.FloatVector(quer
     WithAnnParam(index.NewIvfAnnParam(10))
 ```
 
+```rust
+let query_text = "white headphones, quiet and comfortable";
+let query_dense_vector = generate_dense_vector(768);
+let query_multimodal_vector = generate_dense_vector(512);
+
+// text semantic search (dense)
+let request_1 = SubSearchRequest::builder()
+    .vector_field("text_dense")
+    .vectors(SearchVectors::Float(vec![query_dense_vector]))
+    .limit(2)
+    .build()?;
+
+// full-text search (sparse)
+let request_2 = SubSearchRequest::builder()
+    .vector_field("text_sparse")
+    .vectors(SearchVectors::EmbeddedText(vec![query_text.to_owned()]))
+    .limit(2)
+    .build()?;
+
+// text-to-image search (multimodal)
+let request_3 = SubSearchRequest::builder()
+    .vector_field("image_dense")
+    .vectors(SearchVectors::Float(vec![query_multimodal_vector]))
+    .limit(2)
+    .build()?;
+
+let reqs = vec![request_1, request_2, request_3];
+```
+
+```cpp
+auto query_text = "white headphones, quiet and comfortable";
+auto query_dense_vector = GenerateFloatVector(768);
+auto query_multimodal_vector = GenerateFloatVector(512);
+
+auto sub_req1 = milvus::SubSearchRequest()
+                    .AddFloatVector(query_dense_vector)
+                    .WithAnnsField("text_dense")
+                    .WithLimit(2);
+
+auto sub_req2 = milvus::SubSearchRequest()
+                    .AddEmbeddedText(query_text)
+                    .WithAnnsField("text_sparse")
+                    .WithLimit(2);
+
+auto sub_req3 = milvus::SubSearchRequest()
+                    .AddFloatVector(query_multimodal_vector)
+                    .WithAnnsField("image_dense")
+                    .WithLimit(2);
+```
+
 ```javascript
 const query_text = "white headphones, quiet and comfortable"
-const query_vector = [0.3580376395471989, -0.6023495712049978, 0.18414012509913835, ...]
-const query_multimodal_vector = [0.015829865178701663, 0.5264158340734488, ...]
+const query_vector = generateDenseVector(768)
+const query_multimodal_vector = generateDenseVector(512)
 
 const search_param_1 = {
-    "data": query_vector, 
-    "anns_field": "text_dense", 
-    "params": {"nprobe": 10},
+    "data": query_vector,
+    "anns_field": "text_dense",
     "limit": 2
 }
 
 const search_param_2 = {
-    "data": query_text, 
-    "anns_field": "text_sparse", 
+    "data": query_text,
+    "anns_field": "text_sparse",
     "limit": 2
 }
 
 const search_param_3 = {
-    "data": query_multimodal_vector, 
-    "anns_field": "image_dense", 
-    "params": {"nprobe": 10},
+    "data": query_multimodal_vector,
+    "anns_field": "image_dense",
     "limit": 2
 }
+```
+
+```csharp
+float[] queryDenseVector = GenerateDenseVector(768);
+float[] queryMultimodalVector = GenerateDenseVector(512);
+
+// text semantic search (dense)
+AnnSearchReq req1 = new()
+{
+    VectorFieldName = "text_dense",
+    Vectors = [queryDenseVector],
+    Limit = 2
+};
+
+// text semantic search (sparse / BM25)
+AnnSearchReq req2 = new()
+{
+    VectorFieldName = "text_sparse",
+    Texts = ["white headphones, quiet and comfortable"],
+    MetricType = MetricType.Bm25,
+    Limit = 2
+};
+
+// multimodal semantic search (dense)
+AnnSearchReq req3 = new()
+{
+    VectorFieldName = "image_dense",
+    Vectors = [queryMultimodalVector],
+    Limit = 2
+};
 ```
 
 ```bash
@@ -880,7 +1185,6 @@ export req='[
     {
         "data": [[0.3580376395471989, -0.6023495712049978, 0.18414012509913835, ...]],
         "annsField": "text_dense",
-        "params": {"nprobe": 10},
         "limit": 2
     },
     {
@@ -891,53 +1195,32 @@ export req='[
     {
         "data": [[0.015829865178701663, 0.5264158340734488, ...]],
         "annsField": "image_dense",
-        "params": {"nprobe": 10},
         "limit": 2
     }
  ]'
 ```
 
-```cpp
-auto query_text = "white headphones, quiet and comfortable";
-auto query_dense_vector = GenerateFloatVector(768);
-auto query_multimodal_vector = GenerateFloatVector(512);
-
-// text semantic search (dense)
-auto sub_req1 = milvus::SubSearchRequest()
-                    .AddFloatVector(query_dense_vector)
-                    .WithAnnsField("text_dense")
-                    .WithLimit(2);
-sub_req1.AddExtraParam("nprobe", "10");
-
-// full-text search (sparse)
-auto sub_req2 = milvus::SubSearchRequest()
-                    .AddEmbeddedText(query_text)
-                    .WithAnnsField("text_sparse")
-                    .WithLimit(2);
-
-// text-to-image search (multimodal)
-auto sub_req3 = milvus::SubSearchRequest()
-                    .AddFloatVector(query_multimodal_vector)
-                    .WithAnnsField("image_dense")
-                    .WithLimit(2);
-sub_req3.AddExtraParam("nprobe", "10");
-```
+<!-- doc:block:end id="hybrid-search-ann-requests" -->
 
 Given that the parameter `limit` is set to 2, each `AnnSearchRequest` returns 2 search results. In this example, 3 `AnnSearchRequest` instances are created, resulting in a total of 6 search results.
 
 ### Step 2: Configure a reranking strategy
 
-To merge and rerank the sets of ANN search results, selecting an appropriate reranking strategy is essential. Milvus offers several types of reranking strategies. For more details on these reranking mechanisms, please refer to [Weighted Ranker](weighted-ranker.md) or [RRF Ranker](rrf-ranker.md). 
+To merge and rerank the sets of ANN search results, selecting an appropriate reranking strategy is essential. {{var.product_name}} offers several types of reranking strategies. For more details on these reranking mechanisms, please refer to [Weighted Ranker](weighted-ranker.md) or [RRF Ranker](rrf-ranker.md).
 
 In this example, since there is no particular emphasis on specific search queries, we will proceed with the RRFRanker strategy.
+
+<!-- doc:block:start id="hybrid-search-reranker" -->
 
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
-    <a href="#bash">cURL</a>
+    <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
 </div>
 
 ```python
@@ -946,16 +1229,13 @@ ranker = Function(
     input_field_names=[], # Must be an empty list
     function_type=FunctionType.RERANK,
     params={
-        "reranker": "rrf", 
+        "reranker": "rrf",
         "k": 100  # Optional
     }
 )
 ```
 
 ```java
-import io.milvus.common.clientenum.FunctionType;
-import io.milvus.v2.service.collection.request.CreateCollectionReq.Function;
-
 Function ranker = Function.builder()
         .name("rrf")
         .functionType(FunctionType.RERANK)
@@ -964,44 +1244,69 @@ Function ranker = Function.builder()
         .build();
 ```
 
-```javascript
-const rerank = {
-  name: 'rrf',
-  description: 'bm25 function',
-  type: FunctionType.RERANK,
-  input_field_names: [],
-  params: {
-      "reranker": "rrf", 
-      "k": 100
-  },
-};
-```
-
 ```go
-reranker := milvusclient.NewRRFReranker().WithK(100)
+ranker := milvusclient.NewRRFReranker().WithK(100)
 ```
 
-```bash
-# Restful
-export rerank='{"k": 100}'
-
+```rust
+let ranker = RRFRerank::new().k(100);
 ```
 
 ```cpp
 auto ranker = std::make_shared<milvus::RRFRerank>(100);
 ```
 
+```javascript
+const ranker = {
+  name: 'rrf',
+  description: 'bm25 function',
+  type: FunctionType.RERANK,
+  input_field_names: [],
+  params: {
+      "reranker": "rrf",
+      "k": 100
+  },
+};
+```
+
+```csharp
+RrfReranker ranker = new(100);
+```
+
+```bash
+# Restful
+export ranker='{
+    "functions": [
+        {
+            "name": "rrf",
+            "type": "Rerank",
+            "inputFieldNames": [],
+            "params": {
+                "reranker": "rrf",
+                "k": 100
+            }
+        }
+    ]
+}'
+```
+
+<!-- doc:block:end id="hybrid-search-reranker" -->
+
 ### Step 3: Perform a Hybrid Search
 
 Before initiating a Hybrid Search, ensure that the collection is loaded. If any vector fields within the collection lack an index or are not loaded into memory, an error will occur upon executing the Hybrid Search method.
+
+<!-- doc:block:start id="hybrid-search-run-search" -->
 
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
     <a href="#go">Go</a>
-    <a href="#javascript">NodeJS</a>
-    <a href="#bash">cURL</a>
+    <a href="#rust">Rust</a>
     <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
+    <a href="#bash">cURL</a>
 </div>
 
 ```python
@@ -1015,13 +1320,13 @@ for hits in res:
     print("TopK results:")
     for hit in hits:
         print(hit)
+# Output:
+# TopK results:
+# {'id': 1, 'distance': 0.029508832842111588, 'entity': {}}
+# {'id': 0, 'distance': 0.019801979884505272, 'entity': {}}
 ```
 
 ```java
-import io.milvus.v2.common.ConsistencyLevel;
-import io.milvus.v2.service.vector.request.HybridSearchReq;
-import io.milvus.v2.service.vector.response.SearchResp;
-
 HybridSearchReq hybridSearchReq = HybridSearchReq.builder()
         .collectionName("my_collection")
         .searchRequests(searchRequests)
@@ -1030,6 +1335,8 @@ HybridSearchReq hybridSearchReq = HybridSearchReq.builder()
         .build();
 
 SearchResp searchResp = client.hybridSearch(hybridSearchReq);
+// Output:
+// [{id: 0, Score: 0.01980198, OutputFields: {}}, {id: 1, Score: 0.019704912, OutputFields: {}}]
 ```
 
 ```go
@@ -1039,7 +1346,7 @@ resultSets, err := client.HybridSearch(ctx, milvusclient.NewHybridSearchOption(
     request1,
     request2,
     request3,
-).WithReranker(reranker))
+).WithReranker(ranker))
 if err != nil {
     fmt.Println(err.Error())
     // handle error
@@ -1049,23 +1356,94 @@ for _, resultSet := range resultSets {
     fmt.Println("IDs: ", resultSet.IDs.FieldData().GetScalars())
     fmt.Println("Scores: ", resultSet.Scores)
 }
+// Output:
+// IDs:  long_data:{data:0 data:1}
+// Scores:  [0.01980198 0.019704912]
+```
+
+```rust
+let res = client.hybrid_search(
+    HybridSearchRequest::builder()
+        .collection_name("my_collection")
+        .sub_requests(reqs)
+        .rerank(ranker)
+        .limit(2)
+        .build()?,
+)
+.await?;
+
+for result in res.results() {
+    println!("TopK results:");
+    for row in result.rows()? {
+        println!("{:?}", row.to_entity_row()?);
+    }
+}
+// Output:
+// TopK results:
+// {"id": Number(1), "score": Number(0.029702968895435333)}
+// {"id": Number(0), "score": Number(0.009803921915590763)}
+```
+
+```cpp
+auto request = milvus::HybridSearchRequest()
+                .WithCollectionName("my_collection")
+                .AddSubRequest(std::make_shared<milvus::SubSearchRequest>(std::move(sub_req1)))
+                .AddSubRequest(std::make_shared<milvus::SubSearchRequest>(std::move(sub_req2)))
+                .AddSubRequest(std::make_shared<milvus::SubSearchRequest>(std::move(sub_req3)))
+                .WithRerank(ranker)
+                .WithLimit(2);
+
+milvus::SearchResponse response;
+auto status = client->HybridSearch(request, response);
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+
+for (auto& result : response.Results().Results()) {
+    std::cout << "TopK results:" << std::endl;
+    milvus::EntityRows output_rows;
+    status = result.OutputRows(output_rows);
+    for (const auto& row : output_rows) {
+        std::cout << "\t" << row << std::endl;
+    }
+}
+// Output:
+// TopK results:
+// 	{"id":1,"score":0.02960590273141861}
+// 	{"id":2,"score":0.0197049118578434}
 ```
 
 ```javascript
-const { MilvusClient, DataType } = require("@zilliz/milvus2-sdk-node")
-
-res = await client.loadCollection({
+await client.loadCollection({
     collection_name: "my_collection"
 })
-
-import { MilvusClient, RRFRanker, WeightedRanker } from '@zilliz/milvus2-sdk-node';
 
 const search = await client.search({
   collection_name: "my_collection",
   data: [search_param_1, search_param_2, search_param_3],
   limit: 2,
-  rerank: rerank
+  rerank: ranker
 });
+// Output:
+// [{"id":"2","score":0.019801979884505272},{"id":"0","score":0.019607843831181526}]
+```
+
+```csharp
+SearchResp res = await client.HybridSearchAsync(new HybridSearchReq
+{
+    CollectionName = "my_collection",
+    SearchRequests = [req1, req2, req3],
+    Reranker = ranker,
+    Limit = 2
+});
+
+foreach (long id in res.Ids.LongIds ?? [])
+{
+    Console.WriteLine(id);
+}
+// Output:
+// 1
+// 0
 ```
 
 ```bash
@@ -1079,36 +1457,15 @@ curl --request POST \
     \"search\": ${req},
     \"rerank\": {
         \"strategy\":\"rrf\",
-        \"params\": ${rerank}
+        \"params\": ${ranker}
     },
     \"limit\": 2
 }"
+# Output:
+# {"code":0,"cost":0,"data":[{"distance":0.032786883,"id":0},{"distance":0.032522473,"id":1}],"topks":[2]}
 ```
 
-```cpp
-auto request = milvus::HybridSearchRequest()
-                   .WithCollectionName("my_collection")
-                   .AddSubRequest(std::make_shared<milvus::SubSearchRequest>(std::move(sub_req1)))
-                   .AddSubRequest(std::make_shared<milvus::SubSearchRequest>(std::move(sub_req2)))
-                   .AddSubRequest(std::make_shared<milvus::SubSearchRequest>(std::move(sub_req3)))
-                   .WithRerank(ranker)
-                   .WithLimit(2);
-
-milvus::SearchResponse response;
-status = client->HybridSearch(request, response);
-if (!status.IsOk()) {
-    std::cout << status.Message() << std::endl;
-}
-
-for (auto& result : response.Results().Results()) {
-    std::cout << "TopK results:" << std::endl;
-    milvus::EntityRows output_rows;
-    status = result.OutputRows(output_rows);
-    for (const auto& row : output_rows) {
-        std::cout << "\t" << row << std::endl;
-    }
-}
-```
+<!-- doc:block:end id="hybrid-search-run-search" -->
 
 The following is the output:
 
@@ -1116,7 +1473,7 @@ The following is the output:
 ["['id: 1, distance: 0.006047376897186041, entity: {}', 'id: 2, distance: 0.006422005593776703, entity: {}']"]
 ```
 
-With the `limit=2` parameter specified for the Hybrid Search, Milvus will rerank the six results obtained from the three searches. Ultimately, they will return only the top two most similar results.
+With the `limit=2` parameter specified for the Hybrid Search, {{var.product_name}} will rerank the six results obtained from the three searches. Ultimately, they will return only the top two most similar results.
 
 ## Advanced usage
 

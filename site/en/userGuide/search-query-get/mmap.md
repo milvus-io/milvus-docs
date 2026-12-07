@@ -6,29 +6,31 @@ summary: "Memory mapping (Mmap) enables direct memory access to large files on d
 
 # Use mmap
 
-Memory mapping (Mmap) enables direct memory access to large files on disk, allowing Milvus to store indexes and data in both memory and hard drives. This approach helps optimize data placement policy based on access frequency, expanding storage capacity for collections without significantly impacting search performance. This page helps you understand how Milvus uses mmap to enable fast and efficient data storage and retrieval.
+Memory mapping (Mmap) enables direct memory access to large files on disk, allowing {{var.product_name}} to store indexes and data in both memory and hard drives. This approach helps optimize data placement policy based on access frequency, expanding storage capacity for collections without significantly impacting search performance. This page helps you understand how {{var.product_name}} uses mmap to enable fast and efficient data storage and retrieval.
 
 ## Overview
 
-Milvus uses collections to organize vector embeddings and their metadata, and each row in the collection represents an entity. As shown in the left figure below, the vector field stores vector embeddings, and the scalar fields store their metadata. When you have created indexes on certain fields and loaded the collection, Milvus loads the created indexes and field raw data into memory.
+{{var.product_name}} uses collections to organize vector embeddings and their metadata, and each row in the collection represents an entity. As shown in the left figure below, the vector field stores vector embeddings, and the scalar fields store their metadata. When you have created indexes on certain fields and loaded the collection, {{var.product_name}} loads the created indexes and field raw data into memory.
 
 ![Mmap Illustrated](https://milvus-docs.s3.us-west-2.amazonaws.com/assets/mmap-illustrated.png)
 
-Milvus is a memory-intensive database system, and the memory size available determines the capacity of a collection. Loading fields containing a large volume of data into memory is impossible if the data size exceeds the memory capacity, which is the usual case for AI-driven applications. 
+{{var.product_name}} is a memory-intensive database system, and the memory size available determines the capacity of a collection. Loading fields containing a large volume of data into memory is impossible if the data size exceeds the memory capacity, which is the usual case for AI-driven applications.
 
-To resolve such issues, Milvus introduces mmap to balance the loading of hot and cold data in collections. As shown in the right figure above, you can configure Milvus to memory-maps the raw data in certain fields instead of fully loading them into memory. This way, you can gain direct memory access to the fields without worrying about memory issues and extend the capacity of the collection.
+To resolve such issues, {{var.product_name}} introduces mmap to balance the loading of hot and cold data in collections. As shown in the right figure above, you can configure {{var.product_name}} to memory-maps the raw data in certain fields instead of fully loading them into memory. This way, you can gain direct memory access to the fields without worrying about memory issues and extend the capacity of the collection.
 
 By comparing the data placement procedures in the left and right figures, you can figure out that the memory usage is much higher in the left figure than in the right one. With mmap enabled, the data that should have been loaded into memory is offloaded into the hard drive and cached in the page cache of the operating system, reducing memory footprint. However, cache hit failures may result in performance degradation. For details, refer to [this article](https://en.wikipedia.org/wiki/Mmap).
 
-When you configure mmap on Milvus, there is always a principle for you to adhere to: Always keep the frequently accessed data and indexes fully loaded into memory and use mmap for those in the remaining fields.
+When you configure mmap on {{var.product_name}}, there is always a principle for you to adhere to: Always keep the frequently accessed data and indexes fully loaded into memory and use mmap for those in the remaining fields.
 
-## Use mmap in Milvus
+<!-- doc:block:start id="mmap-global-settings" -->
 
-Milvus provides hierarchical mmap settings at global, field, index, and collection levels, where index and field levels take precedence over collection level, and collection level over global level. 
+## Use mmap in {{var.product_name}}
+
+{{var.product_name}} provides hierarchical mmap settings at global, field, index, and collection levels, where index and field levels take precedence over collection level, and collection level over global level.
 
 ### Global mmap settings
 
-The cluster-level setting is the global setting and has the lowest precedence. Milvus provides several mmap-related settings in `milvus.yaml`. These settings will apply to all collections in the cluster.
+The cluster-level setting is the global setting and has the lowest precedence. {{var.product_name}} provides several mmap-related settings in `milvus.yaml`. These settings will apply to all collections in the cluster.
 
 ```yaml
 ...
@@ -39,7 +41,7 @@ queryNode:
     vectorField: false
     vectorIndex: false
     # The following should be a path on a high-performance disk
-    mmapDirPath: any/valid/path 
+    mmapDirPath: any/valid/path
 ....
 ```
 
@@ -51,34 +53,36 @@ queryNode:
    </tr>
    <tr>
      <td><p><code>queryNode.mmap.scalarField</code></p></td>
-     <td><p>Specifies whether to map the raw data of all scalar fields into memory. Setting this to <code>true</code> makes Milvus map the raw data of scalar field data of a collection into memory instead of fully loading it upon receiving a load request against this collection.</p></td>
+     <td><p>Specifies whether to map the raw data of all scalar fields into memory. Setting this to <code>true</code> makes {{var.product_name}} map the raw data of scalar field data of a collection into memory instead of fully loading it upon receiving a load request against this collection.</p></td>
      <td><p><code>false</code></p></td>
    </tr>
    <tr>
      <td><p><code>queryNode.mmap.scalarIndex</code></p></td>
-     <td><p>Specifies whether to map all scalar field indexes into memory. Setting this to <code>true</code> makes Milvus map scalar field indexes of a collection into memory instead of fully loading them upon receiving a load request against this collection.</p><p>Currently, only the scalar field using the following index type is supported:</p><ul><li>INVERTED</li></ul></td>
+     <td><p>Specifies whether to map all scalar field indexes into memory. Setting this to <code>true</code> makes {{var.product_name}} map scalar field indexes of a collection into memory instead of fully loading them upon receiving a load request against this collection.</p><p>Currently, only the scalar field using the following index type is supported:</p><ul><li>INVERTED</li></ul></td>
      <td><p><code>false</code></p></td>
    </tr>
    <tr>
      <td><p><code>queryNode.mmap.vectorField</code></p></td>
-     <td><p>Specifies whether to map the raw data of all vector fields into memory. Setting this to <code>true</code> makes Milvus map the raw data of vector field data of a collection into memory instead of fully loading it upon receiving a load request against this collection.</p></td>
+     <td><p>Specifies whether to map the raw data of all vector fields into memory. Setting this to <code>true</code> makes {{var.product_name}} map the raw data of vector field data of a collection into memory instead of fully loading it upon receiving a load request against this collection.</p></td>
      <td><p><code>false</code></p></td>
    </tr>
    <tr>
      <td><p><code>queryNode.mmap.vectorIndex</code></p></td>
-     <td><p>Specifies whether to map all vector field indexes into memory. Setting this to <code>true</code> makes Milvus map vector field indexes of a collection into memory instead of fully loading them upon receiving a load request against this collection.</p><p>Currently, only the vector fields using the following index types are supported:</p><ul><li><p>FLAT</p></li><li><p>IVF_FLAT</p></li><li><p>IVF_SQ8</p></li><li><p>IVF_PQ</p></li><li><p>BIN_FLAT</p></li><li><p>BIN_IVF_FLAT</p></li><li><p>HNSW</p></li><li><p>SCANN</p></li><li><p>SPARSE_INVERTED_INDEX</p></li><li><p>SPARSE_WAND</p></li></ul></td>
+     <td><p>Specifies whether to map all vector field indexes into memory. Setting this to <code>true</code> makes {{var.product_name}} map vector field indexes of a collection into memory instead of fully loading them upon receiving a load request against this collection.</p><p>Currently, only the vector fields using the following index types are supported:</p><ul><li><p>FLAT</p></li><li><p>IVF_FLAT</p></li><li><p>IVF_SQ8</p></li><li><p>IVF_PQ</p></li><li><p>BIN_FLAT</p></li><li><p>BIN_IVF_FLAT</p></li><li><p>HNSW</p></li><li><p>SCANN</p></li><li><p>SPARSE_INVERTED_INDEX</p></li><li><p>SPARSE_WAND</p></li></ul></td>
      <td><p><code>false</code></p></td>
    </tr>
    <tr>
      <td><p><code>queryNode.mmap.mmapDirPath</code></p></td>
-     <td><p>Specifies the path to the memory-mapped files. The default value applies if this is left unspecified. </p><p>The <code>localStorage.path</code> placeholder in the default value indicates the hard drive of Milvus QueryNodes. Ensure that your QueryNodes have a high-performance hard drive for optimal mmap advantages.</p></td>
+     <td><p>Specifies the path to the memory-mapped files. The default value applies if this is left unspecified. </p><p>The <code>localStorage.path</code> placeholder in the default value indicates the hard drive of {{var.product_name}} QueryNodes. Ensure that your QueryNodes have a high-performance hard drive for optimal mmap advantages.</p></td>
      <td><p><code>{localStorage.path}/mmap</code></p></td>
    </tr>
 </table>
 
-To apply the above settings to your Milvus cluster, please follow the steps in [Configure Milvus with Helm](configure-helm.md#Configure-Milvus-via-configuration-file) and [Configure Milvus with Milvus Operators](configure_operator.md).
+To apply the above settings to your {{var.product_name}} cluster, please follow the steps in [Configure {{var.product_name}} with Helm](configure-helm.md#Configure-Milvus-via-configuration-file) and [Configure {{var.product_name}} with {{var.product_name}} Operators](configure_operator.md).
 
 Sometimes, global mmap settings are not flexible when facing particular use cases. To apply alternate settings to a specific collection or its indexes, consider configuring mmap specific to a collection, a field, or an index. You need to release and load a collection before the changes to the mmap settings take effect.
+
+<!-- doc:block:end id="mmap-global-settings" -->
 
 ### Field-specific mmap settings
 
@@ -89,16 +93,19 @@ The following example demonstrates how to configure field-specific mmap when you
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
     <a href="#bash">cURL</a>
 </div>
 
 ```python
 from pymilvus import MilvusClient, DataType
 
-CLUSTER_ENDPOINT="http://localhost:19530"
-TOKEN="root:Milvus"
+CLUSTER_ENDPOINT="{{var.example_endpoint}}"
+TOKEN="{{var.example_token}}"
 
 client = MilvusClient(
     uri=CLUSTER_ENDPOINT,
@@ -109,17 +116,18 @@ schema = MilvusClient.create_schema()
 schema.add_field("id", DataType.INT64, is_primary=True, auto_id=False)
 schema.add_field("vector", DataType.FLOAT_VECTOR, dim=5)
 
-schema = MilvusClient.create_schema()
-
-# Add a scalar field and enable mmap
+# Disable mmap on a field upon creating the schema for a collection
 schema.add_field(
     field_name="doc_chunk",
-    datatype=DataType.INT64,
-    is_primary=True,
-    mmap_enabled=True,
+    datatype=DataType.VARCHAR,
+    max_length=512,
+    # highlight-next-line
+    mmap_enabled=False,
 )
 
-# Alter mmap settings on a specific field
+client.create_collection(collection_name="my_collection", schema=schema)
+
+# Enable mmap on an existing field
 # The following assumes that you have a collection named `my_collection`
 client.alter_collection_field(
     collection_name="my_collection",
@@ -133,17 +141,28 @@ import io.milvus.param.Constant;
 import io.milvus.v2.client.ConnectConfig;
 import io.milvus.v2.client.MilvusClientV2;
 import io.milvus.v2.common.DataType;
-import io.milvus.v2.service.collection.request.*;
-
+import io.milvus.v2.common.IndexParam;
+import io.milvus.v2.service.collection.request.AddFieldReq;
+import io.milvus.v2.service.collection.request.AlterCollectionFieldReq;
+import io.milvus.v2.service.collection.request.CreateCollectionReq;
 import java.util.*;
+import io.milvus.v2.service.index.request.AlterIndexPropertiesReq;
+import io.milvus.v2.service.index.request.CreateIndexReq;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import io.milvus.v2.service.collection.request.AlterCollectionPropertiesReq;
+import io.milvus.v2.service.collection.request.LoadCollectionReq;
+import io.milvus.v2.service.collection.request.ReleaseCollectionReq;
 
-String CLUSTER_ENDPOINT = "http://localhost:19530";
-String TOKEN = "root:Milvus";
-client = new MilvusClientV2(ConnectConfig.builder()
+String CLUSTER_ENDPOINT = "{{var.example_endpoint}}";
+String TOKEN = "{{var.example_token}}";
+MilvusClientV2 client = new MilvusClientV2(ConnectConfig.builder()
         .uri(CLUSTER_ENDPOINT)
         .token(TOKEN)
         .build());
-        
+
 CreateCollectionReq.CollectionSchema schema = client.createSchema();
 
 schema.addField(AddFieldReq.builder()
@@ -182,21 +201,163 @@ client.alterCollectionField(AlterCollectionFieldReq.builder()
         .build());
 ```
 
+```go
+import (
+    "context"
+    "fmt"
+
+    "github.com/milvus-io/milvus/client/v3/common"
+    "github.com/milvus-io/milvus/client/v3/entity"
+    "github.com/milvus-io/milvus/client/v3/index"
+    "github.com/milvus-io/milvus/client/v3/milvusclient"
+)
+
+ctx, cancel := context.WithCancel(context.Background())
+defer cancel()
+
+CLUSTER_ENDPOINT := "{{var.example_endpoint}}"
+TOKEN := "{{var.example_token}}"
+
+client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
+    Address: CLUSTER_ENDPOINT,
+    APIKey:  TOKEN,
+})
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+defer client.Close(ctx)
+
+schema := entity.NewSchema().WithDynamicFieldEnabled(false)
+schema.WithField(entity.NewField().
+    WithName("id").
+    WithDataType(entity.FieldTypeInt64).
+    WithIsPrimaryKey(true),
+).WithField(entity.NewField().
+    WithName("vector").
+    WithDataType(entity.FieldTypeFloatVector).
+    WithDim(5),
+).WithField(entity.NewField().
+    WithName("doc_chunk").
+    WithDataType(entity.FieldTypeVarChar).
+    WithMaxLength(512).
+    WithTypeParams(common.MmapEnabledKey, "false"),
+)
+
+err = client.CreateCollection(ctx,
+    milvusclient.NewCreateCollectionOption("my_collection", schema))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+
+err = client.AlterCollectionFieldProperty(ctx, milvusclient.NewAlterCollectionFieldPropertiesOption("my_collection", "doc_chunk").
+    WithProperty(common.MmapEnabledKey, "true"))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+```
+
+```rust
+use std::collections::HashMap;
+use milvus::v2::prelude::*;
+
+let config = ConnectConfig::new().uri("{{var.example_endpoint}}").token("{{var.example_token}}");
+let client = ClientV2::new(&config).await?;
+
+let schema = CollectionSchema::new()
+    .add_field(FieldSchema::new().name("id").data_type(DataType::Int64).primary_key(true))
+    .add_field(FieldSchema::new().name("vector").data_type(DataType::FloatVector).dimension(5))
+    .add_field(
+        FieldSchema::new()
+            .name("doc_chunk")
+            .data_type(DataType::VarChar)
+            .max_length(512)
+            .type_params(HashMap::from([("mmap.enabled".to_string(), "false".to_string())])),
+    );
+
+client
+    .create_collection(
+        CreateCollectionRequest::builder()
+            .collection_name("my_collection")
+            .schema(schema)
+            .build()?,
+    )
+    .await?;
+
+client
+    .alter_collection_field_properties(
+        AlterCollectionFieldPropertiesRequest::builder()
+            .collection_name("my_collection")
+            .field_name("doc_chunk")
+            .properties(HashMap::from([("mmap.enabled".to_string(), "true".to_string())]))
+            .build()?,
+    )
+    .await?;
+```
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+#include "milvus/MilvusClientV2.h"
+
+const std::string CLUSTER_ENDPOINT = "{{var.example_endpoint}}";
+const std::string TOKEN = "{{var.example_token}}";
+
+auto client = milvus::MilvusClientV2::Create();
+
+milvus::ConnectParam connect_param{CLUSTER_ENDPOINT, TOKEN};
+auto status = client->Connect(connect_param);
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+
+milvus::CollectionSchemaPtr schema = std::make_shared<milvus::CollectionSchema>();
+schema->AddField({"id", milvus::DataType::INT64, "", true, false});
+schema->AddField(milvus::FieldSchema("vector", milvus::DataType::FLOAT_VECTOR).WithDimension(5));
+schema->AddField(milvus::FieldSchema("doc_chunk", milvus::DataType::VARCHAR).WithMaxLength(512).AddTypeParam("mmap.enabled", "false"));
+
+status = client->CreateCollection(milvus::CreateCollectionRequest()
+    .WithCollectionName("my_collection")
+    .WithCollectionSchema(schema));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+
+status = client->AlterCollectionFieldProperties(milvus::AlterCollectionFieldPropertiesRequest()
+    .WithCollectionName("my_collection")
+    .WithFieldName("doc_chunk")
+    .AddProperty("mmap.enabled", "true"));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+```
+
 ```javascript
 import { MilvusClient, DataType } from '@zilliz/milvus2-sdk-node';
 
-const CLUSTER_ENDPOINT="YOUR_CLUSTER_ENDPOINT";
-const TOKEN="YOUR_TOKEN";
+const CLUSTER_ENDPOINT="{{var.example_endpoint}}";
+const TOKEN="{{var.example_token}}";
 
-const client = await MilvusClient({
+const client = new MilvusClient({
     address: CLUSTER_ENDPOINT,
     token: TOKEN
 });
 
 const schema = [
 {
+    name: 'id',
+    data_type: DataType.Int64,
+    is_primary_key: true,
+    autoID: false,
+},
+{
     name: 'vector',
-    data_type: DataType.FloatVector
+    data_type: DataType.FloatVector,
+    dim: 5,
 },
 {
     name: "doc_chunk",
@@ -214,66 +375,59 @@ await client.createCollection({
 await client.alterCollectionFieldProperties({
     collection_name: "my_collection",
     field_name: "doc_chunk",
-    properties: {"mmap_enable": true}
+    properties: {"mmap.enabled": true}
 });
 ```
 
-```go
-import (
-    "context"
-    "fmt"
+```csharp
+using Milvus.Client.V2;
+using Milvus.Client.V2.Requests.Collection;
+using Milvus.Client.V2.Types;
+using Milvus.Client.V2.Requests.Index;
 
-    "github.com/milvus-io/milvus/client/v3/entity"
-    "github.com/milvus-io/milvus/client/v3/milvusclient"
-)
+MilvusClientV2 client = new(new ConnectConfig
+{
+    Uri = "{{var.example_endpoint}}",
+    Username = "root",
+    Password = "Milvus"
+});
 
-ctx, cancel := context.WithCancel(context.Background())
-defer cancel()
+CollectionSchema schema = new()
+{
+    Fields =
+    {
+        new FieldSchema("id", DataType.Int64, isPrimaryKey: true),
+        new FieldSchema("vector", DataType.FloatVector) { Dimension = 5 },
+        // Disable mmap on a field upon creating the schema for a collection
+        new FieldSchema("doc_chunk", DataType.VarChar) { MaxLength = 512, TypeParams = { ["mmap.enabled"] = "false" } }
+    }
+};
 
-client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
-    Address: "{{var.example_endpoint}}",
-    APIKey:  "{{var.example_token}}",
-})
-if err != nil {
-    fmt.Printf("Failed to connect to Milvus: %s\n", err.Error())
-    return
-}
-defer client.Close(ctx)
+await client.CreateCollectionAsync(new CreateCollectionReq
+{
+    CollectionName = "my_collection",
+    Schema = schema
+});
 
-schema := entity.NewSchema().
-    WithField(entity.NewField().WithName("id").WithDataType(entity.FieldTypeInt64).WithIsPrimaryKey(true).WithIsAutoID(false)).
-    WithField(entity.NewField().WithName("vector").WithDataType(entity.FieldTypeFloatVector).WithDim(5)).
-    WithField(entity.NewField().WithName("doc_chunk").WithDataType(entity.FieldTypeVarChar).WithMaxLength(512).
-        WithTypeParams("mmap.enabled", "false"))
-
-err = client.CreateCollection(ctx, milvusclient.NewCreateCollectionOption("my_collection", schema))
-if err != nil {
-    fmt.Printf("Failed to create collection: %s\n", err.Error())
-    return
-}
-
-err = client.AlterCollectionFieldProperty(ctx,
-    milvusclient.NewAlterCollectionFieldPropertiesOption("my_collection", "doc_chunk").
-        WithProperty("mmap.enabled", true))
-if err != nil {
-    fmt.Printf("Failed to alter field properties: %s\n", err.Error())
-    return
-}
+// Enable mmap on an existing field
+// The following assumes that you have a collection named `my_collection`
+await client.AlterCollectionFieldAsync(new AlterCollectionFieldReq
+{
+    CollectionName = "my_collection",
+    FieldName = "doc_chunk",
+    Properties = { ["mmap.enabled"] = "true" }
+});
 ```
 
 ```bash
 #restful
-export TOKEN="root:Milvus"
-export CLUSTER_ENDPOINT="http://localhost:19530"
+export TOKEN="{{var.example_token}}"
+export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
 
 export idField='{
     "fieldName": "id",
     "dataType": "Int64",
-    "elementTypeParams": {
-        "max_length": 512
-    },
-    "isPrimary": true,
-    "autoId": false
+    "isPrimary": true
 }'
 
 export vectorField='{
@@ -286,7 +440,7 @@ export vectorField='{
 
 export docChunkField='{
     "fieldName": "doc_chunk",
-    "dataType": "Int64",
+    "dataType": "VarChar",
     "elementTypeParams": {
         "max_length": 512,
         "mmap.enabled": false
@@ -324,7 +478,6 @@ curl --request POST \
         "mmap.enabled": true
     }
 }'
-
 ```
 
 <div class="alert note">
@@ -333,7 +486,7 @@ Consider enabling mmap for the fields that store large-volume data. Both scalar 
 
 </div>
 
-Then, you can create a collection using the above-created schema. Upon receiving a request to load the collection, Milvus uses memory-maps the raw data of the **doc_chunk** field into memory. 
+Then, you can create a collection using the above-created schema. Upon receiving a request to load the collection, {{var.product_name}} uses memory-maps the raw data of the **doc_chunk** field into memory.
 
 ### Index-specific mmap settings
 
@@ -344,8 +497,11 @@ The following example demonstrates how to configure index-specific mmap when you
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -354,7 +510,7 @@ The following example demonstrates how to configure index-specific mmap when you
 schema.add_field(
     field_name="title",
     datatype=DataType.VARCHAR,
-    max_length=512   
+    max_length=512
 )
 
 index_params = MilvusClient.prepare_index_params()
@@ -366,6 +522,7 @@ index_params.add_index(
     # highlight-next-line
     params={ "mmap.enabled": "false" }
 )
+client.create_index(collection_name="my_collection", index_params=index_params)
 
 # Change mmap settings for an index
 # The following assumes that you have a collection named `my_collection`
@@ -382,7 +539,7 @@ schema.addField(AddFieldReq.builder()
         .dataType(DataType.VarChar)
         .maxLength(512)
         .build());
-        
+
 List<IndexParam> indexParams = new ArrayList<>();
 Map<String, Object> extraParams = new HashMap<String, Object>() {{
     put(Constant.MMAP_ENABLED, false);
@@ -392,7 +549,12 @@ indexParams.add(IndexParam.builder()
         .indexType(IndexParam.IndexType.AUTOINDEX)
         .extraParams(extraParams)
         .build());
-        
+
+client.createIndex(CreateIndexReq.builder()
+        .collectionName("my_collection")
+        .indexParams(indexParams)
+        .build());
+
 client.alterIndexProperties(AlterIndexPropertiesReq.builder()
         .collectionName("my_collection")
         .indexName("title")
@@ -400,11 +562,88 @@ client.alterIndexProperties(AlterIndexPropertiesReq.builder()
         .build());
 ```
 
+```go
+schema.WithField(entity.NewField().
+    WithName("title").
+    WithDataType(entity.FieldTypeVarChar).
+    WithMaxLength(512),
+)
+
+indexOption := milvusclient.NewCreateIndexOption("my_collection", "title",
+    index.NewAutoIndex(entity.MetricType("")))
+indexOption.WithExtraParam(common.MmapEnabledKey, "false")
+
+_, err = client.CreateIndex(ctx, indexOption)
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+
+err = client.AlterIndexProperties(ctx, milvusclient.NewAlterIndexPropertiesOption("my_collection", "title").
+    WithProperty(common.MmapEnabledKey, "true"))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+```
+
+```rust
+let schema = schema.add_field(
+    FieldSchema::new().name("title").data_type(DataType::VarChar).max_length(512),
+);
+
+client
+    .create_index(
+        CreateIndexRequest::builder()
+            .collection_name("my_collection")
+            .index_param(
+                IndexParam::new()
+                    .field_name("title")
+                    .index_type(IndexType::AutoIndex)
+                    .extra_params(HashMap::from([("mmap.enabled".to_string(), "false".to_string())])),
+            )
+            .build()?,
+    )
+    .await?;
+
+client
+    .alter_index_properties(
+        AlterIndexPropertiesRequest::builder()
+            .collection_name("my_collection")
+            .index_name("title")
+            .properties(HashMap::from([("mmap.enabled".to_string(), "true".to_string())]))
+            .build()?,
+    )
+    .await?;
+```
+
+```cpp
+schema->AddField(milvus::FieldSchema("title", milvus::DataType::VARCHAR).WithMaxLength(512));
+
+milvus::IndexDesc index("title", "", milvus::IndexType::AUTOINDEX);
+index.AddExtraParam("mmap.enabled", "false");
+status = client->CreateIndex(milvus::CreateIndexRequest()
+                                    .WithCollectionName("my_collection")
+                                    .AddIndex(std::move(index)));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+
+status = client->AlterIndexProperties(milvus::AlterIndexPropertiesRequest()
+                                    .WithCollectionName("my_collection")
+                                    .WithIndexName("title")
+                                    .AddProperty("mmap.enabled", "true"));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+```
+
 ```javascript
 // Create index on the varchar field with mmap settings
 await client.createIndex({
     collection_name: "my_collection",
     field_name: "title",
+    index_type: "AUTOINDEX",
     params: { "mmap.enabled": false }
 });
 
@@ -417,48 +656,28 @@ await client.alterIndexProperties({
 });
 ```
 
-```go
-import (
-    "context"
-    "fmt"
-    "github.com/milvus-io/milvus/client/v3/index"
-    "github.com/milvus-io/milvus/client/v3/milvusclient"
-)
+```csharp
+// Create index on the varchar field with mmap settings
+await client.CreateIndexAsync(new CreateIndexReq
+{
+    CollectionName = "my_collection",
+    Indexes = [new IndexParam("title", "title", IndexType.AutoIndex) { ExtraParams = { ["mmap.enabled"] = "false" } }]
+});
 
-ctx, cancel := context.WithCancel(context.Background())
-defer cancel()
-
-client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
-    Address: "{{var.example_endpoint}}",
-    APIKey:  "{{var.example_token}}",
-})
-if err != nil {
-    fmt.Printf("Failed to connect to Milvus: %s\n", err.Error())
-    return
-}
-defer client.Close(ctx)
-
-indexOption := milvusclient.NewCreateIndexOption("my_collection", "title", index.NewInvertedIndex())
-indexOption.WithExtraParam("mmap.enabled", false)
-
-_, err = client.CreateIndex(ctx, indexOption)
-if err != nil {
-    fmt.Printf("Failed to create index: %s\n", err.Error())
-    return
-}
-
-err = client.AlterIndexProperties(ctx,
-    milvusclient.NewAlterIndexPropertiesOption("my_collection", "title").
-        WithProperty("mmap.enabled", true))
-if err != nil {
-    fmt.Printf("Failed to alter index properties: %s\n", err.Error())
-    return
-}
+// Change mmap settings for an index
+// The following assumes that you have a collection named `my_collection`
+await client.AlterIndexPropertiesAsync(new AlterIndexPropertiesReq
+{
+    CollectionName = "my_collection",
+    IndexName = "title",
+    Properties = { ["mmap.enabled"] = "true" }
+});
 ```
 
 ```bash
 # restful
-export TOKEN="root:Milvus"
+export TOKEN="{{var.example_token}}"
+export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
 
 curl --request POST \
 --url "${CLUSTER_ENDPOINT}/v2/vectordb/indexes/create" \
@@ -469,10 +688,10 @@ curl --request POST \
     "collectionName": "my_collection",
     "indexParams": [
         {
-            "fieldName": "doc_chunk",
+            "fieldName": "title",
             "params": {
                 "index_type": "AUTOINDEX",
-                "mmap.enabled": true
+                "mmap.enabled": false
             }
         }
     ]
@@ -485,9 +704,9 @@ curl --request POST \
 --header "Request-Timeout: 10" \
 -d '{
     "collectionName": "my_collection",
-    "indexName": "doc_chunk",
+    "indexName": "title",
     "properties": {
-        "mmap.enabled": false
+        "mmap.enabled": true
     }
 }'
 ```
@@ -498,28 +717,31 @@ This applies to the indexes of both vector and scalar fields.
 
 </div>
 
-Then you can reference the index parameters in a collection. Upon receiving a request to load the collection, Milvus memory-maps the index of the **title** field into memory. 
+Then you can reference the index parameters in a collection. Upon receiving a request to load the collection, {{var.product_name}} memory-maps the index of the **title** field into memory.
 
 ### Collection-specific mmap settings
 
 To configure a collection-wide mmap strategy, you need to include the `mmap.enabled` property in the request to create a collection. You can enable mmap for a collection by setting this property to `true`.
 
-The following example demonstrates how to enable mmap in a collection named **my_collection** upon its creation. Upon receiving a request to load the collection, Milvus memory-maps the raw data of all fields into memory.
+The following example demonstrates how to enable mmap in a collection named **my_collection** upon its creation. Upon receiving a request to load the collection, {{var.product_name}} memory-maps the raw data of all fields into memory.
 
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
     <a href="#bash">cURL</a>
 </div>
 
 ```python
-# Enable mmap when creating a collection
+# Disable mmap when creating a collection
 client.create_collection(
     collection_name="my_collection",
     schema=schema,
-    properties={ "mmap.enabled": "true" }
+    properties={ "mmap.enabled": "false" }
 )
 ```
 
@@ -532,47 +754,54 @@ CreateCollectionReq req = CreateCollectionReq.builder()
 client.createCollection(req);
 ```
 
+```go
+err = client.CreateCollection(ctx,
+    milvusclient.NewCreateCollectionOption("my_collection", schema).
+        WithProperty(common.MmapEnabledKey, "false"))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+```
+
+```rust
+client
+    .create_collection(
+        CreateCollectionRequest::builder()
+            .collection_name("my_collection")
+            .schema(schema)
+            .properties(HashMap::from([("mmap.enabled".to_string(), "false".to_string())]))
+            .build()?,
+    )
+    .await?;
+```
+
+```cpp
+status = client->CreateCollection(milvus::CreateCollectionRequest()
+                                          .WithCollectionName("my_collection")
+                                          .WithCollectionSchema(schema)
+                                          .AddProperty("mmap.enabled", "false"));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+```
+
 ```javascript
 await client.createCollection({
     collection_name: "my_collection",
-    scheme: schema,
+    schema: schema,
     properties: { "mmap.enabled": false }
 });
 ```
 
-```go
-import (
-    "context"
-    "fmt"
-
-    "github.com/milvus-io/milvus/client/v3/entity"
-    "github.com/milvus-io/milvus/client/v3/milvusclient"
-)
-
-ctx, cancel := context.WithCancel(context.Background())
-defer cancel()
-
-client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
-    Address: "{{var.example_endpoint}}",
-    APIKey:  "{{var.example_token}}",
-})
-if err != nil {
-    fmt.Printf("Failed to connect to Milvus: %s\n", err.Error())
-    return
-}
-defer client.Close(ctx)
-
-schema := entity.NewSchema().
-    WithField(entity.NewField().WithName("id").WithDataType(entity.FieldTypeInt64).WithIsPrimaryKey(true).WithIsAutoID(false)).
-    WithField(entity.NewField().WithName("vector").WithDataType(entity.FieldTypeFloatVector).WithDim(5))
-
-err = client.CreateCollection(ctx,
-    milvusclient.NewCreateCollectionOption("my_collection", schema).
-        WithProperty("mmap.enabled", "true"))
-if err != nil {
-    fmt.Printf("Failed to create collection: %s\n", err.Error())
-    return
-}
+```csharp
+// Disable mmap when creating a collection
+await client.CreateCollectionAsync(new CreateCollectionReq
+{
+    CollectionName = "my_collection",
+    Schema = schema,
+    Properties = { ["mmap.enabled"] = "false" }
+});
 ```
 
 ```bash
@@ -595,8 +824,11 @@ You can also change the mmap settings of an existing collection.
 <div class="multipleCode">
     <a href="#python">Python</a>
     <a href="#java">Java</a>
-    <a href="#javascript">NodeJS</a>
     <a href="#go">Go</a>
+    <a href="#rust">Rust</a>
+    <a href="#cpp">C++</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#csharp">C#</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -604,12 +836,12 @@ You can also change the mmap settings of an existing collection.
 # Release collection before change mmap settings
 client.release_collection("my_collection")
 
-# Ensure that the collection has already been released 
+# Ensure that the collection has already been released
 # and run the following
 client.alter_collection_properties(
     collection_name="my_collection",
     properties={
-        "mmap.enabled": false
+        "mmap.enabled": False
     }
 )
 
@@ -621,7 +853,7 @@ client.load_collection("my_collection")
 client.releaseCollection(ReleaseCollectionReq.builder()
         .collectionName("my_collection")
         .build());
-        
+
 client.alterCollectionProperties(AlterCollectionPropertiesReq.builder()
         .collectionName("my_collection")
         .property(Constant.MMAP_ENABLED, "false")
@@ -630,7 +862,63 @@ client.alterCollectionProperties(AlterCollectionPropertiesReq.builder()
 client.loadCollection(LoadCollectionReq.builder()
         .collectionName("my_collection")
         .build());
-       
+```
+
+```go
+err = client.ReleaseCollection(ctx, milvusclient.NewReleaseCollectionOption("my_collection"))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+
+err = client.AlterCollectionProperties(ctx, milvusclient.NewAlterCollectionPropertiesOption("my_collection").
+    WithProperty(common.MmapEnabledKey, "false"))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+
+_, err = client.LoadCollection(ctx, milvusclient.NewLoadCollectionOption("my_collection"))
+if err != nil {
+    fmt.Println(err.Error())
+    // handle error
+}
+```
+
+```rust
+client.release_collection(ReleaseCollectionRequest::builder().collection_name("my_collection").build()?).await?;
+
+client
+    .alter_collection_properties(
+        AlterCollectionPropertiesRequest::builder()
+            .collection_name("my_collection")
+            .properties(HashMap::from([("mmap.enabled".to_string(), "false".to_string())]))
+            .build()?,
+    )
+    .await?;
+
+client.load_collection(LoadCollectionRequest::builder().collection_name("my_collection").build()?).await?;
+```
+
+```cpp
+status = client->ReleaseCollection(milvus::ReleaseCollectionRequest()
+                                            .WithCollectionName("my_collection"));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+
+status = client->AlterCollectionProperties(milvus::AlterCollectionPropertiesRequest()
+                                            .WithCollectionName("my_collection")
+                                            .AddProperty("mmap.enabled", "false"));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
+
+status = client->LoadCollection(milvus::LoadCollectionRequest()
+                                    .WithCollectionName("my_collection"));
+if (!status.IsOk()) {
+    std::cout << status.Message() << std::endl;
+}
 ```
 
 ```javascript
@@ -639,7 +927,7 @@ await client.releaseCollection({
     collection_name: "my_collection"
 });
 
-// Ensure that the collection has already been released 
+// Ensure that the collection has already been released
 // and run the following
 await client.alterCollectionProperties({
     collection_name: "my_collection",
@@ -654,51 +942,32 @@ await client.loadCollection({
 });
 ```
 
-```go
-import (
-    "context"
-    "fmt"
-    "github.com/milvus-io/milvus/client/v3/milvusclient"
-)
+```csharp
+// Release collection before change mmap settings
+await client.ReleaseCollectionAsync(new ReleaseCollectionReq
+{
+    CollectionName = "my_collection"
+});
 
-ctx, cancel := context.WithCancel(context.Background())
-defer cancel()
+// Ensure that the collection has already been released
+// and run the following
+await client.AlterCollectionPropertiesAsync(new AlterCollectionPropertiesReq
+{
+    CollectionName = "my_collection",
+    Properties = { ["mmap.enabled"] = "false" }
+});
 
-client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
-    Address: "{{var.example_endpoint}}",
-    APIKey:  "{{var.example_token}}",
-})
-if err != nil {
-    fmt.Printf("Failed to connect to Milvus: %s\n", err.Error())
-    return
-}
-defer client.Close(ctx)
-
-err = client.ReleaseCollection(ctx, milvusclient.NewReleaseCollectionOption("my_collection"))
-if err != nil {
-    fmt.Printf("Failed to release collection: %s\n", err.Error())
-    return
-}
-
-err = client.AlterCollectionProperties(ctx,
-    milvusclient.NewAlterCollectionPropertiesOption("my_collection").
-        WithProperty("mmap.enabled", false))
-if err != nil {
-    fmt.Printf("Failed to alter collection properties: %s\n", err.Error())
-    return
-}
-
-_, err = client.LoadCollection(ctx, milvusclient.NewLoadCollectionOption("my_collection"))
-if err != nil {
-    fmt.Printf("Failed to load collection: %s\n", err.Error())
-    return
-}
+// Load the collection to make the above change take effect
+await client.LoadCollectionAsync(new LoadCollectionReq
+{
+    CollectionName = "my_collection"
+});
 ```
 
 ```bash
 # restful
-export CLUSTER_ENDPOINT="http://localhost:19530"
-export TOKEN="root:Milvus"
+export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
+export TOKEN="{{var.example_token}}"
 
 curl --request POST \
 --url "${CLUSTER_ENDPOINT}/v2/vectordb/collections/release" \
@@ -717,7 +986,7 @@ curl --request POST \
 -d '{
     "collectionName": "my_collection",
     "properties": {
-        "mmmap.enabled": false
+        "mmap.enabled": false
     }
 }'
 
