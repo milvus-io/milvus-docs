@@ -34,7 +34,11 @@ The process of creating a collection involves three key steps: defining the coll
 
 ### Define schema
 
-For multi-vector hybrid search, we should define multiple vector fields within a collection schema. For details about the limits on the number of vector fields allowed in a collection, see [{{var.product_name}} Limits](limitations.md).<!-- doc:block:start id="hybrid-search-proxy-limit" --> However, if necessary, you can adjust [`proxy.maxVectorFieldNum`](configure_proxy.md#proxymaxVectorFieldNum) to include up to 10 vector fields in a collection as needed.<!-- doc:block:end id="hybrid-search-proxy-limit" -->
+For multi-vector hybrid search, we should define multiple vector fields within a collection schema. For details about the limits on the number of vector fields allowed in a collection, see [{{var.product_name}} Limits](limitations.md).
+
+<!-- doc:block:start id="hybrid-search-proxy-limit" -->
+However, if necessary, you can adjust [`proxy.maxVectorFieldNum`](configure_proxy.md#proxymaxVectorFieldNum) to include up to 10 vector fields in a collection as needed.
+<!-- doc:block:end id="hybrid-search-proxy-limit" -->
 
 This example incorporates the following fields into the schema:
 

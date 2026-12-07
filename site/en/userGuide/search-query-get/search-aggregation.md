@@ -570,7 +570,7 @@ if (!status.IsOk()) {
 import { DataType, MilvusClient } from '@zilliz/milvus2-sdk-node';
 
 const client = new MilvusClient({
-  address: '{{var.example_endpoint}}', username: 'root', password: 'Milvus',
+  address: '{{var.example_endpoint}}', token: '{{var.example_token}}',
 });
 const collectionName = 'product_search_aggregation';
 

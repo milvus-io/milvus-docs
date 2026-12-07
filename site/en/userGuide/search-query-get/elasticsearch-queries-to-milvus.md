@@ -72,7 +72,7 @@ The table below outlines some Elasticsearch query patterns and their correspondi
      <td><p>{{var.product_name}} provides more advanced vector search capabilities.</p></td>
    </tr>
    <tr>
-     <td><p><a href="elasticsearch-queries-to-milvus.md#Reciprocal-rank-fusion">Reciprocal rank fusion</a></p></td>
+     <td><p><a href="elasticsearch-queries-to-milvus.md#Reciprocal-Rank-Fusion">Reciprocal rank fusion</a></p></td>
      <td><p>Hybrid Search</p></td>
      <td><p>{{var.product_name}} supports multiple reranking strategies.</p></td>
    </tr>
@@ -409,7 +409,7 @@ curl --request POST \
   }'
 ```
 
-You can find the Elasticsearch example on [this page](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-ids-query.html). For details on query and get requests as well as the filter expressions in {{var.product_name}}, refer to [Query](get-and-scalar-query.md) and [Filtering](filtering).
+You can find the Elasticsearch example on [this page](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-ids-query.html). For details on query and get requests as well as the filter expressions in {{var.product_name}}, refer to [Query](get-and-scalar-query.md) and [Filtering](boolean.md).
 
 ### Prefix query
 
