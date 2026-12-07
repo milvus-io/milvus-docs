@@ -5,7 +5,9 @@ summary: "The Highlighter in {{var.product_name}} annotates matched terms in tex
 beta: Milvus 2.6.8+
 ---
 
+<!-- doc:block:start id="text-highlighter-heading" -->
 # Text Highlighter
+<!-- doc:block:end id="text-highlighter-heading" -->
 
 The Highlighter in {{var.product_name}} annotates matched terms in text fields by wrapping them with customizable tags. Highlighting helps explain why a document matches, improves result readability, and supports rich rendering in search and RAG applications.
 
