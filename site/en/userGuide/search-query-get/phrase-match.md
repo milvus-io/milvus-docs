@@ -597,7 +597,7 @@ curl -X POST "{{var.example_endpoint}}/v2/vectordb/collections/create" \
 ```
 <!-- doc:block:end id="phrase-match-create-collection" -->
 
-After the collection is created, make sure the following necessary steps are performed before [using phrase match](#use-phrase-match):
+After the collection is created, make sure the following necessary steps are performed before [using phrase match](#Use-phrase-match):
 
 - Entities are inserted into the collection;
 
@@ -609,7 +609,7 @@ After the collection is created, make sure the following necessary steps are per
 
 <summary>Show example code</summary>
 
-The following self-contained example creates a separate `phrase_match_demo` collection, inserts five documents, builds a vector index, and loads the collection. The query and search examples later on this page use the `tech_articles` dataset described in [Example dataset](#example-dataset).
+The following self-contained example creates a separate `phrase_match_demo` collection, inserts five documents, builds a vector index, and loads the collection. The query and search examples later on this page use the `tech_articles` dataset described in [Example dataset](#Example-dataset).
 
 <!-- doc:block:start id="phrase-match-prepare-data" -->
 <div class="multipleCode">
@@ -1095,7 +1095,7 @@ Suppose you have a collection named **tech_articles** containing the following f
    </tr>
 </table>
 
-The query and search examples below use this dataset. The runnable example in [Create the collection](#create-the-collection) inserts its own rows into a separate `phrase_match_demo` collection, so its printed output differs from the expected results below.
+The query and search examples below use this dataset. The runnable example in [Create the collection](#Create-the-collection) inserts its own rows into a separate `phrase_match_demo` collection, so its printed output differs from the expected results below.
 
 ### Query with phrase match
 

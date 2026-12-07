@@ -166,7 +166,7 @@ Regex filters use substring matching. To require the entire field value to match
 
 ### Example: Filtering JSON Fields
 
-Milvus allows referencing keys in JSON fields. For instance, if you have a JSON field `product` with keys `price` and `model`, and want to find products with a specific model and price lower than 1,850, use this filter expression:
+{{var.product_name}} allows referencing keys in JSON fields. For instance, if you have a JSON field `product` with keys `price` and `model`, and want to find products with a specific model and price lower than 1,850, use this filter expression:
 
 <div class="multipleCode">
     <a href="#python">Python</a>
@@ -262,7 +262,7 @@ For more information on these basic operators, refer to [Basic Operators](basic-
 
 When filtering using CJK characters, processing can be more complex due to their larger character sets and encoding differences. This can result in slower performance, especially with the `IN` operator.
 
-Milvus introduces filter expression templating to optimize performance when working with CJK characters. By separating dynamic values from the filter expression, the query engine handles parameter insertion more efficiently.
+{{var.product_name}} introduces filter expression templating to optimize performance when working with CJK characters. By separating dynamic values from the filter expression, the query engine handles parameter insertion more efficiently.
 
 ### Example
 
@@ -388,11 +388,11 @@ This approach reduces parsing overhead and improves query speed. For more inform
 
 ## Data type-specific operators
 
-Milvus provides advanced filtering operators for specific data types, such as JSON, ARRAY, and VARCHAR fields.
+{{var.product_name}} provides advanced filtering operators for specific data types, such as JSON, ARRAY, and VARCHAR fields.
 
 ### JSON field-specific operators
 
-Milvus offers advanced operators for querying JSON fields, enabling precise filtering within complex JSON structures:
+{{var.product_name}} offers advanced operators for querying JSON fields, enabling precise filtering within complex JSON structures:
 
 `JSON_CONTAINS(identifier, jsonExpr)`: Checks if a JSON expression exists in the field.
 
