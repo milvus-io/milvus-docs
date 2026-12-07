@@ -254,6 +254,7 @@ export schema='{
         ]
     }'
 ```
+
 <!-- doc:block:end id="phrase-match-schema" -->
 
 ### Optional: Configure an analyzer
@@ -407,6 +408,7 @@ export schema='{
         ]
     }'
 ```
+
 <!-- doc:block:end id="phrase-match-analyzer" -->
 
 {{var.product_name}} supports several analyzers tailored for different languages and use cases. For detailed information, refer to [Analyzer Overview](analyzer-overview.md).
@@ -595,6 +597,7 @@ curl -X POST "{{var.example_endpoint}}/v2/vectordb/collections/create" \
     \"schema\": $schema
   }"
 ```
+
 <!-- doc:block:end id="phrase-match-create-collection" -->
 
 After the collection is created, make sure the following necessary steps are performed before [using phrase match](#Use-phrase-match):
@@ -988,6 +991,7 @@ curl -X POST "{{var.example_endpoint}}/v2/vectordb/collections/load" \
     "collectionName": "phrase_match_demo"
   }'
 ```
+
 <!-- doc:block:end id="phrase-match-prepare-data" -->
 
 </details>
@@ -1050,6 +1054,7 @@ string filter = "PHRASE_MATCH(text, 'machine learning')";
 # restful
 export filter="PHRASE_MATCH(field_name, phrase, slop)"
 ```
+
 <!-- doc:block:end id="phrase-match-syntax" -->
 
 - `field_name`**:** The name of the `VARCHAR` field on which you perform phrase matches.
@@ -1221,6 +1226,7 @@ curl --request POST \
     "outputFields": ["id", "text"]
 }'
 ```
+
 <!-- doc:block:end id="phrase-match-slop-0" -->
 
 **Expected match results:**
@@ -1411,6 +1417,7 @@ curl --request POST \
     "outputFields": ["id", "text"]
 }'
 ```
+
 <!-- doc:block:end id="phrase-match-slop-1" -->
 
 **Match results:**
@@ -1603,6 +1610,7 @@ curl --request POST \
     "outputFields": ["id", "text"]
 }'
 ```
+
 <!-- doc:block:end id="phrase-match-slop-2" -->
 
 **Match results:**
@@ -1791,6 +1799,7 @@ curl --request POST \
     "outputFields": ["id", "text"]
 }'
 ```
+
 <!-- doc:block:end id="phrase-match-slop-3" -->
 
 **Match results:**

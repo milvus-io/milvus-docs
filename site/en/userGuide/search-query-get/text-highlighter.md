@@ -127,6 +127,7 @@ var highlighter = new SearchParameters
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-search-text-config" -->
 
 In this example:
@@ -279,6 +280,7 @@ var results = await client.SearchAsync(new SearchReq
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-search-text-search" -->
 
 **Highlighting output**
@@ -421,6 +423,7 @@ var highlighter = new SearchParameters
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-filter-config" -->
 
 In this configuration:
@@ -585,6 +588,7 @@ var results = await client.SearchAsync(new SearchReq
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-filter-search" -->
 
 **Highlighting output**
@@ -723,6 +727,7 @@ var highlighter = new SearchParameters
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-fragment-config" -->
 
 In this configuration:
@@ -892,6 +897,7 @@ var results = await client.SearchAsync(new SearchReq
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-fragment-search" -->
 
 **Highlighting output**
@@ -1387,6 +1393,7 @@ await client.InsertAsync(new InsertReq
     RowsData = docs.Select(text => (IDictionary<string, object?>)new Dictionary<string, object?> { ["text"] = text }).ToList()
 });
 ```
+
 <!-- doc:block:end id="highlighter-prepare" -->
 
 </details>
@@ -1567,6 +1574,7 @@ var results = await client.SearchAsync(new SearchReq
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-example-1" -->
 
 <details>
@@ -1779,6 +1787,7 @@ var results = await client.SearchAsync(new SearchReq
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-example-2" -->
 
 <details>
@@ -1985,6 +1994,7 @@ var results = await client.SearchAsync(new SearchReq
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-example-3" -->
 
 <details>
@@ -2181,6 +2191,7 @@ var results = await client.SearchAsync(new SearchReq
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-example-4" -->
 
 <details>
@@ -2370,6 +2381,7 @@ var results = await client.SearchAsync(new SearchReq
 ```bash
 # Note: the highlighter is not yet supported in the RESTful API.
 ```
+
 <!-- doc:block:end id="highlighter-example-5" -->
 
 <details>
