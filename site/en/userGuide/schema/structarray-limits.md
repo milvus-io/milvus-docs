@@ -46,7 +46,7 @@ StructArray subfields map to physical array-style storage. The following table l
 | `Array` | Supported | Define the subfield as `DataType.BOOL`. |
 | `Array` | Supported | Define the subfield as `DataType.INT8`, `DataType.INT16`, `DataType.INT32`, or `DataType.INT64`. |
 | `Array` | Supported | Define the subfield as `DataType.FLOAT` or `DataType.DOUBLE`. |
-| `Array` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. |
+| `Array` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. Optionally set `enable_analyzer=True` and `enable_match=True` to support `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY`. |
 | `ArrayOfVector` | Supported | Define the subfield as `DataType.FLOAT_VECTOR` and set `dim`. |
 | `ArrayOfVector` | Supported | Define the subfield as `DataType.FLOAT16_VECTOR` and set `dim`. |
 | `ArrayOfVector` | Supported | Define the subfield as `DataType.BFLOAT16_VECTOR` and set `dim`. |
@@ -127,7 +127,9 @@ At a high level:
 
 - Do not use vector subfields as `$[...]` scalar predicate inputs.
 
-- JSON path syntax, JSON functions, array container functions, text match functions, Geometry / GIS functions, and Timestamptz expressions are not supported for StructArray element-level predicates.
+- `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` are supported on scalar `VARCHAR` subfields configured with `enable_analyzer=True` and `enable_match=True` (each element is indexed independently, isolating phrase positions per element). They are not supported on nested array subfields, and legacy `VARCHAR` subfields created before StructArray text-match support remain inactive after upgrade.
+
+- JSON path syntax, JSON functions, array container functions, Geometry / GIS functions, and Timestamptz expressions are not supported for StructArray element-level predicates.
 
 - Prefer explicit boolean comparisons such as `$[has_code] == true` instead of bare boolean expressions.
 

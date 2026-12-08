@@ -127,16 +127,44 @@ The `$[...]` syntax represents the scalar value of the current Struct element. P
 | `BOOL` | Scalar predicates such as `$[has_code] == true` or `!($[has_code] == true)`. Avoid bare boolean expressions such as `$[has_code]`. |
 | `INT8`, `INT16`, `INT32`, `INT64` | Comparison, chained range, `in`, `not in`, arithmetic expressions with `+`, `-`, `*`, `/`, or `%` followed by comparison, and logical combinations. |
 | `FLOAT`, `DOUBLE` | Comparison, chained range, `in`, `not in`, arithmetic expressions with `+`, `-`, `*`, or `/` followed by comparison, and logical combinations. The `%` operator is not supported for floating-point subfields. |
-| `VARCHAR` | String comparison, chained range, `in`, `not in`, `like`, `=~`, `!~`, and logical combinations. |
+| `VARCHAR` | String comparison, chained range, `in`, `not in`, `like`, `=~`, `!~`, logical combinations, and text match functions (`TEXT_MATCH`, `PHRASE_MATCH`, `TEXT_MATCH_FUZZY`) when `enable_analyzer` and `enable_match` are enabled on the subfield. |
 | Vector subfields | Not supported as `$[...]` scalar predicate inputs. Use vector subfields through EmbeddingList search or element-level vector search instead. |
 
 Logical operators such as `&&`, `\|\|`, and `!` apply to predicate expressions. For example, write `!($[has_code] == true)` instead of `!$[has_code]`.
 
+## Text matching on VARCHAR subfields
+
+A scalar `VARCHAR` subfield configured with both `enable_analyzer=True` and `enable_match=True` supports `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` inside `element_filter` and all five `MATCH_*` quantifiers (`MATCH_ANY`, `MATCH_ALL`, `MATCH_LEAST`, `MATCH_MOST`, and `MATCH_EXACT`).
+
+These functions accept the same analyzer configuration and parameters—such as `minimum_should_match`, phrase `slop`, and `max_edit_distance`—as top-level `VARCHAR` fields:
+
+```python
+# Keyword match with minimum_should_match
+element_filter(chunks, TEXT_MATCH($[text], "vector index", minimum_should_match=2))
+
+# Phrase match with slop combined with another subfield predicate
+MATCH_ANY(chunks, $[section] == "index" && PHRASE_MATCH($[text], "vector index", 2))
+
+# Exact count of elements matching a phrase
+MATCH_EXACT(chunks, PHRASE_MATCH($[text], "hybrid search", 1), threshold=1)
+
+# Fuzzy text match with max_edit_distance
+MATCH_ANY(chunks, TEXT_MATCH_FUZZY($[text], "vectro", max_edit_distance=1))
+```
+
+Keep the following behavior and constraints in mind:
+
+- **Per-element indexing and phrase isolation**: Each Struct element is indexed as its own document in element-offset order. Phrase positions are isolated within individual elements, so a phrase cannot match across two separate elements at any slop value.
+
+- **Null and empty-array semantics**: A null subfield value preserves its element position and validity. An empty StructArray contributes zero elements, and the enclosing `MATCH_*` quantifier applies its standard counting and empty-array rules.
+
+- **Scope**: Text match functions are supported only on scalar `VARCHAR` subfields of a StructArray inside `element_filter` or `MATCH_*`. They are not supported on top-level `Array<VARCHAR>` fields, nested array subfields, or `$[subfield]` expressions outside `element_filter` / `MATCH_*`.
+
+- **Legacy collections**: `VARCHAR` subfields created in Milvus versions prior to StructArray text-match support that had `enable_analyzer` or `enable_match` stored remain inactive after upgrade.
+
 ## Unsupported predicates
 
 Element-level `$[...]` predicates do not support:
-
-- Text match functions, such as `text_match(field, "...")` or `phrase_match(field, "...")`.
 
 - JSON path syntax, `exists` on JSON paths, or JSON functions such as `json_contains`, `json_contains_all`, or `json_contains_any`.
 
