@@ -452,6 +452,12 @@ Use `TEXT_MATCH_FUZZY` to tolerate spelling differences between query tokens and
 
 The syntax is as follows:
 
+<div class="multipleCode">
+    <a href="#python">Python</a>
+    <a href="#cpp">C++</a>
+    <a href="#bash">cURL</a>
+</div>
+
 ```python
 TEXT_MATCH_FUZZY(field_name, text, max_edit_distance = 1)
 ```
