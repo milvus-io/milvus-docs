@@ -48,7 +48,7 @@ Of course, if the number of QueryNodes in the cluster changes, the Milvus will c
 
 <div class="alert note">
 
-> Setting `MILVUS_SERVER_LABEL_RESOURCE_GROUP` through Helm deployment groups requires a Milvus Helm chart release that supports [deployment groups](configure-helm.md#Configure-multiple-Deployments-and-strict-resource-group-isolation). Chart releases up to and including v5.0.x silently ignore the `groups` field. On other Kubernetes setups, set the environment variable directly in the pod spec.
+Setting `MILVUS_SERVER_LABEL_RESOURCE_GROUP` through Helm [deployment groups](configure-helm.md#Configure-multiple-Deployments-and-strict-resource-group-isolation) requires Milvus Helm Chart `5.0.36` or later. Earlier chart releases silently ignore the `groups` field. On other Kubernetes setups, set the environment variable directly in the pod spec.
 
 </div>
 

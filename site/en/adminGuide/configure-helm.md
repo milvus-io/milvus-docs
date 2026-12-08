@@ -209,7 +209,7 @@ $ helm upgrade my-release milvus/milvus -f values.yaml
 
 <div class="alert note">
 
-> Deployment groups require a Milvus Helm chart release that supports them. Chart releases up to and including v5.0.x silently ignore the `groups` field and render a single Deployment per component. Check your chart's [README](https://github.com/zilliztech/milvus-helm/tree/master/charts/milvus) before using the configuration on this page.
+Deployment groups require Milvus Helm Chart `5.0.36` or later (from [zilliztech/milvus-helm](https://github.com/zilliztech/milvus-helm/tree/master/charts/milvus)). Earlier chart releases silently ignore the `groups` field and render a single Deployment per component.
 
 </div>
 
