@@ -1091,7 +1091,7 @@ For example, suppose a collection contains 5,000 Brand A products and many are r
 
 Approximation matters most when `order` uses a metric alias. Changes in search recall can change the metric values and therefore change which buckets fit within `SearchAggregation.size`. Nested aggregation can amplify this effect because each child level operates on the entities available in its parent bucket.
 
-If you need exact statistics over every matching entity, use an exact query aggregation workflow instead of Search Aggregation.
+If you need exact statistics over every matching entity, use an exact query aggregation workflow (see [Query](get-and-scalar-query.md)) instead of Search Aggregation.
 
 ### How does Search Aggregation differ from Grouping Search?
 

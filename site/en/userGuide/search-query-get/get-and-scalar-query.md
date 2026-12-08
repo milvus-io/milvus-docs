@@ -837,6 +837,84 @@ if (!status.IsOk()) {
 }
 ```
 
+<a id="Variance-and-Standard-Deviation-Aggregates"></a>
+
+### Variance and Standard Deviation Aggregates
+
+Query aggregation computes statistics over the entities that match a filter instead of returning those entities: you pass aggregate expressions in `output_fields`, and optionally pass `group_by_fields` to receive one result row per group. Alongside the basic aggregates such as `count`, `avg`, `sum`, `min`, and `max`, Milvus provides four aggregates that measure how widely the values of a numeric field spread around their mean.
+
+<div class="alert note">
+
+Variance and standard deviation aggregates are still in development and are not yet available in any released Milvus version. This section documents the current implementation and may change before the feature ships.
+
+</div>
+
+| Function | Measures | Definition |
+|---|---|---|
+| `var_pop` | Population variance | Mean squared deviation from the mean over all non-NULL values |
+| `var_samp` | Sample variance | Squared deviations from the mean, divided by n - 1, over all non-NULL values |
+| `stddev_pop` | Population standard deviation | Square root of `var_pop` |
+| `stddev_samp` | Sample standard deviation | Square root of `var_samp` |
+
+Usage notes:
+
+- **Input types:** `INT8`, `INT16`, `INT32`, `INT64`, `FLOAT`, and `DOUBLE` fields — the same types `avg` accepts. Any other field type fails with an error such as `aggregation operator var_pop does not support data type VarChar`.
+
+- **Result type:** Always `DOUBLE` and nullable. NULL values are ignored, so only non-NULL values contribute to a result.
+
+- **Empty and single-value results:** An empty filtered set, or a group whose values are all NULL, returns `NULL`. When exactly one non-NULL value exists, `var_pop` and `stddev_pop` return `0`, while `var_samp` and `stddev_samp` return `NULL`.
+
+- **Global and grouped:** Omit `group_by_fields` to aggregate over the whole filtered set, or pass one or more scalar fields to compute one result row per distinct group.
+
+- **Expression names:** Function names are case-insensitive. Each result row returns values under the literal expression strings you passed in `output_fields`, and repeating the same expression computes it once.
+
+- **Scope:** These functions belong to query aggregation. [Search Aggregation](search-aggregation.md) computes metrics over the candidates retained by a vector search and does not accept variance or standard deviation functions.
+
+The examples below use PyMilvus. The following request groups products by `color` and computes the population variance and the sample standard deviation of `price` within each group. You can combine variance aggregates with other aggregate expressions, such as `count` or `avg`, in the same request:
+
+```python
+from pymilvus import MilvusClient
+
+client = MilvusClient(
+    uri="http://localhost:19530",
+    token="root:Milvus"
+)
+
+res = client.query(
+    collection_name="my_collection",
+    filter="price > 0",
+    output_fields=["color", "var_pop(price)", "stddev_samp(price)"],
+    # highlight-next-line
+    group_by_fields=["color"],
+)
+
+for row in res:
+    print(row)
+
+# {"color": "red_7025", "var_pop(price)": 66.67, "stddev_samp(price)": 10.0}
+# {"color": "blue_7519", "var_pop(price)": 8.0, "stddev_samp(price)": 4.0}
+```
+
+To aggregate over the entire filtered set instead, omit `group_by_fields`. A global aggregation returns a single row:
+
+```python
+res = client.query(
+    collection_name="my_collection",
+    filter="price > 0",
+    output_fields=["var_pop(price)", "stddev_samp(price)"],
+)
+
+print(res[0])
+
+# {"var_pop(price)": 90.0, "stddev_samp(price)": 10.0}
+```
+
+#### Precision notes
+
+- All input values are converted to `DOUBLE` before accumulation. `INT64` values greater than 2^53 are rounded to the nearest double, so the result describes the rounded values.
+
+- The computation stays accurate for large offsets and remains finite even when the sum of the field values would overflow `INT64` — for example, `INT64` epoch-nanosecond timestamps produce a valid variance.
+
 ## Use QueryIterator
 
 When you need to find entities by custom filtering conditions through paginated queries, create a **QueryIterator** and use its **next()** method to iterate over all entities to find those meeting the filtering conditions. The following code examples assume that there are three fields named `id`, `vector`, and `color` and return all entities that hold a `color` value starting with `red`.
