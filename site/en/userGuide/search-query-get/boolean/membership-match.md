@@ -92,7 +92,7 @@ The following snippets focus on building membership blobs and passing them as fi
 ```python
 from pymilvus import MilvusClient, build_bloom_filter, build_roaring_bitmap
 
-client = MilvusClient(uri="http://localhost:19530")
+client = MilvusClient(uri="{{var.example_endpoint}}")
 bloom_blob = build_bloom_filter(["creator-a", "creator-b"], fpr=0.005)
 client.search(collection_name="posts", data=[query_vector], anns_field="embedding", limit=10,
               filter="membership_match(creator_id, {members}, type=bloom)",
@@ -188,6 +188,7 @@ The table reads row by row: a Delete with `membership_match` removes the in-set 
 
 On sealed segments loaded index-only, without raw scalar data, evaluation uses a bounded reverse lookup when the index supports it. When neither raw field data nor a qualifying index is available, the request fails with `FieldNotLoaded` instead of returning unfiltered entities.
 
+<!-- doc:block:start id="membership-match-operational-limits" -->
 ## Operational limits
 
 | Setting | Default | Configurable | What it bounds |
@@ -207,3 +208,4 @@ The blob body maximum admits about 48.6 million INT64 members at the default fpr
 - Membership expression results are not cached across requests.
 - Mixed-version clusters fail closed: QueryNodes running older code reject plans that contain membership plan nodes. Upgrade the proxies first, then complete the rolling upgrade before enabling the operator.
 - Server logs redact blob bytes. The expression text contains only the template name; the binary payload is transmitted out of band in the template values.
+<!-- doc:block:end id="membership-match-operational-limits" -->
