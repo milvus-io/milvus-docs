@@ -197,13 +197,49 @@ Related configuration of proxy, used to validate client requests and reduce the 
   <thead>
     <tr>
       <th class="width80">Description</th>
-      <th class="width20">Default Value</th> 
+      <th class="width20">Default Value</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>        The maximum number of tasks in the task queue of the proxy.      </td>
       <td>1024</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `proxy.executeDQL.maxTaskNum`
+
+<table id="proxy.executeDQL.maxTaskNum">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>        Maximum number of Batch Search (ExecuteDQL) batches that a proxy executes and queues concurrently. Non-positive or invalid values fall back to the default. A REST batch rejected because the queue is full returns HTTP 429 with Retry-After: 1.      </td>
+      <td>64</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `proxy.executeDQL.maxConcurrencyPerTask`
+
+<table id="proxy.executeDQL.maxConcurrencyPerTask">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>        Upper bound on how many requests of one Batch Search (ExecuteDQL) batch run concurrently. Values below 1 fall back to 1. This value is refreshable at runtime.      </td>
+      <td>16</td>
     </tr>
   </tbody>
 </table>
