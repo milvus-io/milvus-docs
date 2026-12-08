@@ -181,6 +181,7 @@ schema->AddField({"id", milvus::DataType::INT64, "", true, true});
 schema->AddField(milvus::FieldSchema("text", milvus::DataType::VARCHAR).WithMaxLength(1000).EnableAnalyzer(true).EnableMatch(true));
 schema->AddField(milvus::FieldSchema("embeddings", milvus::DataType::FLOAT_VECTOR).WithDimension(5));
 ```
+
 <!-- doc:block:end id="text-match-schema" -->
 
 ### Optional: Configure an analyzer
@@ -303,6 +304,7 @@ export schema='{
 nlohmann::json analyzer_params = {{"type", "english"}};
 schema->AddField(milvus::FieldSchema("text", milvus::DataType::VARCHAR).WithMaxLength(200).EnableAnalyzer(true).WithAnalyzerParams(analyzer_params).EnableMatch(true));
 ```
+
 <!-- doc:block:end id="text-match-analyzer" -->
 
 {{var.product_name}} also provides various other analyzers suited to different languages and scenarios. For more details, refer to [Analyzer Overview](analyzer-overview.md).
@@ -366,6 +368,7 @@ export filter="\"TEXT_MATCH(text, 'machine deep')\""
 ```cpp
 std::string filter = "TEXT_MATCH(text, 'machine deep')";
 ```
+
 <!-- doc:block:end id="text-match-syntax" -->
 
 You can also combine multiple `TEXT_MATCH` expressions using logical operators to perform **AND** matching. 
@@ -405,6 +408,7 @@ export filter="\"TEXT_MATCH(text, 'machine') and TEXT_MATCH(text, 'deep')\""
 ```cpp
 std::string filter = "TEXT_MATCH(text, 'machine') and TEXT_MATCH(text, 'deep')";
 ```
+
 <!-- doc:block:end id="text-match-and" -->
 
 - To search for documents containing both `machine` and `learning` but without `deep` in the `text` field, use the following expressions:
@@ -442,6 +446,7 @@ export filter="\"not TEXT_MATCH(text, 'deep') and TEXT_MATCH(text, 'machine') an
 ```cpp
 std::string filter = "not TEXT_MATCH(text, 'deep') and TEXT_MATCH(text, 'machine') and TEXT_MATCH(text, 'learning')";
 ```
+
 <!-- doc:block:end id="text-match-and-not" -->
 
 <!-- doc:block:start id="text-match-fuzzy-heading" -->
@@ -511,6 +516,7 @@ export filter="\"TEXT_MATCH_FUZZY(text, 'machne', max_edit_distance = 1)\""
 ```cpp
 std::string filter = "TEXT_MATCH_FUZZY(text, 'machne', max_edit_distance = 1)";
 ```
+
 <!-- doc:block:end id="text-match-fuzzy" -->
 
 `TEXT_MATCH_FUZZY` is part of the filter-expression syntax, so client SDKs do not require a dedicated fuzzy-match method. Pass the expression through the same `filter` parameter used for `TEXT_MATCH` in search or query operations.
@@ -654,6 +660,7 @@ if (!status.IsOk()) {
     std::cout << status.Message() << std::endl;
 }
 ```
+
 <!-- doc:block:end id="text-match-search" -->
 
 ### Query with text match
@@ -759,6 +766,7 @@ if (!status.IsOk()) {
     std::cout << status.Message() << std::endl;
 }
 ```
+
 <!-- doc:block:end id="text-match-query" -->
 
 ## Considerations
