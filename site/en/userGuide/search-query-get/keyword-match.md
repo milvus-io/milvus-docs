@@ -317,16 +317,37 @@ Once you have enabled text match for a `VARCHAR` or `TEXT` field in your collect
 
 The `TEXT_MATCH` expression is used to specify the field and the terms to search for. Its syntax is as follows:
 
+<div class="multipleCode">
+    <a href="#python">Python</a>
+    <a href="#java">Java</a>
+    <a href="#go">Go</a>
+    <a href="#javascript">NodeJS</a>
+    <a href="#bash">cURL</a>
+    <a href="#cpp">C++</a>
+</div>
+
 ```python
 TEXT_MATCH(field_name, text)
 ```
 
-```cpp
-std::string filter = "TEXT_MATCH(field_name, text)";
+```java
+String filter = "TEXT_MATCH(field_name, text)";
+```
+
+```go
+filter := "TEXT_MATCH(field_name, text)"
+```
+
+```javascript
+const filter = "TEXT_MATCH(field_name, text)";
 ```
 
 ```bash
 export filter="\"TEXT_MATCH(field_name, text)\""
+```
+
+```cpp
+std::string filter = "TEXT_MATCH(field_name, text)";
 ```
 
 - `field_name`: The name of the match-enabled `VARCHAR` or `TEXT` field to search for.
@@ -459,20 +480,35 @@ The syntax is as follows:
 
 <div class="multipleCode">
     <a href="#python">Python</a>
-    <a href="#cpp">C++</a>
+    <a href="#java">Java</a>
+    <a href="#go">Go</a>
+    <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
+    <a href="#cpp">C++</a>
 </div>
 
 ```python
 TEXT_MATCH_FUZZY(field_name, text, max_edit_distance = 1)
 ```
 
-```cpp
-std::string filter = "TEXT_MATCH_FUZZY(field_name, text, max_edit_distance = 1)";
+```java
+String filter = "TEXT_MATCH_FUZZY(field_name, text, max_edit_distance = 1)";
+```
+
+```go
+filter := "TEXT_MATCH_FUZZY(field_name, text, max_edit_distance = 1)"
+```
+
+```javascript
+const filter = "TEXT_MATCH_FUZZY(field_name, text, max_edit_distance = 1)";
 ```
 
 ```bash
 export filter="\"TEXT_MATCH_FUZZY(field_name, text, max_edit_distance = 1)\""
+```
+
+```cpp
+std::string filter = "TEXT_MATCH_FUZZY(field_name, text, max_edit_distance = 1)";
 ```
 
 - `field_name`: The name of the match-enabled `VARCHAR` or `TEXT` field to search for.
