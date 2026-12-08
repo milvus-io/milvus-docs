@@ -18,7 +18,7 @@ Use nullable fields when:
 
 - [Array of Structs](array-of-structs.md) fields do not support NULL values. You cannot mark an Array of Structs field or any field nested inside it as nullable.
 
-- The nullable attribute is defined when a field is created and cannot be modified afterward. You cannot enable or disable nullability for an existing field.
+- The `nullable` and `element_nullable` attributes are defined when a field is created and cannot be modified afterward. You cannot enable or disable row-level or element-level nullability for an existing field.
 
 - Fields marked as nullable cannot be used as partition keys. Partition key fields must always contain valid, non-null values. For more information, refer to [Use Partition Key](use-partition-key.md).
 
@@ -707,6 +707,20 @@ filter := `status == "active"`
 ```
 
 Entities where `status` is NULL are excluded from the results.
+
+## Element-level nullability for ARRAY fields
+
+In addition to row-level `nullable`, a top-level single-level scalar `ARRAY` field can set `element_nullable=True` (`WithElementNullable(true)` in Go, `"elementNullable": true` in RESTful API v2) to allow individual elements inside a non-null array to be `NULL`.
+
+`nullable` and `element_nullable` are configured independently:
+
+| `nullable` | `element_nullable` | Behavior |
+| --- | --- | --- |
+| `True` | `False` | The entire array field can be `NULL` or omitted; elements inside a non-null array cannot be `NULL`. |
+| `False` | `True` | Every entity must provide a non-null array, and individual elements inside the array can be `NULL` (for example, `[10, None, 30]`). |
+| `True` | `True` | Both the entire array field and individual elements inside a non-null array can be `NULL`. |
+
+When `element_nullable=True`, a null row (`None` / `null`), an empty array (`[]`), and an array containing null elements (`[None]` / `[null]`) are distinct states, and `max_capacity` counts all logical slots including null elements. Scalar indexes and the `ARRAY_APPEND` / `ARRAY_REMOVE` partial-update operators are not supported on `element_nullable=True` array fields. For schema examples, `PATH_REPLACE`, filtering semantics, bulk import, and limits, refer to [Nullable elements in ARRAY fields](array_data_type.md#Nullable-elements-in-ARRAY-fields).
 
 ## Nullable fields and default values
 
