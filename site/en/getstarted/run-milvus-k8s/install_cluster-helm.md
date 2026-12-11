@@ -88,7 +88,7 @@ helm install my-release zilliztech/milvus \
 
 <div class="alert note">
 
-For Woodpecker service mode, we recommend using Milvus 3.0.3 or later with Woodpecker v0.1.46 or later.
+For service mode, set `woodpecker.image.tag` to the [recommended Woodpecker server image for your Milvus release](woodpecker.md#Milvus-and-Woodpecker-versions).
 
 </div>
 
