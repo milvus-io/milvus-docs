@@ -152,8 +152,8 @@ import (
     "context"
     "fmt"
 
-    "github.com/milvus-io/milvus/client/v2/entity"
-    "github.com/milvus-io/milvus/client/v2/milvusclient"
+    "github.com/milvus-io/milvus/client/v3/entity"
+    "github.com/milvus-io/milvus/client/v3/milvusclient"
 )
 
 ctx, cancel := context.WithCancel(context.Background())
@@ -349,6 +349,7 @@ curl --request POST \
 #     ]
 # }
 ```
+
 <!-- doc:block:end id="basic-vector-search-single" -->
 
 {{var.product_name}} ranks the search results by their similarity scores to the query vector in descending order. The similarity score is also termed the distance to the query vector, and its value ranges vary with the metric types in use.
@@ -692,6 +693,7 @@ curl --request POST \
 #     "topks":[3]
 # }
 ```
+
 <!-- doc:block:end id="basic-vector-search-bulk" -->
 
 <!-- doc:block:start id="basic-vector-search-primary-key-heading" -->
@@ -864,6 +866,7 @@ curl -X POST "{{var.example_endpoint}}/v2/vectordb/entities/search" \
     }
   }'
 ```
+
 <!-- doc:block:end id="basic-vector-search-primary-key" -->
 
 ## ANN Search in Partition
@@ -1097,6 +1100,7 @@ curl --request POST \
 #     "topks":[3]
 # }
 ```
+
 <!-- doc:block:end id="basic-vector-search-partition" -->
 
 ## Use Output Fields
@@ -1339,6 +1343,7 @@ curl --request POST \
 #     "topks":[3]
 # }
 ```
+
 <!-- doc:block:end id="basic-vector-search-output-fields" -->
 
 <!-- doc:block:start id="basic-vector-search-sort-heading" -->
@@ -1541,6 +1546,7 @@ curl --request POST \
     "orderByFields": ["price:asc"]
 }'
 ```
+
 <!-- doc:block:end id="basic-vector-search-sort-single" -->
 
 You can also sort by multiple scalar fields. {{var.product_name}} applies the fields in the order that you specify. In the following example, {{var.product_name}} sorts results by `price` in ascending order. For entities with the same `price`, {{var.product_name}} then sorts by `rating` in descending order.
@@ -1749,6 +1755,7 @@ curl --request POST \
     "orderByFields": ["price:asc", "rating:desc"]
 }'
 ```
+
 <!-- doc:block:end id="basic-vector-search-sort-multi" -->
 
 For entities with the same values in all specified order-by fields, {{var.product_name}} keeps the original similarity-score order.
@@ -1967,6 +1974,7 @@ curl --request POST \
     "offset": 10
 }'
 ```
+
 <!-- doc:block:end id="basic-vector-search-limit-offset" -->
 
 ## Temporarily set a timezone for a search
@@ -2148,6 +2156,7 @@ curl -X POST "{{var.example_endpoint}}/v2/vectordb/entities/search" \
   }
 }'
 ```
+
 <!-- doc:block:end id="basic-vector-search-timezone" -->
 
 <!-- doc:block:start id="basic-vector-search-enhancing" -->
