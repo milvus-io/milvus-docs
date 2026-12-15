@@ -82,7 +82,7 @@ To fix this error:
 
 If writes time out or fail during WAL append:
 
-- Check `woodpecker.maxMessageSize` (default `10485760` bytes / 10 MiB; values below 256 KiB are clamped to 256 KiB). Milvus splits larger WAL payloads into chunks using this threshold.
+- Check the client-side group commit limits: `woodpecker.client.segmentAppend.maxBatchBytes` (default `2000000` bytes / 2 MB) caps the total payload of one coalesced WAL append batch, and `woodpecker.client.segmentAppend.maxBatchEntries` (default `1000`) caps the number of appends it may contain. A batch is flushed as one request once either cap is reached.
 - In service mode, check Woodpecker logstore pod health, etcd reachability (`woodpecker.meta.type: etcd`), and client timeout settings (`woodpecker.client.segmentAppend.sendTimeout`, default `2s`; `woodpecker.client.quorum.selectNodesTimeout`, default `2s`; `woodpecker.client.quorum.quorumSelectStrategy.replicas`, default `3`).
 - Inspect logstore compaction pressure if storage grows or compactions fail (`woodpecker.logstore.segmentCompactionPolicy.timeout`, default `300s`; `woodpecker.logstore.segmentCompactionPolicy.memoryHighWatermark`, default `0.7`).
 
@@ -116,7 +116,7 @@ To reduce QueryNode RAM consumption:
 In Milvus 3.0, `quotaAndLimits.enabled` and `quotaAndLimits.limitWriting.memProtection.enabled` default to `true` (see [quotaAndLimits-related Configurations](configure_quotaandlimits.md)):
 
 - Writes are throttled when DataNode or QueryNode memory utilization exceeds `0.85` (`dataNodeMemoryLowWaterLevel` / `queryNodeMemoryLowWaterLevel`) and rejected with code `3` or `9` above `0.95` (`dataNodeMemoryHighWaterLevel` / `queryNodeMemoryHighWaterLevel`).
-- Single insert or upsert requests larger than `quotaAndLimits.limits.maxInsertSize` (default `67108864` bytes / 64 MiB) or `proxy.grpc.serverMaxRecvSize` (default `134217728` bytes / 128 MiB; see [proxy-related Configurations](configure_proxy.md)) are rejected. Split large uploads into smaller batches or use bulk import.
+- Single insert or upsert requests larger than `quotaAndLimits.limits.maxInsertSize` (default `-1`, meaning no size limit; see [quotaAndLimits-related Configurations](configure_quotaandlimits.md)) or `proxy.grpc.serverMaxRecvSize` (default `134217728` bytes / 128 MiB; see [proxy-related Configurations](configure_proxy.md)) are rejected. In default Milvus 3.0 deployments, `proxy.grpc.serverMaxRecvSize` is the effective per-request cap. Split large uploads into smaller batches or use bulk import.
 
 ## Authentication and RBAC issues
 
@@ -233,16 +233,14 @@ The table below lists frequently encountered Milvus 3.0 server error codes verif
 | `1012` | `ErrIoEntityTooLarge` | No | Single payload exceeds storage/request limits; reduce batch size. |
 | `1100` | `ErrParameterInvalid` | No | One or more request parameters are invalid; check the error message for the offending field. |
 | `1101` | `ErrParameterMissing` | No | Required request parameter is missing. |
-| `1102` | `ErrParameterTooLarge` | No | Request or batch exceeds size limits (such as `quotaAndLimits.limits.maxInsertSize`, default 64 MiB); split the request into smaller batches. |
+| `1102` | `ErrParameterTooLarge` | No | Request or batch exceeds a size limit (such as `quotaAndLimits.limits.maxInsertSize`, default `-1` for no limit, or `proxy.grpc.serverMaxRecvSize`, default 128 MiB); split the request into smaller batches. |
 | `1400` | `ErrPrivilegeNotAuthenticated` | No | Client is not authenticated; provide valid `token` credentials. |
 | `1401` | `ErrPrivilegeNotPermitted` | No | Authenticated user lacks the required RBAC privilege for this operation. |
 | `1700` | `ErrFieldNotFound` | No | Referenced field does not exist in the collection schema. |
 | `1800` | `ErrNeedAuthenticate` | No | RESTful API request missing valid authentication credentials. |
 | `2100` | `ErrImportFailed` | No | Bulk import failed due to malformed input files or schema mismatch; inspect import job details. |
 | `2101` | `ErrImportSysFailed` | No | Server-side bulk import orchestration or storage failure; check DataCoord/DataNode logs and object storage health. |
-| `2202` | `ErrQueryViewNotReady` | Yes | QueryView was retired or is not ready yet; retry so Proxy replans against the active view. |
 | `2400` | `ErrFunctionFailed` | No | Built-in or external function runner (BM25, embedding, rerank, analyzer, or PyUDF) failed; check function provider credentials and logs. |
-| `3002` | `ErrRequestCanceled` | No | Request was explicitly canceled by an operator via `CancelRequests`; do not blindly retry. |
 | `10000` | `CanceledCode` | No | Request context was canceled by the client or upstream proxy. |
 | `10001` | `TimeoutCode` | No | Request exceeded its deadline (`context.DeadlineExceeded`); increase client timeout or investigate server latency before retrying. |
 
