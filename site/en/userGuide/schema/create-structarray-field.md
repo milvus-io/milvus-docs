@@ -48,7 +48,7 @@ A StructArray field stores one array value for each Struct subfield. When you de
 | `Array` | Supported | Define the subfield as `DataType.BOOL`. |
 | `Array` | Supported | Define the subfield as `DataType.INT8`, `DataType.INT16`, `DataType.INT32`, or `DataType.INT64`. |
 | `Array` | Supported | Define the subfield as `DataType.FLOAT` or `DataType.DOUBLE`. |
-| `Array` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. |
+| `Array` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. Optionally set `enable_analyzer=True` and `enable_match=True` to support `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY`. |
 | `ArrayOfVector` | Supported | Define the subfield as `DataType.FLOAT_VECTOR` and set `dim`. |
 | `ArrayOfVector` | Supported | Define the subfield as `DataType.FLOAT16_VECTOR` and set `dim`. |
 | `ArrayOfVector` | Supported | Define the subfield as `DataType.BFLOAT16_VECTOR` and set `dim`. |
@@ -182,6 +182,26 @@ After you create a StructArray field, refer to its subfields with the `structArr
 | `chunks[quality_score]` | The chunk-level quality score. | Scalar filtering or scalar index. |
 | `chunks[emb_list_vector]` | The vector subfield used as an embedding list. | EmbeddingList search with `MAX_SIM*`. |
 | `chunks[emb]` | The vector subfield used by each Struct element independently. | Element-level vector search. |
+
+## Enable text matching on a VARCHAR subfield | Milvus 3.0.8+
+
+In Milvus v3.0.8 and later, `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` work on a scalar `VARCHAR` subfield inside `element_filter` or `MATCH_*` expressions. Set both `enable_analyzer=True` and `enable_match=True` when defining the subfield:
+
+```python
+chunk_schema.add_field(
+    field_name="text",
+    datatype=DataType.VARCHAR,
+    max_length=65535,
+    enable_analyzer=True,
+    enable_match=True,
+    analyzer_params={"type": "english"},  # Optional; defaults to standard analyzer
+)
+```
+
+- Setting `enable_match=True` requires `enable_analyzer=True`.
+- Text matching is supported only on scalar `VARCHAR` subfields, not on nested array subfields.
+- Configure a single analyzer with `analyzer_params`. `multi_analyzer_params` is not supported on `VARCHAR` subfields.
+- For filter syntax and per-element matching semantics, see [StructArray Operators](struct-array-operators.md#Text-matching-on-VARCHAR-subfields).
 
 ## Make a StructArray field nullable
 

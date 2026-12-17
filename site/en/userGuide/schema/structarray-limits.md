@@ -34,6 +34,7 @@ Most StructArray limits come from one of three places: the StructArray schema mo
 | Existing subfields are fixed. | You cannot append new subfields to an existing StructArray field. To change the subfield schema, drop the StructArray field and add it again with the updated schema. |
 | Nested StructArray is not supported. | A StructArray field cannot contain nested `Array`, `ArrayOfVector`, `Struct`, or `ArrayOfStruct` subfields. |
 | Functions are not supported inside StructArray. | Do not define field functions for StructArray fields or their subfields. |
+| Subfields cannot be partition keys. | `is_partition_key=True` is rejected on StructArray subfields. Set partition keys on top-level fields only. |
 
 For schema creation examples, see [Create a StructArray Field](create-structarray-field.md).
 
@@ -46,7 +47,7 @@ StructArray subfields map to physical array-style storage. The following table l
 | `Array` | Supported | Define the subfield as `DataType.BOOL`. |
 | `Array` | Supported | Define the subfield as `DataType.INT8`, `DataType.INT16`, `DataType.INT32`, or `DataType.INT64`. |
 | `Array` | Supported | Define the subfield as `DataType.FLOAT` or `DataType.DOUBLE`. |
-| `Array` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. |
+| `Array` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. Optionally set `enable_analyzer=True` and `enable_match=True` to support `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY`. |
 | `ArrayOfVector` | Supported | Define the subfield as `DataType.FLOAT_VECTOR` and set `dim`. |
 | `ArrayOfVector` | Supported | Define the subfield as `DataType.FLOAT16_VECTOR` and set `dim`. |
 | `ArrayOfVector` | Supported | Define the subfield as `DataType.BFLOAT16_VECTOR` and set `dim`. |
@@ -127,7 +128,9 @@ At a high level:
 
 - Do not use vector subfields as `$[...]` scalar predicate inputs.
 
-- JSON path syntax, JSON functions, array container functions, text match functions, Geometry / GIS functions, and Timestamptz expressions are not supported for StructArray element-level predicates.
+- `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` are supported on scalar `VARCHAR` subfields in Milvus v3.0.8 and later, provided the subfield sets `enable_analyzer=True` and `enable_match=True`. They are not supported on nested array subfields, and legacy `VARCHAR` subfields created before StructArray text-match support remain inactive after upgrade. For syntax and per-element matching semantics, see [StructArray Operators](struct-array-operators.md#Text-matching-on-VARCHAR-subfields).
+
+- JSON path syntax, JSON functions, array container functions, Geometry / GIS functions, and Timestamptz expressions are not supported for StructArray element-level predicates.
 
 - Prefer explicit boolean comparisons such as `$[has_code] == true` instead of bare boolean expressions.
 
