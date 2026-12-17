@@ -64,7 +64,7 @@ StructArray subfields map to physical array-style storage. The following table l
 | `Array<Bool>` | Supported | Define the subfield as `DataType.BOOL`. |
 | `Array<Int8/Int16/Int32/Int64>` | Supported | Define the subfield as `DataType.INT8`, `DataType.INT16`, `DataType.INT32`, or `DataType.INT64`. |
 | `Array<Float/Double>` | Supported | Define the subfield as `DataType.FLOAT` or `DataType.DOUBLE`. |
-| `Array<VarChar>` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. |
+| `Array<VarChar>` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. In Milvus 3.0.8 and later, optionally set `enable_analyzer=True` and `enable_match=True` to support `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY`. |
 | `ArrayOfVector<FloatVector>` | Supported | Define the subfield as `DataType.FLOAT_VECTOR` and set `dim`. |
 | `ArrayOfVector<Float16Vector>` | Supported | Define the subfield as `DataType.FLOAT16_VECTOR` and set `dim`. |
 | `ArrayOfVector<BFloat16Vector>` | Supported | Define the subfield as `DataType.BFLOAT16_VECTOR` and set `dim`. |
@@ -194,9 +194,11 @@ At a high level:
 
 <!-- doc:block:start id="structarray-filter-function-support" -->
 
-- JSON path syntax, JSON functions, text match functions, Geometry / GIS functions, and Timestamptz expressions are not supported for StructArray element-level predicates. Starting in Milvus 3.0.6, `array_contains`, `array_contains_any`, `array_contains_all`, and `array_length` are supported on `$[subfield]` for scalar `ARRAY` subfields, and `$[subfield] is null` / `is not null` is supported for every subfield type.
+- JSON path syntax, JSON functions, Geometry / GIS functions, and Timestamptz expressions are not supported for StructArray element-level predicates. Starting in Milvus 3.0.6, `array_contains`, `array_contains_any`, `array_contains_all`, and `array_length` are supported on `$[subfield]` for scalar `ARRAY` subfields, and `$[subfield] is null` / `is not null` is supported for every subfield type.
 <!-- doc:block:end id="structarray-filter-function-support" -->
 
+
+- In Milvus 3.0.8 and later, `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` are supported on scalar `VARCHAR` subfields with `enable_analyzer=True` and `enable_match=True`. They are not supported on nested array subfields, and legacy `VARCHAR` subfields created before StructArray text-match support remain inactive after upgrade. For syntax and per-element matching semantics, see [Text matching on VARCHAR subfields](struct-array-operators.md#Text-matching-on-VARCHAR-subfields--Milvus-308).
 
 <!-- doc:block:start id="structarray-element-predicate-null-note" -->
 

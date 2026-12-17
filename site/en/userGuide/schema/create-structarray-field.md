@@ -65,7 +65,7 @@ A StructArray field stores one array value for each Struct subfield. When you de
 | `Array<Bool>` | Supported | Define the subfield as `DataType.BOOL`. |
 | `Array<Int8/Int16/Int32/Int64>` | Supported | Define the subfield as `DataType.INT8`, `DataType.INT16`, `DataType.INT32`, or `DataType.INT64`. |
 | `Array<Float/Double>` | Supported | Define the subfield as `DataType.FLOAT` or `DataType.DOUBLE`. |
-| `Array<VarChar>` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. |
+| `Array<VarChar>` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. In Milvus 3.0.8 and later, optionally set `enable_analyzer=True` and `enable_match=True` to support `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY`. |
 | `ArrayOfVector<FloatVector>` | Supported | Define the subfield as `DataType.FLOAT_VECTOR` and set `dim`. |
 | `ArrayOfVector<Float16Vector>` | Supported | Define the subfield as `DataType.FLOAT16_VECTOR` and set `dim`. |
 | `ArrayOfVector<BFloat16Vector>` | Supported | Define the subfield as `DataType.BFLOAT16_VECTOR` and set `dim`. |
@@ -927,6 +927,29 @@ Element-level null follows these rules:
 - Scalar indexes are not supported on element-nullable subfields.
 
 - In filters, a null subfield value makes the element predicate unknown rather than false. Use `$[lang] is null` or `$[lang] is not null` inside `element_filter` or `MATCH_*` to test it. For details, see [StructArray Operators](struct-array-operators.md).
+
+## Enable text matching on a VARCHAR subfield | Milvus 3.0.8
+
+In Milvus v3.0.8 and later, `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` work on a scalar `VARCHAR` subfield inside `element_filter` or `MATCH_*` expressions. Set both `enable_analyzer=True` and `enable_match=True` when defining the subfield:
+
+```python
+chunk_schema.add_field(
+    field_name="text",
+    datatype=DataType.VARCHAR,
+    max_length=65535,
+    enable_analyzer=True,
+    enable_match=True,
+    analyzer_params={"type": "english"},  # Optional; defaults to standard analyzer
+)
+```
+
+- Setting `enable_match=True` requires `enable_analyzer=True`.
+
+- Text matching is supported only on scalar `VARCHAR` subfields, not on nested array subfields.
+
+- You can also set the analyzer flags on a `VARCHAR` subfield that you add to an existing collection. Struct elements that predate the addition read as null values for that subfield and never match a text predicate. For the add-subfield flow, see [Add a subfield to an existing StructArray field](#Add-a-subfield-to-an-existing-StructArray-field--Milvus-306).
+
+- For filter syntax and per-element matching semantics, see [Text matching on VARCHAR subfields](struct-array-operators.md#Text-matching-on-VARCHAR-subfields--Milvus-308).
 
 ## Understand StructArray field paths
 
