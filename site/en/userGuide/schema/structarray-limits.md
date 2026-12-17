@@ -46,8 +46,9 @@ StructArray schemas have the following limits:
 | Subfields can evolve in Milvus 3.0.6 and later. | Add an element-nullable subfield, or drop a subfield by its path, such as `chunks[lang]`. You cannot drop the last subfield of a StructArray field, the last vector field of the collection, or a subfield used by a Function. In earlier versions, drop the StructArray field and add it again with the updated schema. |
 | Nested Struct is not supported. | A Struct cannot contain nested `Struct`, `ArrayOfStruct`, or JSON subfields. Starting in Milvus 3.0.6, a Struct can contain scalar `ARRAY` subfields with one nesting level. An `ARRAY` subfield cannot hold vectors. |
 | Functions are not supported inside StructArray. | Do not define field functions for StructArray fields or their subfields. |
+| Subfields cannot be partition keys. | `is_partition_key=True` is rejected on StructArray subfields. Set partition keys on top-level fields only. |
 | Field properties are limited on StructArray fields. | Starting in Milvus 3.0.6, `alter_collection_field()` on a StructArray field or on a subfield path accepts only `mmap.enabled`, `field.description`, and `warmup`. Other properties, such as `max_capacity` and `max_length`, are rejected. |
-| Text analysis is not supported on subfields. | Setting `enable_match` or `enable_analyzer` on a Struct subfield is rejected. Text indexes are built only for top-level fields. |
+| Text analysis on `VARCHAR` subfields requires Milvus 3.0.8. | In Milvus 3.0.8 and later, a scalar `VARCHAR` subfield with `enable_analyzer=True` and `enable_match=True` supports `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY`, and Milvus builds its text index automatically. In earlier versions, these flags have no effect on subfields. |
 <!-- doc:block:end id="structarray-schema-limits-table" -->
 
 

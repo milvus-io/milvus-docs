@@ -391,7 +391,7 @@ MATCH_ANY(chunks, $[embedding] IS NULL)
 
 In Milvus v3.0.8 and later, a scalar `VARCHAR` subfield configured with both `enable_analyzer=True` and `enable_match=True` supports `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` inside `element_filter` and all five `MATCH_*` quantifiers (`MATCH_ANY`, `MATCH_ALL`, `MATCH_LEAST`, `MATCH_MOST`, and `MATCH_EXACT`).
 
-These functions accept the same analyzer configuration and parameters—such as `minimum_should_match`, phrase `slop`, and `max_edit_distance`—as top-level `VARCHAR` fields:
+These functions accept the same analyzer configuration and parameters—such as `minimum_should_match`, phrase `slop`, and `max_edit_distance`, all of which must be integers—as top-level `VARCHAR` fields:
 
 ```python
 # Keyword match with minimum_should_match
@@ -414,6 +414,8 @@ Keep the following behavior and constraints in mind:
 - **Null and empty-array semantics**: A null subfield value keeps its element position and validity, and follows the element-level null rules above: the predicate is unknown and the enclosing quantifier counts the element as a miss (see [Null values in element-level predicates](#Null-values-in-element-level-predicates--Milvus-306)). An empty StructArray contributes zero elements, and `MATCH_ANY` returns `false` while `MATCH_ALL` returns `true` on it.
 
 - **Added subfields**: Text match also works on a scalar `VARCHAR` subfield added to an existing collection with the analyzer flags set. Struct elements that predate the subfield read as null values and never match a text predicate.
+
+- **Analyzers**: Configure a single analyzer with `analyzer_params`. `multi_analyzer_params` is not supported on StructArray `VARCHAR` subfields, and text highlighting (`LexicalHighlighter`) is not supported on them either.
 
 - **Scope**: Text match functions are supported only on scalar `VARCHAR` subfields of a StructArray inside `element_filter` or `MATCH_*`. They are not supported on top-level `Array<VARCHAR>` fields, nested array subfields, or `$[subfield]` expressions outside `element_filter` / `MATCH_*`.
 

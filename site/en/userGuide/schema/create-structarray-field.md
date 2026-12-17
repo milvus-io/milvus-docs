@@ -947,6 +947,8 @@ chunk_schema.add_field(
 
 - Text matching is supported only on scalar `VARCHAR` subfields, not on nested array subfields.
 
+- Configure a single analyzer with `analyzer_params`. `multi_analyzer_params` is not supported on `VARCHAR` subfields.
+
 - You can also set the analyzer flags on a `VARCHAR` subfield that you add to an existing collection. Struct elements that predate the addition read as null values for that subfield and never match a text predicate. For the add-subfield flow, see [Add a subfield to an existing StructArray field](#Add-a-subfield-to-an-existing-StructArray-field--Milvus-306).
 
 - For filter syntax and per-element matching semantics, see [Text matching on VARCHAR subfields](struct-array-operators.md#Text-matching-on-VARCHAR-subfields--Milvus-308).
