@@ -46,8 +46,9 @@ StructArray schemas have the following limits:
 | Subfields can evolve in Milvus 3.0.6 and later. | Add an element-nullable subfield, or drop a subfield by its path, such as `chunks[lang]`. You cannot drop the last subfield of a StructArray field, the last vector field of the collection, or a subfield used by a Function. In earlier versions, drop the StructArray field and add it again with the updated schema. |
 | Nested Struct is not supported. | A Struct cannot contain nested `Struct`, `ArrayOfStruct`, or JSON subfields. Starting in Milvus 3.0.6, a Struct can contain scalar `ARRAY` subfields with one nesting level. An `ARRAY` subfield cannot hold vectors. |
 | Functions are not supported inside StructArray. | Do not define field functions for StructArray fields or their subfields. |
+| Subfields cannot be partition keys. | `is_partition_key=True` is rejected on StructArray subfields. Set partition keys on top-level fields only. |
 | Field properties are limited on StructArray fields. | Starting in Milvus 3.0.6, `alter_collection_field()` on a StructArray field or on a subfield path accepts only `mmap.enabled`, `field.description`, and `warmup`. Other properties, such as `max_capacity` and `max_length`, are rejected. |
-| Text analysis is not supported on subfields. | Setting `enable_match` or `enable_analyzer` on a Struct subfield is rejected. Text indexes are built only for top-level fields. |
+| Text analysis on `VARCHAR` subfields requires Milvus 3.0.8. | In Milvus 3.0.8 and later, a scalar `VARCHAR` subfield with `enable_analyzer=True` and `enable_match=True` supports `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY`, and Milvus builds its text index automatically. In earlier versions, these flags have no effect on subfields. |
 <!-- doc:block:end id="structarray-schema-limits-table" -->
 
 
@@ -64,7 +65,7 @@ StructArray subfields map to physical array-style storage. The following table l
 | `Array<Bool>` | Supported | Define the subfield as `DataType.BOOL`. |
 | `Array<Int8/Int16/Int32/Int64>` | Supported | Define the subfield as `DataType.INT8`, `DataType.INT16`, `DataType.INT32`, or `DataType.INT64`. |
 | `Array<Float/Double>` | Supported | Define the subfield as `DataType.FLOAT` or `DataType.DOUBLE`. |
-| `Array<VarChar>` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. |
+| `Array<VarChar>` | Supported | Define the subfield as `DataType.VARCHAR` and set `max_length`. In Milvus 3.0.8 and later, optionally set `enable_analyzer=True` and `enable_match=True` to support `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY`. |
 | `ArrayOfVector<FloatVector>` | Supported | Define the subfield as `DataType.FLOAT_VECTOR` and set `dim`. |
 | `ArrayOfVector<Float16Vector>` | Supported | Define the subfield as `DataType.FLOAT16_VECTOR` and set `dim`. |
 | `ArrayOfVector<BFloat16Vector>` | Supported | Define the subfield as `DataType.BFLOAT16_VECTOR` and set `dim`. |
@@ -194,9 +195,11 @@ At a high level:
 
 <!-- doc:block:start id="structarray-filter-function-support" -->
 
-- JSON path syntax, JSON functions, text match functions, Geometry / GIS functions, and Timestamptz expressions are not supported for StructArray element-level predicates. Starting in Milvus 3.0.6, `array_contains`, `array_contains_any`, `array_contains_all`, and `array_length` are supported on `$[subfield]` for scalar `ARRAY` subfields, and `$[subfield] is null` / `is not null` is supported for every subfield type.
+- JSON path syntax, JSON functions, Geometry / GIS functions, and Timestamptz expressions are not supported for StructArray element-level predicates. Starting in Milvus 3.0.6, `array_contains`, `array_contains_any`, `array_contains_all`, and `array_length` are supported on `$[subfield]` for scalar `ARRAY` subfields, and `$[subfield] is null` / `is not null` is supported for every subfield type.
 <!-- doc:block:end id="structarray-filter-function-support" -->
 
+
+- In Milvus 3.0.8 and later, `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` are supported on scalar `VARCHAR` subfields with `enable_analyzer=True` and `enable_match=True`. They are not supported on nested array subfields, and legacy `VARCHAR` subfields created before StructArray text-match support remain inactive after upgrade. For syntax and per-element matching semantics, see [Text matching on VARCHAR subfields](struct-array-operators.md#Text-matching-on-VARCHAR-subfields--Milvus-308).
 
 <!-- doc:block:start id="structarray-element-predicate-null-note" -->
 
