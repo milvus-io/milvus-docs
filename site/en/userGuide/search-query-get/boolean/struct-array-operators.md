@@ -132,9 +132,9 @@ The `$[...]` syntax represents the scalar value of the current Struct element. P
 
 Logical operators such as `&&`, `\|\|`, and `!` apply to predicate expressions. For example, write `!($[has_code] == true)` instead of `!$[has_code]`.
 
-## Text matching on VARCHAR subfields
+## Text matching on VARCHAR subfields | Milvus 3.0.8+
 
-A scalar `VARCHAR` subfield configured with both `enable_analyzer=True` and `enable_match=True` supports `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` inside `element_filter` and all five `MATCH_*` quantifiers (`MATCH_ANY`, `MATCH_ALL`, `MATCH_LEAST`, `MATCH_MOST`, and `MATCH_EXACT`).
+In Milvus v3.0.8 and later, a scalar `VARCHAR` subfield configured with both `enable_analyzer=True` and `enable_match=True` supports `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` inside `element_filter` and all five `MATCH_*` quantifiers (`MATCH_ANY`, `MATCH_ALL`, `MATCH_LEAST`, `MATCH_MOST`, and `MATCH_EXACT`).
 
 These functions accept the same analyzer configuration and parameters—such as `minimum_should_match`, phrase `slop`, and `max_edit_distance`—as top-level `VARCHAR` fields:
 

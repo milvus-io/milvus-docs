@@ -183,9 +183,9 @@ After you create a StructArray field, refer to its subfields with the `structArr
 | `chunks[emb_list_vector]` | The vector subfield used as an embedding list. | EmbeddingList search with `MAX_SIM*`. |
 | `chunks[emb]` | The vector subfield used by each Struct element independently. | Element-level vector search. |
 
-## Enable text matching on a VARCHAR subfield
+## Enable text matching on a VARCHAR subfield | Milvus 3.0.8+
 
-To use `TEXT_MATCH`, `PHRASE_MATCH`, or `TEXT_MATCH_FUZZY` on a scalar `VARCHAR` subfield inside `element_filter` or `MATCH_*` expressions, set both `enable_analyzer=True` and `enable_match=True` when defining the subfield:
+In Milvus v3.0.8 and later, `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` work on a scalar `VARCHAR` subfield inside `element_filter` or `MATCH_*` expressions. Set both `enable_analyzer=True` and `enable_match=True` when defining the subfield:
 
 ```python
 chunk_schema.add_field(

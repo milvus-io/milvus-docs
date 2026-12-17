@@ -127,7 +127,7 @@ At a high level:
 
 - Do not use vector subfields as `$[...]` scalar predicate inputs.
 
-- `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` are supported on scalar `VARCHAR` subfields configured with `enable_analyzer=True` and `enable_match=True` (each element is indexed independently, isolating phrase positions per element). They are not supported on nested array subfields, and legacy `VARCHAR` subfields created before StructArray text-match support remain inactive after upgrade.
+- `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` are supported on scalar `VARCHAR` subfields in Milvus v3.0.8 and later, provided the subfield sets `enable_analyzer=True` and `enable_match=True`. They are not supported on nested array subfields, and legacy `VARCHAR` subfields created before StructArray text-match support remain inactive after upgrade. For syntax and per-element matching semantics, see [StructArray Operators](struct-array-operators.md#Text-matching-on-VARCHAR-subfields).
 
 - JSON path syntax, JSON functions, array container functions, Geometry / GIS functions, and Timestamptz expressions are not supported for StructArray element-level predicates.
 
