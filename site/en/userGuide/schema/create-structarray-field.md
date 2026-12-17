@@ -200,6 +200,7 @@ chunk_schema.add_field(
 
 - Setting `enable_match=True` requires `enable_analyzer=True`.
 - Text matching is supported only on scalar `VARCHAR` subfields, not on nested array subfields.
+- Configure a single analyzer with `analyzer_params`. `multi_analyzer_params` is not supported on `VARCHAR` subfields.
 - For filter syntax and per-element matching semantics, see [StructArray Operators](struct-array-operators.md#Text-matching-on-VARCHAR-subfields).
 
 ## Make a StructArray field nullable

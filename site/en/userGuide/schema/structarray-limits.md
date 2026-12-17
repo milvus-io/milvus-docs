@@ -34,6 +34,7 @@ Most StructArray limits come from one of three places: the StructArray schema mo
 | Existing subfields are fixed. | You cannot append new subfields to an existing StructArray field. To change the subfield schema, drop the StructArray field and add it again with the updated schema. |
 | Nested StructArray is not supported. | A StructArray field cannot contain nested `Array`, `ArrayOfVector`, `Struct`, or `ArrayOfStruct` subfields. |
 | Functions are not supported inside StructArray. | Do not define field functions for StructArray fields or their subfields. |
+| Subfields cannot be partition keys. | `is_partition_key=True` is rejected on StructArray subfields. Set partition keys on top-level fields only. |
 
 For schema creation examples, see [Create a StructArray Field](create-structarray-field.md).
 
