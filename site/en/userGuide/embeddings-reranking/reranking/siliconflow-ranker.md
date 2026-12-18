@@ -231,7 +231,7 @@ The following parameters are specific to the SiliconFlow ranker:
    <tr>
      <td><p><code>model_name</code></p></td>
      <td><p>Yes</p></td>
-     <td><p>The SiliconFlow reranking model to use from supported models on SiliconFlow platform.</p><p>For a list of rerank models available, refer to <a href="https://docs.siliconflow.cn/en/api-reference/rerank/create-rerank">SiliconFlow documentation</a>.</p></td>
+     <td><p>The SiliconFlow reranking model to use from supported models on SiliconFlow platform.</p><p>For a list of rerank models available, refer to <a href="https://docs.siliconflow.com/en/api-reference/rerank/create-rerank">SiliconFlow documentation</a>.</p></td>
      <td><p><code>"BAAI/bge-reranker-v2-m3"</code></p></td>
    </tr>
    <tr>

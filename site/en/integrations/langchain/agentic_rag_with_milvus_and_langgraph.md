@@ -47,7 +47,7 @@ os.environ["OPENAI_API_KEY"] = "sk-***********"
 
 ## Prepare the data
 
-We use the Langchain [WebBaseLoader](https://python.langchain.com/docs/integrations/document_loaders/web_base/) to load documents from [Lilian Weng's blog posts](https://lilianweng.github.io/) and split them into chunks using the [RecursiveCharacterTextSplitter](https://python.langchain.com/docs/how_to/recursive_text_splitter/).
+We use the Langchain [WebBaseLoader](https://reference.langchain.com/python/langchain-community/document_loaders/web_base/WebBaseLoader) to load documents from [Lilian Weng's blog posts](https://lilianweng.github.io/) and split them into chunks using the [RecursiveCharacterTextSplitter](https://python.langchain.com/docs/how_to/recursive_text_splitter/).
 
 
 ```python
