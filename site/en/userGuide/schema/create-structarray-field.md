@@ -1860,7 +1860,7 @@ After the StructArray field is added, existing entities return NULL for the new 
 
 ### Add a subfield to an existing StructArray field | Milvus 3.0.6
 
-Starting in Milvus 3.0.6, you can add a subfield to a StructArray field that already holds data. Call `add_collection_field()` with the subfield path as the field name and make the new subfield element-nullable: in pymilvus set `nullable=True` on the subfield (the SDK applies it as element-level nullability); in raw REST set `elementNullable=true`. On an array subfield, additionally set `element_nullable=True` to allow null values inside the inner array. The new subfield inherits the row-level `nullable` setting and the `max_capacity` of the StructArray field — do not set row-level `nullable` on the added subfield itself, because `nullable=true` on an added subfield of a non-nullable StructArray field is rejected.
+Starting in Milvus 3.0.6, you can add a subfield to a StructArray field that already holds data. Call `add_collection_field()` with the subfield path as the field name. The added subfield must allow element-level null. On an array subfield, additionally set `element_nullable=True` to allow null values inside the inner array. The new subfield inherits the row-level `nullable` setting and the `max_capacity` of the StructArray field.
 <!-- doc:block:end id="structarray-add-subfield-intro" -->
 
 
@@ -1912,7 +1912,7 @@ curl --request POST \
 
 Adding a subfield follows these rules:
 
-- The added subfield must allow element-level null: in pymilvus set `nullable=True` (the SDK converts it to element-level nullability and applies row-level nullability from the StructArray field); in raw REST set `elementNullable=true` and leave row-level `nullable` unset, because `nullable=true` on an added subfield of a non-nullable StructArray field is rejected. An added array subfield additionally takes `element_nullable=True` to allow null values inside the inner array. It cannot have a default value. Existing entities return null for the new subfield in each of their Struct elements, and entities whose StructArray field is null stay null.
+- The added subfield must allow element-level null: set `nullable=True` in pymilvus, or `elementNullable=true` in raw REST. An added array subfield additionally takes `element_nullable=True` to allow null values inside the inner array. It cannot have a default value. Existing entities return null for the new subfield in each of their Struct elements, and entities whose StructArray field is null stay null. Row-level `nullable` always follows the StructArray field itself.
 
 <!-- doc:block:start id="structarray-add-subfield-rules" -->
 - The subfield can be a scalar, a vector, or a scalar array. Milvus appends it after the existing subfields.
