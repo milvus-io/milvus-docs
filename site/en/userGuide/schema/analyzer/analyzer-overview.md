@@ -227,7 +227,6 @@ if (!status.IsOk()) {
 
 ```javascript
 import { MilvusClient, DataType } from "@zilliz/milvus2-sdk-node";
-import { DataType } from "@zilliz/milvus2-sdk-node";
 
 // Sample text to analyze
 const text = "An efficient system relies on a robust analyzer to correctly process text for various applications."

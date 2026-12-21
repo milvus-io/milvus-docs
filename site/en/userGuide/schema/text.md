@@ -431,7 +431,6 @@ schema->AddFunction(function);
 ```
 
 ```javascript
-import { DataType } from "@zilliz/milvus2-sdk-node";
 import { MilvusClient, DataType, FunctionType } from "@zilliz/milvus2-sdk-node";
 
 const client = new MilvusClient({ address: "{{var.example_endpoint}}" });
