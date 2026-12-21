@@ -72,19 +72,12 @@ Helm is a K8s package manager that can help you deploy Milvus quickly.
 1. Add Milvus to Helm's repository.
 
 ```bash
-$ helm repo add milvus https://zilliztech.github.io/milvus-helm/
+$ helm repo add zilliztech https://zilliztech.github.io/milvus-helm/
 ```
 
 <div class="alert note">
 
-The Milvus Helm Charts repo at `https://milvus-io.github.io/milvus-helm/` has been archived and you can get further updates from `https://zilliztech.github.io/milvus-helm/` as follows:
-
-```shell
-helm repo add zilliztech https://zilliztech.github.io/milvus-helm
-helm repo update
-# upgrade existing helm release
-helm upgrade my-release zilliztech/milvus
-```
+The Milvus Helm Charts repo at `https://milvus-io.github.io/milvus-helm/` has been archived and you can get further updates from `https://zilliztech.github.io/milvus-helm/`, the repo that the commands on this page use.
 
 The archived repo is still available for the charts up to 4.0.31. For later releases, use the new repo instead.
 
@@ -103,11 +96,11 @@ Once you have installed the Helm chart, you can start Milvus on Kubernetes. In t
 You should start Milvus with Helm by specifying the release name, the chart, and the parameters you expect to change. In this guide, we use <code>my-release</code> as the release name. To use a different release name, replace <code>my-release</code> in the following commands with the one you are using.
 
 ```bash
-$ helm install my-release milvus/milvus --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false
+$ helm install my-release zilliztech/milvus --version {{var.milvus_helm_chart_version}} --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false
 ```
 
 <div class="alert note">
-See <a href="https://artifacthub.io/packages/helm/milvus/milvus">Milvus Helm Chart</a> and <a href="https://helm.sh/docs/">Helm</a> for more information.
+See <a href="https://artifacthub.io/packages/helm/milvus-helm/milvus">Milvus Helm Chart</a> and <a href="https://helm.sh/docs/">Helm</a> for more information.
 </div>
 
 Check the status of the running pods.
@@ -200,7 +193,7 @@ Having installed Milvus, you can:
   - [Single-Vector Search](single-vector-search.md)
   - [Hybrid Search](multi-vector-search.md)
 
-- [Upgrade Milvus Using Helm Chart](upgrade_milvus_standalone-helm.md).
+- To upgrade a Milvus release that was installed with an earlier version, follow [Upgrade Milvus Standalone with Helm Chart](upgrade_milvus_standalone-helm.md). That guide covers upgrading from 2.6.x to v{{var.milvus_release_version}}.
 - Explore [Milvus Backup](milvus_backup_overview.md), an open-source tool for Milvus data backups.
 - Explore [Birdwatcher](birdwatcher_overview.md), an open-source tool for debugging Milvus and dynamic configuration updates.
 - Explore [Attu](https://github.com/zilliztech/attu), an open-source GUI tool for intuitive Milvus management.

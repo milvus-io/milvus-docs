@@ -54,7 +54,7 @@ docker compose up
 
 ## Configure etcd on K8s
 
-For Milvus clusters on K8s, you can configure etcd in the same command that starts Milvus. Alternatively, you can configure etcd using the <code>values.yml</code> file on the /charts/milvus path in the [milvus-helm](https://github.com/milvus-io/milvus-helm) repository before you start Milvus.
+For Milvus clusters on K8s, you can configure etcd in the same command that starts Milvus. Alternatively, you can configure etcd using the <code>values.yaml</code> file on the /charts/milvus path in the [milvus-helm](https://github.com/zilliztech/milvus-helm/tree/milvus-{{var.milvus_helm_chart_version}}/charts/milvus) repository before you start Milvus.
 
  The following table lists the keys for configuring etcd in the YAML file.
 | Key             | Description                          | Value                                 |

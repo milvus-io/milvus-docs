@@ -28,6 +28,14 @@ Use Helm to allocate CPU and memory resources to Milvus components.
 Using Helm to upgrade resources will cause the running pods to perform rolling update.
 </div>
 
+<div class="alert note">
+
+The `helm upgrade` commands on this page use `--reset-then-reuse-values`, which requires Helm 3.14 or later. With this option, Helm resets the values to the defaults of the chart version set in `--version`, applies the values of your current release, and then applies the values from `-f` and `--set`. To find `<current-chart-version>`, run `helm list` and remove the `milvus-` prefix from the value in the `CHART` column. If you run `helm upgrade` with `-f` or `--set` but without `--reset-then-reuse-values` or `--reuse-values`, Helm does not keep the values that you set at install time.
+
+The `helm` commands on this page use the chart repository alias `zilliztech`. If you have not added it, run `helm repo add zilliztech https://zilliztech.github.io/milvus-helm/` and `helm repo update`. If you added the same repository as `milvus`, use `milvus/milvus` instead of `zilliztech/milvus`.
+
+</div>
+
 There are two ways to allocate resources:
 
 - [Use the commands](allocate.md#Allocate-resources-with-commands)
@@ -45,7 +53,7 @@ You need to set the resource variables for each Milvus component if you use `--s
 <div class="filter-standalone table-wrapper" markdown="block">
 
 ```Shell
-helm upgrade my-release milvus/milvus --reuse-values --set standalone.resources.limits.cpu=2 --set standalone.resources.limits.memory=4Gi --set standalone.resources.requests.cpu=0.1 --set standalone.resources.requests.memory=128Mi
+helm upgrade my-release zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values --set standalone.resources.limits.cpu=2 --set standalone.resources.limits.memory=4Gi --set standalone.resources.requests.cpu=0.1 --set standalone.resources.requests.memory=128Mi
 ```
 
 </div>
@@ -53,7 +61,7 @@ helm upgrade my-release milvus/milvus --reuse-values --set standalone.resources.
 <div class="filter-cluster table-wrapper" markdown="block">
 
 ```Shell
-helm upgrade my-release milvus/milvus --reuse-values --set dataNode.resources.limits.cpu=2 --set dataNode.resources.limits.memory=4Gi --set dataNode.resources.requests.cpu=0.1 --set dataNode.resources.requests.memory=128Mi
+helm upgrade my-release zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values --set dataNode.resources.limits.cpu=2 --set dataNode.resources.limits.memory=4Gi --set dataNode.resources.requests.cpu=0.1 --set dataNode.resources.requests.memory=128Mi
 ```
 
 </div>
@@ -86,7 +94,7 @@ queryNode:
 Run the following command to apply the new configurations to your Milvus cluster.
 
 ```Shell
-helm upgrade my-release milvus/milvus --reuse-values -f resources.yaml
+helm upgrade my-release zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f resources.yaml
 ```
 <div class="alert note">
 If <code>resources.limits</code> is not specified, the pods will consume all the CPU and memory resources available. Therefore, ensure to specify <code>resources.requests</code> and <code>resources.limits</code> to avoid overallocation of resources when other running tasks on the same instance require more memory consumption.
@@ -99,8 +107,8 @@ See [Kubernetes documentation](https://kubernetes.io/docs/concepts/configuration
 
 - You might also want to learn how to:
   - [Scale a Milvus cluster](scaleout.md)
-  - [Upgrade Milvus Cluster](upgrade_milvus_cluster-operator.md)
-  - [Upgrade Milvus Standalone](upgrade_milvus_standalone-operator.md)
+  - [Upgrade Milvus Cluster](upgrade_milvus_cluster-helm.md)
+  - [Upgrade Milvus Standalone](upgrade_milvus_standalone-helm.md)
 - If you are ready to deploy your cluster on clouds:
   - Learn how to [Deploy Milvus on Amazon EKS with Terraform](eks.md)
   - Learn how to [Deploy Milvus Cluster on GCP with Kubernetes](gcp.md)
