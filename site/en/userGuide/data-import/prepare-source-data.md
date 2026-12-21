@@ -32,7 +32,7 @@ There are two more things to consider when designing the schema:
 The following code shows how to set up the schema for the collection illustrated in the above diagram.
 
 - **Python**: For details, refer to [`create_schema()`](https://milvus.io/api-reference/pymilvus/v2.4.x/MilvusClient/Collections/create_schema.md) and [`add_field()`](https://milvus.io/api-reference/pymilvus/v2.4.x/MilvusClient/CollectionSchema/add_field.md) in the SDK reference.
-- **Java**: For details, refer to [`CollectionSchema`](https://milvus.io/api-reference/java/v2.4.x/v2/CollectionSchema/CollectionSchema.md) in the SDK reference.
+- **Java**: For details, refer to [`CollectionSchema`](https://milvus.io/api-reference/java/v2.4.x/v2/Collections/CollectionSchema/CollectionSchema.md) in the SDK reference.
 
 <!-- doc:block:start id="bulkwriter-schema-setup" -->
 

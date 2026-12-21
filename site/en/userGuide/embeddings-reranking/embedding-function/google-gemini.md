@@ -119,7 +119,7 @@ standalone:
     MILVUS_GEMINI_API_KEY: <YOUR_GEMINI_API_KEY>
 ```
 
-The `environment:` block injects the key only into the Milvus container, leaving your host OS untouched. For details, refer to [Configure Milvus with Docker Compose](http://configure-docker.md#Configure-Milvus-with-Docker-Compose).
+The `environment:` block injects the key only into the Milvus container, leaving your host OS untouched. For details, refer to [Configure Milvus with Docker Compose](configure-docker.md#Configure-Milvus-with-Docker-Compose).
 
 ## Step 1: Create a collection with a text embedding function
 
