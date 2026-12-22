@@ -397,7 +397,7 @@ The client is backward compatible with older server versions. The server column 
 | v3.0.2 | `v0.1.42` | `v0.1.42` | [go.mod](https://github.com/milvus-io/milvus/blob/v3.0.2/pkg/go.mod) |
 | v3.0.3–v3.0.6 | `v0.1.46` | `v0.1.46` | [First release](https://github.com/milvus-io/milvus/blob/v3.0.3/pkg/go.mod) · [Last release](https://github.com/milvus-io/milvus/blob/v3.0.6/pkg/go.mod) |
 | v3.0.7 | `v0.1.49` | `v0.1.50` | [go.mod](https://github.com/milvus-io/milvus/blob/v3.0.7/pkg/go.mod) |
-| v3.0.8+ (projected for 3.0.x) | `v0.1.50` | `v0.1.50` | [3.0 branch dependency update](https://github.com/milvus-io/milvus/pull/56144) |
+| v3.0.8 | `v0.1.50` | `v0.1.50` | [go.mod](https://github.com/milvus-io/milvus/blob/v3.0.8/pkg/go.mod) |
 
 Milvus 3.x also supports embedded mode. In that mode, the bundled Woodpecker library uses the version listed in the client column, and no separate server image is required.
 
