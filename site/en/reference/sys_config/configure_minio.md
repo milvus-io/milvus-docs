@@ -343,6 +343,51 @@ We refer to the storage service as MinIO/S3 in the following description for sim
 </table>
 
 
+## `minio.maxConnections`
+
+<table id="minio.maxConnections">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>Maximum concurrent HTTP connections to object storage.</li>
+        <li>The limit applies to the storage connections used by Segcore reads (loaded data accessed through the storage-v2 client), compaction jobs, and other jobs that carry a storage configuration — not to every HTTP request issued by Milvus.</li>
+        <li>Raise it when query latency is dominated by connection queuing against busy object storage; lower it to bound the request rate a node sends to the storage service.</li>
+        <li>Requires restart.</li>
+      </td>
+      <td>250</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `minio.crt_queue_sizes`
+
+<table id="minio.crt_queue_sizes">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>S3 CRT queue sizes for the C++ (Segcore-side) storage client, converted to the SDK throughput target as value × 0.4 Gbps — 250 corresponds to a 100 Gbps target.</li>
+        <li>This bounds the throughput target of the CRT-based client, not its connection count (see <code>minio.maxConnections</code>).</li>
+        <li>Requires restart.</li>
+      </td>
+      <td>250</td>
+    </tr>
+  </tbody>
+</table>
+
+
 ## `minio.listObjectsMaxKeys`
 
 <table id="minio.listObjectsMaxKeys">
@@ -358,6 +403,29 @@ We refer to the storage service as MinIO/S3 in the following description for sim
         <li>The maximum number of objects requested per batch in minio ListObjects rpc, </li>      
         <li>0 means using oss client by default, decrease these configration if ListObjects timeout</li>      </td>
       <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `minio.azure.forceFlatNamespace`
+
+<table id="minio.azure.forceFlatNamespace">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>Azure only. Treats storage accounts as flat-namespace accounts (hierarchical namespace disabled) without checking, so Milvus uses only the Blob endpoint and never calls the DFS endpoint (&lt;account&gt;.dfs.core.windows.net).</li>      
+        <li>Enable this when the DFS endpoint is not reachable, for example when a private endpoint exists only for Blob.</li>      
+        <li>Do not enable it for storage accounts with hierarchical namespace enabled.</li>      
+        <li>Applies to every Azure account that Milvus accesses, including accounts used by external tables.</li>      
+        <li>Requires a Milvus restart to take effect.</li>      </td>
+      <td>false</td>
     </tr>
   </tbody>
 </table>

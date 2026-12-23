@@ -1106,6 +1106,51 @@ If necessary, you can also manually force to deny RW requests.
 </table>
 
 
+## `quotaAndLimits.limitWriting.memProtection.queryNodeMemoryAvgLowWaterLevel`
+
+<table id="quotaAndLimits.limitWriting.memProtection.queryNodeMemoryAvgLowWaterLevel">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>(0, 1], low water level of the average memory usage over the QueryNodes that serve a collection, weighted by node memory capacity (total used memory divided by total memory capacity of those nodes).</li>
+        <li>Above this level, the DML rate of that collection is reduced proportionally; at or below it, no action is taken for the average check.</li>
+        <li>The per-node <code>queryNodeMemoryLowWaterLevel</code>/<code>queryNodeMemoryHighWaterLevel</code> thresholds still apply to every QueryNode in parallel; for each collection the stricter (smaller) factor wins.</li>
+        <li>Requires <code>memProtection.enabled</code>.</li>
+      </td>
+      <td>0.85</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `quotaAndLimits.limitWriting.memProtection.queryNodeMemoryAvgHighWaterLevel`
+
+<table id="quotaAndLimits.limitWriting.memProtection.queryNodeMemoryAvgHighWaterLevel">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>(0, 1], high water level of the average memory usage over the QueryNodes that serve a collection.</li>
+        <li>When the capacity-weighted average reaches this level, all DML requests to that collection are rejected, even if no single QueryNode has reached its own high watermark.</li>
+        <li>Requires <code>memProtection.enabled</code>.</li>
+      </td>
+      <td>0.95</td>
+    </tr>
+  </tbody>
+</table>
+
+
 ## `quotaAndLimits.limitWriting.growingSegmentsSizeProtection.enabled`
 
 <table id="quotaAndLimits.limitWriting.growingSegmentsSizeProtection.enabled">

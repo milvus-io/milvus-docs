@@ -533,6 +533,129 @@ Related configuration of proxy, used to validate client requests and reduce the 
 </table>
 
 
+## `proxy.replicaSelectionPolicy`
+
+<table id="proxy.replicaSelectionPolicy">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>Replica selection policy in multiple replicas load balancing: <code>round_robin</code>, <code>look_aside</code>, or <code>latency_weighted</code>.</li>
+        <li><code>latency_weighted</code> keeps per-channel, per-request-class latency statistics for each replica and sends each new read to the replica with the lowest expected latency, so a slow or failing replica receives a shrinking share of traffic while still being probed.</li>
+        <li>Changed from <code>look_aside</code> to <code>latency_weighted</code> in v3.0.8.</li>
+        <li>Live changes apply to new channel requests.</li>
+      </td>
+      <td>latency_weighted</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `proxy.latencyWeighted.decay`
+
+<table id="proxy.latencyWeighted.decay">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>        Time constant of the decay of the latency statistics kept per channel, request class and replica: a latency sample, and a failure penalty, weigh 1/e after this long.      </td>
+      <td>10s</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `proxy.latencyWeighted.minShare`
+
+<table id="proxy.latencyWeighted.minShare">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>        Minimum share among eligible replicas for a channel and request class, so that a slow or failing replica keeps being probed. Hedging may cover probes when another replica is eligible.      </td>
+      <td>0.001</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `proxy.hedging.enabled`
+
+<table id="proxy.hedging.enabled">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>Enable hedged Search/Query attempts across replicas, independent of <code>proxy.replicaSelectionPolicy</code>.</li>
+        <li>When a channel request has waited longer than the hedge delay (see <code>proxy.hedging.minDelay</code>) and a qualified alternative replica exists, the proxy dispatches at most one additional attempt to it; the first attempt to publish a result wins and the other is discarded.</li>
+        <li>The one hedge is counted across all retry rounds of the channel request, and hedges are suppressed when recent hedges rarely win, so healthy traffic pays no overhead.</li>
+      </td>
+      <td>true</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `proxy.hedging.minDelay`
+
+<table id="proxy.hedging.minDelay">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>        Minimum wait before dispatching a hedged attempt; the actual delay is max(minDelay, the recent p99 latency of the same channel and request class).      </td>
+      <td>200ms</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `proxy.partialResultRequiredDataRatio`
+
+<table id="proxy.partialResultRequiredDataRatio">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>        The minimum data ratio required to return a partial search result instead of failing. The default of `1` disables partial results: a search fails when the shard distribution is not fully serviceable. If set to a value between 0 and 1, a search is served once the loaded data ratio on a shard reaches this value, and results returned while some segments are still loading or not yet readable may be incomplete.      </td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="alert note">
+
+Lowering this value trades result completeness for availability. A partial search does not wait for the latest streaming data to become visible, so entities written just before the search may be missing from the results. Ordinary queries are unaffected: they always wait for data visibility and never return partial results.
+
+</div>
+
+
 ## `proxy.queryNodePooling.size`
 
 <table id="proxy.queryNodePooling.size">
