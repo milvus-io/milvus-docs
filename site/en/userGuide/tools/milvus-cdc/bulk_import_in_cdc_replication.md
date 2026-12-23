@@ -154,14 +154,14 @@ resp = bulk_import(
 )
 ```
 
-The value is a JSON string that maps each source PChannel to the hybrid timestamp of that channel's flush, for example `{"by-dev-rootcoord-dml_0":"4611686018427387904"}`. Behavior:
+The value is a JSON object that maps each write channel of the source collections to the timestamp of that channel's flushed data, for example `{"by-dev-rootcoord-dml_0":"4611686018427387904"}`. Behavior:
 
 - The bound is **inclusive**: rows whose timestamps equal the bound are imported, and because they match the CDC deduplication rule (`TimeTick <= checkpoint`), they are not replayed. Rows past the bound are dropped from the import and left to CDC replay.
 - Each source file is read up to the smaller of its channel's bound and the job's `end_ts` range. Deletes past the bound are also left to CDC replay instead of being applied early.
-- Every source PChannel that appears in the snapshot data must be named in the map. A job whose map omits a channel that the snapshot uses fails during expansion, which prevents silently importing an uncut channel.
-- The option is only valid together with `source_type=snapshot`; any other import job that carries it is rejected. The value must be a JSON object mapping PChannel names to timestamps, at most 64 KiB, with each PChannel named at most once. Malformed values, an empty map, and VChannel names are rejected.
+- Every write channel that appears in the snapshot data must be named in the map. A job whose map omits a channel that the snapshot uses fails during expansion, which prevents silently importing an uncut channel.
+- The option is only valid together with `source_type=snapshot`; any other import job that carries it is rejected. The value must be a JSON object mapping channel names to timestamps, at most 64 KiB, with each channel named at most once. Malformed values, an empty map, and channel names that do not belong to the snapshot data are rejected.
 
-Derive both the map and the CDC replication checkpoint from the same `FlushAll` call on the source cluster: a FlushAll flushes each PChannel at its own position and reports those positions in its response, so using them as bounds keeps the import exactly aligned with the checkpoint. A bound below the checkpoint silently loses rows in the gap between the two; a bound above it duplicates the overlap. Quiesce import jobs on the source cluster while the snapshot is taken and until its cut is fixed, as described in the snapshot import flow.
+Derive both the map and the CDC replication checkpoint from the same `FlushAll` call on the source cluster: a FlushAll flushes each write channel at its own position and reports those positions in its response, so using them as bounds keeps the import exactly aligned with the checkpoint. A bound below the checkpoint silently loses rows in the gap between the two; a bound above it duplicates the overlap. Quiesce import jobs on the source cluster while the snapshot is taken and until its cut is fixed, as described in the snapshot import flow.
 
 ## FAQ
 
@@ -183,4 +183,4 @@ In a replicating cluster, only 2PC imports with `auto_commit=false` are accepted
 
 ### Where do I get the timestamps for `snapshot_pch_end_ts`?
 
-From the same source-cluster `FlushAll` call that anchors CDC replication. FlushAll flushes each PChannel at its own time-tick and reports the per-channel positions in its response; use those values as the inclusive bounds and resume replication from the checkpoint derived from the same response. In the `FlushAll` response, the per-channel positions are the TimeTick values of the messages in `flush_all_msgs`, a map of physical channel to flushed message; the legacy `flush_all_ts` field reports the maximum TimeTick across channels.
+From the same source-cluster `FlushAll` call that anchors CDC replication. FlushAll flushes each write channel at its own position and reports the per-channel positions in its response; use those values as the inclusive bounds and resume replication from the checkpoint derived from the same response. In the `FlushAll` response, the per-channel positions are the flush timestamps of the messages in `flush_all_msgs`, a map of physical channel to flushed message; the legacy `flush_all_ts` field reports the maximum position across channels.

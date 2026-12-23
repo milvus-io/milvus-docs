@@ -196,7 +196,7 @@ Instead of copying files into the Milvus bucket, you can point an import job dir
 
 **Limitations of external-bucket imports**
 
-- `storage.*` options are only supported for ordinary file imports (JSON, JSONL, CSV, Parquet, NumPy). They cannot be combined with `backup=true` (binlog import), `l0_import=true`, or any snapshot-source import option (`source_type`, `external_spec`, `partition_mapping`, or `snapshot_pch_end_ts`). Snapshot-sourced imports into an existing collection are a separate flow; see [Import snapshot data into an existing collection](manage-snapshots.md#Import-snapshot-data-into-an-existing-collection).
+- `storage.*` options are only supported for ordinary file imports (JSON, JSONL, CSV, Parquet, NumPy). They cannot be combined with backup restores, snapshot-based imports, or imports of delete-only segments.
 - External-bucket imports are rejected on a cluster with a replication (CDC) topology, even when ordinary imports on replicating clusters are enabled with manual commit.
 - All proxies, coordinators, and import workers in the cluster must be upgraded to a version that supports these options before you use them. Older workers silently ignore unknown options and read from cluster storage instead.
 
@@ -232,7 +232,7 @@ work as they do there. The wrapper sends a 20-second timeout by default.
 
 ## Snapshot imports in CDC replication
 
-Snapshot-sourced imports (with `options` including `backup=true` and `source_type=snapshot`) support one more option: `snapshot_pch_end_ts` trims the snapshot tail at the per-channel flush point of the source cluster so that CDC replay does not duplicate it. For details and usage, see [Snapshot-sourced imports and the CDC time boundary](bulk_import_in_cdc_replication.md#Snapshot-sourced-imports-and-the-CDC-time-boundary).
+Snapshot-based imports support one more option that trims the snapshot tail at the per-channel flush point of the source cluster so that CDC replay does not duplicate it. Snapshot-based imports into an existing collection are part of the backup and restore tooling rather than the regular import flow; for details, see the [Milvus CDC documentation](bulk_import_in_cdc_replication.md#Snapshot-sourced-imports-and-the-CDC-time-boundary).
 
 ## Check import progress
 
@@ -424,7 +424,7 @@ The possible values are as follows:
 
 - Only one partition name can be specified in an import request. If no partition name is specified, the data will be inserted into the default partition. Additionally, you cannot set a partition name in the import request if you have set the Partition Key in the target collection.
 
-- The `storage.*` options that read source files from an external bucket apply to ordinary file imports only. They cannot be combined with `backup=true`, `l0_import=true`, snapshot-source import options, or replication (CDC) topologies. For details, refer to [Import from an external S3-compatible bucket](#Import-from-an-external-S3-compatible-bucket).
+- The `storage.*` options that read source files from an external bucket apply to ordinary file imports only. They cannot be combined with backup restores, snapshot-based imports, imports of delete-only segments, or replication (CDC) topologies. For details, refer to [Import from an external S3-compatible bucket](#Import-from-an-external-S3-compatible-bucket).
 
 ## Constraints
 
