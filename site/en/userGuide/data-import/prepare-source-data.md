@@ -214,31 +214,30 @@ The following rules apply to StructArray values in all supported formats:
 
 - Starting in {{var.product_name}} 3.0.6, a missing key or a `null` value for an element-nullable subfield imports as a null value for that Struct element, so files written before a subfield was added import without it. A `null` anywhere else fails the import. For an array subfield, `null` is a null inner array, and `null` inside the inner array is a null inner value when the subfield allows it.
 
-- Starting in {{var.product_name}} 3.0.8, binlog import, such as a backup restore, and snapshot-source import accept collections that have element-nullable subfields, scalar array subfields, and added or dropped subfields. See [Backup and snapshot sources](#Backup-and-snapshot-sources).
+- Starting in {{var.product_name}} 3.0.8, binlog import (a restore from a backup) accepts collections that have element-nullable subfields, scalar array subfields, and added or dropped subfields. See [Backup restore sources](#Backup-restore-sources).
 
 pymilvus [BulkWriter](#Set-up-BulkWriter) supports the StructArray shapes above in every supported format, including element-nullable subfields and nullable StructArray values. Use the same row shapes in the writer's `add_row()` calls.
 
-### Backup and snapshot sources
+### Backup restore sources
 
-Binlog import and snapshot-source import copy data from stored segments or snapshot files instead of reading row files, so they follow different rules from the file formats above. Starting in {{var.product_name}} 3.0.8, both sources accept collections that have element-nullable subfields, scalar array subfields, and added or dropped subfields.
+Binlog import copies data from stored segments instead of reading row files, so it follows different rules from the file formats above. Starting in {{var.product_name}} 3.0.8, binlog import accepts collections that have element-nullable subfields, scalar array subfields, and added or dropped subfields.
 
 | Source | Element-nullable and scalar array subfields | Added or dropped subfields | Deletes in source data |
 | --- | --- | --- | --- |
 | Binlog restore of Storage V1 segments | Supported since 3.0.8. V1 segments cannot store these subfields, but a legacy V1 backup can be restored into a target collection that has them. | Supported since 3.0.8, under the conditions below | Delete records stored with the backup are replayed; the most recent deletes (not yet merged into the backed-up data files) are not, so some deleted entities can reappear |
 | Binlog restore of Storage V2 segments | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | Delete records stored with the backup are replayed; the most recent deletes (not yet merged into the backed-up data files) are not, so some deleted entities can reappear |
-| Snapshot-source import of a snapshot with Storage V2, V3, or mixed segments | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | All deletes recorded in the snapshot are applied |
 
 The following conditions apply when you restore such a collection:
 
 - **Recreate the target with the source's field IDs.** Both sources identify columns by the physical field ID stored with the data, never by field name. Backup tools preserve the original field IDs when they recreate the collection; otherwise, replay the same sequence of schema changes on an identical initial schema.
 
-- **Know what is checked before the read.** Snapshot-source import validates the source schema up front across scalar fields and StructArray subfields, and rejects mismatches in vector type, vector dimension, field nullability, vector-array element type or element nullability, or a VarChar `max_length` above what the target allows. Binlog restore does not compare schemas: for Storage V1 backups the missing-column check runs up front, while for Storage V2 segments the up-front check covers vector fields only, and a missing required scalar column surfaces as a read failure.
+- **Know what is checked before the read.** Binlog restore does not compare schemas against the target: for Storage V1 backups the missing-column check runs up front, while for Storage V2 segments the up-front check covers vector fields only, and a missing required scalar column surfaces as a read failure.
 
 - **Expect null fills for added subfields.** Segments written before a subfield was added do not store its column. When the missing subfield is element-nullable, the import rebuilds each Struct element with the element count of a stored sibling subfield and fills that many null values — for a nested array subfield, that many null inner arrays. A nullable StructArray field whose subfields are all absent from a segment restores as null values.
 
 - **Know when the import is rejected.** The import fails when a required column has no source data: a target field that is not nullable, has no default value, and is not the dynamic field — function-output fields included, because functions do not re-run during a restore; a vector column that is neither nullable nor element-nullable; or a StructArray field whose stored data lacks a subfield that is not element-nullable. A StructArray field with none of its subfields stored is rejected when the field is not nullable.
 
-- **Account for deletes.** A backup restore replays the delete records included in the backup, but not the most recent deletes that had not yet been merged into the backed-up data files, so rows deleted at the source may reappear after the restore. To reproduce the exact source state, compact the source before taking the backup, or use snapshot-source import, which applies all deletes recorded in the snapshot.
+- **Account for deletes.** A backup restore replays the delete records included in the backup, but not the most recent deletes that had not yet been merged into the backed-up data files, so rows deleted at the source may reappear after the restore. To reduce this window, compact the source before taking the backup.
 
 For the schema-side limits, see [StructArray Limits](structarray-limits.md#Import-and-storage-limits).
 
