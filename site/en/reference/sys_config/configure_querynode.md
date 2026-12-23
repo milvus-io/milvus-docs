@@ -1096,7 +1096,7 @@ Related configuration of queryNode, used to run hybrid search between vector and
       <td>
         <li>The share of the time a read task (search/query) has left before its deadline, at the moment it is queued, that it may wait in the queue. The resulting per-task limit is additionally capped by <code>maxQueueWait</code>; a task without a deadline may wait up to <code>maxQueueWait</code>.</li>
         <li>A task is refused at enqueue when the queue wait observed over <code>queueWaitSustainWindow</code> already exceeds half of its limit, so that the proxy can turn to another replica while the request still has time left. Without another eligible replica, the refusal is returned to the caller. Once let in, a task runs even if it waits past this limit; it is dropped only after waiting four times the limit.</li>
-        <li>Tasks labeled as delete-by-expression queries or stage-2 requeries are exempt from this wait limit; queue capacity and deadlines still apply.</li>
+        <li>Query tasks issued internally by delete-by-expression operations are exempt from this wait limit; queue capacity and deadlines still apply.</li>
         <li>0 disables the limit: a task waits until it is executed or its deadline passes. The default changed from <code>0</code> to <code>0.15</code> in Milvus 3.0.8.</li>
       </td>
       <td>0.15</td>
