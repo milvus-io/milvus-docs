@@ -15,6 +15,8 @@ To build a `BIN_FLAT` index on a vector field in Milvus, use the `add_index()` m
 ```python
 from pymilvus import MilvusClient
 
+client = MilvusClient(uri="http://localhost:19530")
+
 # Prepare index building params
 index_params = MilvusClient.prepare_index_params()
 
@@ -42,7 +44,7 @@ Once the index parameters are configured, you can create the index by using the 
 Once the index is built and entities are inserted, you can perform similarity searches on the index.
 
 ```python
-res = MilvusClient.search(
+res = client.search(
     collection_name="your_collection_name", # Collection name
     anns_field="binary_vector_field",  # Binary vector field name
     data=[query_binary_vector],  # Query binary vector
