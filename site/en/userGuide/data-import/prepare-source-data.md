@@ -224,9 +224,9 @@ Binlog import and snapshot-source import copy data from stored segments or snaps
 
 | Source | Element-nullable and scalar array subfields | Added or dropped subfields | Deletes in source data |
 | --- | --- | --- | --- |
-| Binlog restore of Storage V1 segments | Supported since 3.0.8. V1 segments cannot store these subfields, but a legacy V1 backup can be restored into a target collection that has them. | Supported since 3.0.8, under the conditions below | Segment-level deltalogs are replayed when the backup provides them; L0 deletes are not replayed |
-| Binlog restore of Storage V2 segments | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | Segment-level deltalogs are replayed when the backup provides them; L0 deletes are not replayed |
-| Snapshot-source import of a snapshot with Storage V2, V3, or mixed segments | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | Replayed: the import applies the snapshot's deletes, including L0 deletes |
+| Binlog restore of Storage V1 segments | Supported since 3.0.8. V1 segments cannot store these subfields, but a legacy V1 backup can be restored into a target collection that has them. | Supported since 3.0.8, under the conditions below | Delete records stored with the backup are replayed; the most recent deletes (not yet merged into the backed-up data files) are not, so some deleted entities can reappear |
+| Binlog restore of Storage V2 segments | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | Delete records stored with the backup are replayed; the most recent deletes (not yet merged into the backed-up data files) are not, so some deleted entities can reappear |
+| Snapshot-source import of a snapshot with Storage V2, V3, or mixed segments | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | All deletes recorded in the snapshot are applied |
 
 The following conditions apply when you restore such a collection:
 
@@ -238,7 +238,7 @@ The following conditions apply when you restore such a collection:
 
 - **Know when the import is rejected.** The import fails when a required column has no source data: a target field that is not nullable, has no default value, and is not the dynamic field — function-output fields included, because functions do not re-run during a restore; a vector column that is neither nullable nor element-nullable; or a StructArray field whose stored data lacks a subfield that is not element-nullable. A StructArray field with none of its subfields stored is rejected when the field is not nullable.
 
-- **Account for deletes.** Binlog restore replays the segment-level deltalogs that the backup includes but not L0 deletes, so rows deleted at the source may reappear after the restore. To reproduce the exact source state, compact the source before the backup, or use snapshot-source import, which applies the snapshot's deletes.
+- **Account for deletes.** A backup restore replays the delete records included in the backup, but not the most recent deletes that had not yet been merged into the backed-up data files, so rows deleted at the source may reappear after the restore. To reproduce the exact source state, compact the source before taking the backup, or use snapshot-source import, which applies all deletes recorded in the snapshot.
 
 For the schema-side limits, see [StructArray Limits](structarray-limits.md#Import-and-storage-limits).
 
