@@ -24,9 +24,9 @@ An ARRAY field stores an ordered set of elements of the same data type. Here's a
 - **Array Capacity**: The number of elements in an ARRAY field must be less than or equal to the maximum capacity defined when the Array was created, as specified by `max_capacity`. The value should be an integer within the range from **1** to **4096**. When `element_nullable=True`, `max_capacity` counts all logical slots, including null elements.
 
 - **Nullable Elements (`element_nullable`)**:
-  - `element_nullable` applies to single-level scalar `ARRAY` fields and is configured independently of field-level `nullable`. Once set at field creation time, `element_nullable` cannot be changed afterward.
-  - Scalar indexes (including `AUTOINDEX`, `INVERTED`, `BITMAP`, and `STL_SORT`) are not supported on `ARRAY` fields with `element_nullable=True`.
-  - The `ARRAY_APPEND` and `ARRAY_REMOVE` partial-update operators are not supported on `ARRAY` fields with `element_nullable=True`. Use `PATH_REPLACE` or full-field replacement instead.
+  - `element_nullable` applies to single-level scalar `ARRAY` fields and is configured independently of field-level `nullable`. Once set at field creation time, `element_nullable` cannot be changed afterward. Requires Milvus v3.0.8 or later.
+  - Do not create scalar indexes on `ARRAY` fields with `element_nullable=True`; Milvus does not support them. Filters on these fields are evaluated against raw data (subscript predicates such as `ratings[0]` never use a scalar index), and an index on such a field does not track null elements.
+  - The `ARRAY_APPEND` and `ARRAY_REMOVE` partial-update operators are not supported on `ARRAY` fields with `element_nullable=True`. Milvus rejects such requests. Use `PATH_REPLACE` or full-field replacement instead.
   - Element-nullable `ARRAY` fields require Storage V2 or V3 (not Storage V1), are not supported when growing-source flush (`common.storage.enableGrowingSourceFlush`) is enabled with Storage V3 (`common.storage.useLoonFFI`), and are not supported in external collections.
 
 - **String Handling**: String values in Array fields are stored as-is, without semantic escaping or conversion. For example, `'a"b'`, `"a'b"`, `'a\'b'`, and `"a\"b"` are stored as entered, while `'a'b'` and `"a"b"` are considered invalid values.
@@ -828,11 +828,9 @@ curl --request POST \
 
 Additionally, Milvus supports advanced Array filtering operators like `ARRAY_CONTAINS`, `ARRAY_CONTAINS_ALL`, `ARRAY_CONTAINS_ANY`, and `ARRAY_LENGTH` to further enhance query capabilities. For more details, refer to [ARRAY Operators](array-operators.md).
 
-<!-- TODO: add minimum Milvus release version badge/note once v3.0.8 ships -->
-
 ## Nullable elements in ARRAY fields
 
-A single-level scalar `ARRAY` field can allow null elements by setting `element_nullable=True` (`WithElementNullable(true)` in Go, `"elementNullable": true` in RESTful API v2). Element nullability is independent of field-level `nullable`:
+Starting in Milvus v3.0.8, a single-level scalar `ARRAY` field can allow null elements by setting `element_nullable=True` (`element_nullable=True` in PyMilvus v3.0.3 and later, `WithElementNullable(true)` in the Go SDK, `"elementNullable": true` in RESTful API v2). Element nullability is independent of field-level `nullable`:
 
 | `nullable` | `element_nullable` | Null array row (`None` / `null`) | Null elements inside an array (e.g., `[10, None, 30]`) |
 | --- | --- | --- | --- |
@@ -849,11 +847,13 @@ When `element_nullable=True`:
 
 ### Define and insert nullable array elements
 
-The following example creates a collection with a scalar `ARRAY<INT64>` field `ratings` that enables both `nullable=True` and `element_nullable=True`, indexes only the vector field (scalar indexes are not supported on element-nullable `ARRAY` fields), and inserts rows demonstrating a null element, an empty array, a single-null array, and a null row:
+The following example creates a collection with a scalar `ARRAY<INT64>` field `ratings` that enables both `nullable=True` and `element_nullable=True`, indexes only the vector field (scalar indexes are not supported on element-nullable `ARRAY` fields), and inserts four rows demonstrating a null element (`[null, 5, 3]`), an empty array (`[]`), a single-null array (`[null]`), and a null array row (`null`):
 
 <div class="multipleCode">
     <a href="#python">Python</a>
+    <a href="#java">Java</a>
     <a href="#go">Go</a>
+    <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -898,6 +898,10 @@ data = [
 client.insert(collection_name="nullable_array_demo", data=data)
 ```
 
+```java
+// java
+```
+
 ```go
 import (
     "context"
@@ -909,14 +913,17 @@ import (
     "github.com/milvus-io/milvus/client/v3/milvusclient"
 )
 
-ctx := context.Background()
+ctx, cancel := context.WithCancel(context.Background())
+defer cancel()
+
+milvusAddr := "localhost:19530"
 
 client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
-    Address: "localhost:19530",
+    Address: milvusAddr,
 })
 if err != nil {
     fmt.Println(err.Error())
-    return
+    // handle error
 }
 defer client.Close(ctx)
 
@@ -943,7 +950,7 @@ err = client.CreateCollection(ctx, milvusclient.NewCreateCollectionOption("nulla
     WithIndexOptions(indexOpt))
 if err != nil {
     fmt.Println(err.Error())
-    return
+    // handle error
 }
 
 // Compact mode: values hold non-null elements for non-null rows only;
@@ -956,7 +963,7 @@ ratingsCol, err := column.NewElementNullableColumnInt64Array(
 )
 if err != nil {
     fmt.Println(err.Error())
-    return
+    // handle error
 }
 
 _, err = client.Insert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_array_demo").
@@ -970,8 +977,12 @@ _, err = client.Insert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_ar
     WithColumns(ratingsCol))
 if err != nil {
     fmt.Println(err.Error())
-    return
+    // handle error
 }
+```
+
+```javascript
+// nodejs
 ```
 
 ```bash
@@ -1029,7 +1040,9 @@ The following example replaces `ratings[1]` with `null` and then replaces `ratin
 
 <div class="multipleCode">
     <a href="#python">Python</a>
+    <a href="#java">Java</a>
     <a href="#go">Go</a>
+    <a href="#javascript">NodeJS</a>
     <a href="#bash">cURL</a>
 </div>
 
@@ -1053,6 +1066,10 @@ client.upsert(
 )
 ```
 
+```java
+// java
+```
+
 ```go
 // Set logical slot 1 to null: [null, 5, 3] -> [null, null, 3]
 nullSlot, err := column.NewElementNullableColumnInt64Array(
@@ -1062,7 +1079,7 @@ nullSlot, err := column.NewElementNullableColumnInt64Array(
 )
 if err != nil {
     fmt.Println(err.Error())
-    return
+    // handle error
 }
 
 _, err = client.Upsert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_array_demo").
@@ -1072,7 +1089,7 @@ _, err = client.Upsert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_ar
     WithPathReplace("ratings", "[1]"))
 if err != nil {
     fmt.Println(err.Error())
-    return
+    // handle error
 }
 
 // Set logical slot 0 to 4: [null, null, 3] -> [4, null, 3]
@@ -1083,7 +1100,7 @@ valueSlot, err := column.NewElementNullableColumnInt64Array(
 )
 if err != nil {
     fmt.Println(err.Error())
-    return
+    // handle error
 }
 
 _, err = client.Upsert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_array_demo").
@@ -1093,7 +1110,7 @@ _, err = client.Upsert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_ar
     WithPathReplace("ratings", "[0]"))
 if err != nil {
     fmt.Println(err.Error())
-    return
+    // handle error
 }
 ```
 
@@ -1127,6 +1144,10 @@ curl --request POST \
         {"fieldName": "ratings", "op": "PATH_REPLACE", "path": "[0]"}
     ]
 }'
+```
+
+```javascript
+// nodejs
 ```
 
 ### Filter expression behavior
