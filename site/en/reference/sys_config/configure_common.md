@@ -192,7 +192,7 @@ summary: Learn how to configure common for Milvus.
   <tbody>
     <tr>
       <td>
-        <li>Coefficient for the process-wide Arrow IO pool, which is also the blocking-thread limit of the shared storage runtime.</li>
+        <li>Multiplier used to size the process-wide Arrow IO thread pool. The resulting pool size also sets the maximum number of blocking threads in the shared Rust (Tokio) runtime used by milvus-storage.</li>
         <li>The pool size resolves to the number of CPU cores multiplied by this coefficient (at least 1), capped by <code>common.arrow.ioThreadPoolMaxCapacity</code> when that value is greater than 0.</li>
         <li>Setting this to 0 uses 8 threads and ignores the max capacity. Note that this differs from the CPU pool, where 0 means the number of CPU cores.</li>
         <li>Must be a finite, non-negative number. Changing this setting requires a restart. This parameter is not exported to the default configuration file.</li>
@@ -215,7 +215,7 @@ summary: Learn how to configure common for Milvus.
   <tbody>
     <tr>
       <td>
-        <li>Upper bound on the Arrow IO pool and shared storage runtime blocking-thread limit. 0 disables the cap.</li>
+        <li>Upper bound on the Arrow IO pool size and the blocking-thread limit of the shared Rust (Tokio) runtime used by milvus-storage. 0 disables the cap.</li>
         <li>Has no effect when <code>common.arrow.ioThreadPoolCoefficient</code> is 0.</li>
         <li>Must be a non-negative integer. Changing this setting requires a restart.</li>
       </td>
