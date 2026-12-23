@@ -828,48 +828,6 @@ curl --request POST \
 # }
 ```
 
-### Preserve field IDs on create
-
-By default, {{var.product_name}} allocates field IDs sequentially when a collection is created. Backup and restore tools that rebuild a collection from its stored data files instead need the recreated collection to keep the original field IDs, so that stored columns can be mapped back to fields by ID. Pass the `preserve_field_ids` property with value `true` on the CreateCollection request to keep the field IDs carried in the request schema.
-
-<div class="alert note">
-
-This option targets restore tooling that submits raw schemas through the gRPC API. High-level SDK schema builders assign field IDs automatically and cannot express explicit IDs (for example, pymilvus fields carry no field ID), so a schema built with such SDKs is rejected when `preserve_field_ids=true`.
-
-</div>
-
-The following excerpt shows the shape of a CreateCollection request that preserves field IDs:
-
-```json
-{
-  "collectionName": "restored_collection",
-  "schema": {
-    "name": "restored_collection",
-    "enableDynamicField": true,
-    "fields": [
-      {"name": "id", "fieldID": 100, "dataType": "Int64", "isPrimaryKey": true},
-      {"name": "embedding", "fieldID": 101, "dataType": "FloatVector", "typeParams": [{"key": "dim", "value": "128"}]}
-    ]
-  },
-  "properties": [{"key": "preserve_field_ids", "value": "true"}]
-}
-```
-
-With `preserve_field_ids=true`, the request schema is validated strictly, and any violation fails the create request with an input error:
-
-- Every user field must carry its source field ID. Field IDs must be unique and at least `100`. This applies to Struct Array fields and their sub-fields as well: each sub-field's ID must be greater than its parent struct field's ID.
-- The row-ID and timestamp system fields are skipped: {{var.product_name}} recreates them itself.
-- If the collection enables the dynamic field, the schema must include the dynamic field `$meta` (name `$meta`, `is_dynamic=true`, data type `JSON`, plus the source field ID). Only its field ID is used; {{var.product_name}} creates the field with its standard attributes. If the dynamic field is disabled, the schema must not include `$meta`.
-- If the collection gets a namespace field, the schema must include `$namespace_id` (data type `VARCHAR`, plus the source field ID); otherwise it must not.
-- Functions in the schema must carry their source function IDs (at least `100`, unique), and their input/output field IDs must match the IDs resolved from the referenced field names.
-- If the request carries a `max_field_id` property, it must be a non-negative integer.
-
-<div class="alert note">
-
-`preserve_field_ids` is a one-shot create instruction, not a persistent collection property: it is consumed when the collection is created and is not stored. `describe_collection()` does not return it, and neither do snapshots. Restore tools should send it on every create that needs preserved IDs, building each request schema from the source that carries the original field IDs (such as a saved backup manifest).
-
-</div>
-
 ## Set Collection Properties
 
 You can set properties for the collection to create to make it fit into your service. The applicable properties are as follows.

@@ -214,33 +214,31 @@ The following rules apply to StructArray values in all supported formats:
 
 - Starting in {{var.product_name}} 3.0.6, a missing key or a `null` value for an element-nullable subfield imports as a null value for that Struct element, so files written before a subfield was added import without it. A `null` anywhere else fails the import. For an array subfield, `null` is a null inner array, and `null` inside the inner array is a null inner value when the subfield allows it.
 
-- Starting in {{var.product_name}} 3.0.8, binlog import, such as a backup restore, and snapshot-source import accept collections that have element-nullable subfields, scalar array subfields, and added or dropped subfields. The restore conditions are listed in [Backup and snapshot sources](#Backup-and-snapshot-sources).
+- Starting in {{var.product_name}} 3.0.8, binlog import, such as a backup restore, and snapshot-source import accept collections that have element-nullable subfields, scalar array subfields, and added or dropped subfields. See [Backup and snapshot sources](#Backup-and-snapshot-sources).
 
 pymilvus [BulkWriter](#Set-up-BulkWriter) supports the StructArray shapes above in every supported format, including element-nullable subfields and nullable StructArray values. Use the same row shapes in the writer's `add_row()` calls.
 
 ### Backup and snapshot sources
 
-Binlog import and snapshot-source import copy data from backup segments or snapshot files instead of reading row files, so they follow different rules from the file formats above. Starting in {{var.product_name}} 3.0.8, both sources accept collections that have element-nullable subfields, scalar array subfields, and added or dropped subfields.
+Binlog import and snapshot-source import copy data from stored segments or snapshot files instead of reading row files, so they follow different rules from the file formats above. Starting in {{var.product_name}} 3.0.8, both sources accept collections that have element-nullable subfields, scalar array subfields, and added or dropped subfields.
 
-| Source | Element-nullable subfields | Scalar array subfields | Added or dropped subfields | Deletes in source data |
-| --- | --- | --- | --- | --- |
-| JSON, JSONL, CSV, or Parquet files | Supported since 3.0.6 | Supported since 3.0.6 | Supported since 3.0.6, per the rules above | Not applicable: files carry row data only |
-| NumPy files | Not supported: NumPy has no representation for a StructArray field | Not supported | Not supported | Not applicable |
-| Binlog import (`backup=true`) of Storage V1 segments | Supported since 3.0.8 | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | Not replayed |
-| Binlog import (`backup=true`) of Storage V2 segments | Supported since 3.0.8 | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | Not replayed: rows deleted at the source reappear after the restore |
-| Snapshot-source import of a snapshot with Storage V2, Storage V3, or mixed V2/V3 segments | Supported since 3.0.8 | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | Replayed: the import applies the snapshot's deletes, including L0 deletes |
+| Source | Element-nullable and scalar array subfields | Added or dropped subfields | Deletes in source data |
+| --- | --- | --- | --- |
+| Binlog restore of Storage V1 segments | Supported since 3.0.8. V1 segments cannot store these subfields, but a legacy V1 backup can be restored into a target collection that has them. | Supported since 3.0.8, under the conditions below | Segment-level deltalogs are replayed when the backup provides them; L0 deletes are not replayed |
+| Binlog restore of Storage V2 segments | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | Segment-level deltalogs are replayed when the backup provides them; L0 deletes are not replayed |
+| Snapshot-source import of a snapshot with Storage V2, V3, or mixed segments | Supported since 3.0.8 | Supported since 3.0.8, under the conditions below | Replayed: the import applies the snapshot's deletes, including L0 deletes |
 
-Apply the following conditions when you restore such a collection:
+The following conditions apply when you restore such a collection:
 
-- **Match field IDs, not names.** Both sources identify columns by the physical field ID stored with the data, never by field name. Recreate the target collection so that every field, StructArray field, and subfield carries the same field ID, and the same `max_field_id`, as the source: use a backup tool that passes `preserve_field_ids=true` in the create-collection request, or replay the same sequence of schema changes on an identical initial schema. Rows read back correctly only when the IDs match.
+- **Recreate the target with the source's field IDs.** Both sources identify columns by the physical field ID stored with the data, never by field name. Backup tools preserve the original field IDs when they recreate the collection; otherwise, replay the same sequence of schema changes on an identical initial schema.
 
-- **Match types at each field ID.** Binlog import does not compare the source schema with the target schema before reading: if one field ID maps to different types at the source and the target, the import fails during the read. Snapshot-source import validates before it reads and rejects a source whose vector type, vector dimension, nullability, or element-nullability differs from the target, or whose VarChar `max_length` exceeds what the target allows.
+- **Know what is checked before the read.** Snapshot-source import validates the source schema up front across scalar fields and StructArray subfields, and rejects mismatches in vector type, vector dimension, field nullability, vector-array element type or element nullability, or a VarChar `max_length` above what the target allows. Binlog restore does not compare schemas: for Storage V1 backups the missing-column check runs up front, while for Storage V2 segments the up-front check covers vector fields only, and a missing required scalar column surfaces as a read failure.
 
 - **Expect null fills for added subfields.** Segments written before a subfield was added do not store its column. When the missing subfield is element-nullable, the import rebuilds each Struct element with the element count of a stored sibling subfield and fills that many null values — for a nested array subfield, that many null inner arrays. A nullable StructArray field whose subfields are all absent from a segment restores as null values.
 
-- **Know when the import is rejected.** The import fails when a required column has no source data: a target field that is not nullable, has no default value, is not the dynamic field, and is not a function-output field (a function-output field with no source data is rejected in all cases, because functions do not re-run during a restore); a vector column that is neither nullable nor element-nullable; or a StructArray field whose stored data lacks a subfield that is not element-nullable. A StructArray field with none of its subfields stored is rejected when the field is not nullable. For Storage V2 or V3 segments, the up-front check covers vector fields, and a missing required scalar column surfaces as a read failure.
+- **Know when the import is rejected.** The import fails when a required column has no source data: a target field that is not nullable, has no default value, and is not the dynamic field — function-output fields included, because functions do not re-run during a restore; a vector column that is neither nullable nor element-nullable; or a StructArray field whose stored data lacks a subfield that is not element-nullable. A StructArray field with none of its subfields stored is rejected when the field is not nullable.
 
-- **Account for deletes.** Binlog import reads segment insert logs by prefix and does not read L0 delete segments, so rows deleted at the source reappear after the restore. Snapshot-source import reads each segment's exact snapshot files and applies the snapshot's deletes. To reproduce the exact source state, compact the source before the backup or use a snapshot instead.
+- **Account for deletes.** Binlog restore replays the segment-level deltalogs that the backup includes but not L0 deletes, so rows deleted at the source may reappear after the restore. To reproduce the exact source state, compact the source before the backup, or use snapshot-source import, which applies the snapshot's deletes.
 
 For the schema-side limits, see [StructArray Limits](structarray-limits.md#Import-and-storage-limits).
 

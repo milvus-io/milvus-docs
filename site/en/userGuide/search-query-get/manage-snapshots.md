@@ -22,7 +22,6 @@ In this guide, you will learn how to create and manage snapshots, including
 - [Restore an external snapshot](#Restore-an-external-snapshot),
 
 <!-- doc:block:end id="manage-snapshots-export-toc" -->
-- [Import snapshot data into an existing collection](#Import-snapshot-data-into-an-existing-collection),
 - [List restoration jobs](#List-restoration-jobs), and
 - [Get restoration state](#Get-restoration-state).
 
@@ -620,12 +619,6 @@ The restoration uses a **copy-segment** mechanism instead of data import, which 
 - avoids data rewriting and index rebuilding, resulting in significantly faster restore times, and
 - ensures a 10- to 100-fold performance increase compared with traditional backup and restore methods
 
-<div class="alert note">
-
-The field-ID preservation above is built into snapshot restore and requires no extra settings. It is different from the `preserve_field_ids` CreateCollection property, which is a one-shot instruction for tools that rebuild a collection from stored data files and need the recreated schema to keep the source field IDs. `preserve_field_ids` is validated at creation time but is not persisted: `DescribeCollection` and snapshots do not return it, so restore tools must send it on every such create. For details, refer to [Preserve field IDs on create](create-collection.md#Preserve-field-IDs-on-create).
-
-</div>
-
 To restore a snapshot, do as follows:
 
 <div class="multipleCode">
@@ -731,115 +724,6 @@ curl --request POST \
 
 For details on monitoring the progress of a restoration job, refer to [Get restoration state](#Get-restoration-state).
 
-## Import snapshot data into an existing collection
-
-`RestoreSnapshot` always creates a **new** collection. To load snapshot data into a collection that **already exists**, use the bulk import API with a snapshot as the data source. The two operations have different contracts:
-
-| Behavior | Snapshot-sourced import | RestoreSnapshot |
-| --- | --- | --- |
-| Target collection | Must already exist | Must not exist |
-| Schema authority | Target collection | Snapshot |
-| Target partition | Existing partitions selected by default or by name, or explicit `partition_mapping` | Partitions recreated from snapshot |
-| Data path | Decodes rows and writes new segments | Copies physical segment files |
-| Index behavior | Target indexes build normally | Snapshot index definitions and files restored |
-
-Because a snapshot-sourced import decodes rows and routes them through ordinary import admission, the target collection's schema is authoritative: primary key values from the snapshot are preserved, fields missing from the snapshot data take the target schema's defaults or null values, and source-only columns that the target schema does not declare are dropped. Deletes recorded in the snapshot are applied during the import.
-
-To import a snapshot, send an import request with the following options:
-
-| Option | Description |
-| --- | --- |
-| `backup` | Must be `"true"`. |
-| `source_type` | Must be `"snapshot"`. |
-| `auto_commit` | Optional. Set to `"false"` to review the imported data before committing it manually; the data only becomes visible after the job is committed. |
-| `partition_name` | Optional. Omit it to import into the default partition (`_default`); otherwise it must name an existing partition of the target collection. Do not set it on a collection that uses a partition key — rows are hashed across the existing partitions instead. |
-| `partition_mapping` | Optional. A JSON string mapping every source partition name to an existing target partition name, such as `"{\"A\":\"X\",\"B\":\"Y\"}"`. All source partitions, including empty ones, must be covered. Many-to-one mappings are allowed. It cannot be combined with `partition_name` or a partition-key target collection. |
-| `external_spec` | Optional. A JSON string with `extfs` settings (cloud provider, region, credentials) for a snapshot stored on external storage. Omit it when the metadata URI points to the instance's own object storage. |
-
-The `files` field carries **exactly one** snapshot metadata URI, such as `s3://milvus-bucket/snapshots/<source-collection-id>/metadata/<snapshot-id>.json`. When `external_spec` is omitted, the URI must point at the instance's own storage (same provider, bucket, and endpoint), or be a bucket-relative object key ending in `snapshots/<source-collection-id>/metadata/<snapshot-id>.json`.
-
-<div class="multipleCode">
-    <a href="#python">Python</a>
-    <a href="#go">Go</a>
-    <a href="#bash">cURL</a>
-</div>
-
-```python
-import json
-from pymilvus.bulk_writer import bulk_import
-
-url = f"http://127.0.0.1:19530"
-
-resp = bulk_import(
-    url=url,
-    collection_name="existing_collection",
-    files=[["s3://milvus-bucket/snapshots/100/metadata/123.json"]],
-    options={
-        "auto_commit": "false",
-        "backup": "true",
-        "source_type": "snapshot",
-    },
-)
-
-job_id = resp.json()['data']['jobId']
-print(json.dumps(resp.json(), indent=4))
-```
-
-```go
-import (
-    "github.com/milvus-io/milvus/client/v3/bulkwriter"
-)
-
-importOption := bulkwriter.NewBulkImportOption(baseURL, "existing_collection", [][]string{{"s3://milvus-bucket/snapshots/100/metadata/123.json"}}).
-    WithOption("auto_commit", "false").
-    WithOption("backup", "true").
-    WithOption("source_type", "snapshot")
-
-importResp, err := bulkwriter.BulkImport(ctx, importOption)
-if err != nil {
-    panic(err)
-}
-jobID := importResp.Data.JobID
-
-// Wait for the job to reach the Uncommitted state, verify the data, then commit it.
-_, err = bulkwriter.CommitImport(ctx, bulkwriter.NewCommitImportOption(baseURL, jobID))
-if err != nil {
-    panic(err)
-}
-```
-
-```bash
-export CLUSTER_ENDPOINT="{{var.example_endpoint}}"
-export TOKEN="{{var.example_token}}"
-
-curl --request POST \
---url "${CLUSTER_ENDPOINT}/v2/vectordb/jobs/import/create" \
---header "Authorization: Bearer ${TOKEN}" \
---header "Content-Type: application/json" \
---header "Request-Timeout: 10" \
--d '{
-    "collectionName": "existing_collection",
-    "files": [
-        ["s3://milvus-bucket/snapshots/100/metadata/123.json"]
-    ],
-    "options": {
-        "backup": "true",
-        "source_type": "snapshot",
-        "auto_commit": "false"
-    }
-}'
-```
-
-The import runs as an ordinary import job: you can track its progress with the import job APIs, and with `auto_commit=false` the imported rows stay invisible until you commit the job manually, which lets you verify the data first. For details on checking import progress, refer to [Check import progress](import-data.md#Check-import-progress).
-
-<div class="alert note">
-
-- Snapshot-sourced imports require the cluster-level **ImportBinlog** privilege in addition to the collection-level Import privilege when authorization is enabled, because a snapshot import reads {{var.product_name}}'s internal storage layout rather than caller-staged files.
-- The following combinations are rejected: `storage_version` set together with `source_type=snapshot`, `l0_import=true`, the legacy `source_partition_name` option, and the per-request `storage.*` source options described in [Import from an external S3-compatible bucket](import-data.md#Import-from-an-external-S3-compatible-bucket).
-- If the snapshot lives on external storage, pass its `extfs` settings via `external_spec`; a URI naming another endpoint without `external_spec` is rejected before a job is created.
-
-</div>
-
 ## Drop snapshot
 
 You can drop a snapshot if it is no longer needed. You are advised to remove old snapshots regularly to save storage.
@@ -934,8 +818,6 @@ A snapshot manifest lives in the same object storage as the source collection an
 - survives the source snapshot or collection being dropped.
 
 The export runs as an asynchronous job and returns a job ID. Note that snapshots of external collections cannot be exported.
-
-**Copy concurrency tuning.** Export copies data files through copy tasks executed by DataNodes. Each DataNode runs at most `CPU cores × dataNode.snapshot.copyConcurrencyPerCPUCore` concurrent file copies (default 8 per core), and this node-wide permit pool is shared by snapshot export and snapshot restore copy tasks on that node, so raising it affects both. The pool is sized once at DataNode startup, so changing the knob requires a restart. Jobs are split into copy tasks of at most `dataCoord.import.maxSegmentsPerCopyTask` segments (default 100) each; that cap bounds the size of one task and is independent of the per-node concurrency. The former `dataCoord.snapshot.exportCopyConcurrency` knob no longer has any effect.
 
 | Parameter | Description |
 | --- | --- |
