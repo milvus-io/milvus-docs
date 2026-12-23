@@ -128,12 +128,12 @@ To create the schema for an external collection, you need to specify the source 
    </tr>
    <tr>
      <td><p><code>format</code></p></td>
-     <td><p>Format of the target source data. Use <code>parquet</code> for Parquet files or <code>iceberg-table</code> for an Iceberg table. For Iceberg, <code>external_source</code> must point to the table's metadata JSON file.</p></td>
+     <td><p>Format of the target source data. Use <code>parquet</code> for Parquet files, <code>lance-table</code> for a Lance dataset directory, <code>vortex</code> for Vortex files, or <code>iceberg-table</code> for an Iceberg table. For Iceberg, <code>external_source</code> must point to the table's metadata JSON file.</p></td>
      <td><p><code>parquet</code></p></td>
    </tr>
    <tr>
      <td><p><code>snapshot_id</code></p></td>
-     <td><p>A valid snapshot ID from the Iceberg table's metadata. This parameter applies only when you set <code>format</code> to <code>iceberg-table</code>.</p></td>
+     <td><p>A valid snapshot ID from the source table's metadata. For Iceberg (<code>iceberg-table</code>), it pins the Iceberg snapshot to read. For Lance (<code>lance-table</code>), it pins a specific Lance dataset version, so refreshes keep reading that version even after the dataset is overwritten. Omit it to always read the latest version. This parameter applies only when you set <code>format</code> to <code>iceberg-table</code> or <code>lance-table</code>.</p></td>
      <td><p><code>473984310232959286</code></p></td>
    </tr>
    <tr>
@@ -162,6 +162,26 @@ Set `external_source` to your metadata file, such as `s3://s3.us-west-2.amazonaw
 ```
 
 For supported storage providers and Iceberg restrictions, see [Storage V3](storage-v3.md).
+
+</details>
+
+<details summary="Lance dataset example">
+
+For a Lance dataset directory on AWS S3, set `external_source` to the dataset directory URI and `format` to `lance-table`. To pin a fixed dataset version instead of always reading the latest one, add `snapshot_id` with the target Lance version number.
+
+```json
+{
+    "format": "lance-table",
+    "snapshot_id": "1",
+    "extfs": {
+        "cloud_provider": "aws",
+        "region": "us-west-2",
+        "use_iam": "true"
+    }
+}
+```
+
+`snapshot_id` accepts the version number as a JSON number or a numeric string, such as `"1"`. After refreshing the collection, confirm that the pinned version is being read by comparing the row count — for example, `count(*)` through a query or the collection's `row_count` statistic — against the number of rows in that version of the dataset. A value that cannot be parsed as a version number is ignored and the collection reads the latest version, so double-check the value if rows from a newer overwrite appear.
 
 </details>
 
@@ -410,6 +430,55 @@ Once you have obtained the IAM Role ARN and the External ID, you can set up the 
    </tr>
 </table>
 
+### Use a credential broker
+
+Instead of embedding static credentials in `external_spec`, you can have {{var.product_name}} fetch time-limited storage credentials from a credential broker service. Set `extfs.credential_endpoint` to the broker's HTTP(S) endpoint URL; the credentials it returns are used to access the external data, and the broker endpoint itself must be allow-listed by the cluster operator. Milvus re-validates the external source and spec on every refresh, so if the endpoint is later removed from `common.security.credentialBrokerAllowedEndpoints`, subsequent refresh jobs fail with an `external source/spec failed revalidation` error.
+
+```json
+{
+    "format": "...",
+    "extfs": {
+        "cloud_provider": "aws",
+        "region": "us-west-2",
+        "use_iam": "true",
+        "credential_endpoint": "https://broker.example.com/token?scope=s3"
+    }
+}
+```
+
+The required settings differ by storage provider:
+
+<table>
+   <tr>
+      <th><p>Provider</p></th>
+      <th><p>Required settings alongside <code>credential_endpoint</code></p></th>
+      <th><p>Rejected settings</p></th>
+   </tr>
+   <tr>
+      <td><p>S3-compatible (<code>cloud_provider</code> of <code>aws</code>, <code>aliyun</code>, or <code>tencent</code>)</p></td>
+      <td><p><code>region</code>, plus <code>role_arn</code> (or <code>use_iam: "true"</code> to use the node identity instead of assuming a role)</p></td>
+      <td><p><code>access_key_id</code>, <code>access_key_value</code>, <code>anonymous</code></p></td>
+   </tr>
+   <tr>
+      <td><p>GCP (<code>cloud_provider</code> of <code>gcp</code>)</p></td>
+      <td><p><code>use_iam: "true"</code> to use the broker's own identity, or <code>gcp_target_service_account</code> to impersonate a target service account</p></td>
+      <td><p><code>role_arn</code>, <code>access_key_id</code>, <code>access_key_value</code>, <code>external_id</code>, <code>session_name</code>, <code>anonymous</code></p></td>
+   </tr>
+   <tr>
+      <td><p>Azure (<code>cloud_provider</code> of <code>azure</code>, with an <code>azure://</code> source URI)</p></td>
+      <td><p><code>access_key_id</code> carrying the storage account name, plus <code>azure_client_id</code>, <code>azure_tenant_id</code>, and <code>region</code>; with <code>use_iam: "true"</code>, only the storage account name is required</p></td>
+      <td><p><code>access_key_value</code>, <code>role_arn</code>, <code>anonymous</code>; broker IAM also rejects <code>external_id</code> and <code>session_name</code></p></td>
+   </tr>
+</table>
+
+<div class="alert note">
+
+- Credential modes are mutually exclusive: an `external_spec` can use exactly one of static AK/SK, `role_arn`, `use_iam=true`, `gcp_target_service_account`, a credential broker, or `anonymous=true`.
+- The optional `load_frequency` credential-refresh interval must be an integer number of seconds between 900 and 3600 for broker-based access.
+- The cluster operator must allow-list the broker endpoint in `common.security.credentialBrokerAllowedEndpoints`. This configuration defaults to an empty list, which means all credential broker requests are denied. For details, refer to [common.security.credentialBrokerAllowedEndpoints](configure_common.md#commonsecuritycredentialBrokerAllowedEndpoints).
+
+</div>
+
 </details>
 
 <!-- doc:block:end id="external-collection-step1" -->
@@ -545,6 +614,43 @@ export schema="{
 
 - In addition to top-level fields, an external collection can include StructArray fields whose elements are read from a Struct or list-of-Structs column in the external data source. For details, see [Use a StructArray field in an external collection](create-structarray-field.md#Use-a-StructArray-field-in-an-external-collection--Milvus-307).
 - The dynamic field is available only in external collections that use the `milvus-table` format, where the hidden `$meta` column is supplied by the source snapshot. Enabling the dynamic field in an external collection with any other format fails. For details, see [Enable Dynamic Field](enable-dynamic-field.md).
+
+</div>
+
+### Map precomputed sparse vectors
+
+An external collection can expose a sparse vector field whose values are precomputed in the source data. Declare the field as `SPARSE_FLOAT_VECTOR` and map it to the source column with `external_field` as you would for any other field:
+
+```python
+schema.add_field(
+    field_name="sparse_vec",
+    datatype=DataType.SPARSE_FLOAT_VECTOR,
+    external_field="sparse_vec" # column name in the external data file
+)
+```
+
+The source column can store sparse vectors in any of the following representations, provided the source file format supports it:
+
+| Representation | Description |
+| --- | --- |
+| Arrow `map<index, weight>` | An Arrow Map column with integer indices and floating-point weights. |
+| Arrow `struct<indices: list<I>, values: list<V>>` | A Struct column with parallel index and weight lists. The child lists may be `list` or `large_list`. |
+| Binary | Raw bytes encoding consecutive `(uint32, float32)` index-weight pairs. A separate `dim` is not required. |
+
+Indices (`I`) may be typed `int32`, `uint32`, `int64`, or `uint64`, and weights (`V`) may be typed `float32` or `float64`.
+
+When the external data is read, rows are normalized to ascending indices without modifying the source files. The following source rows are rejected:
+
+- Rows containing duplicate indices.
+- Rows with an index outside the range `[0, UINT32_MAX)`.
+- Rows with a negative or non-finite weight, or a weight that does not fit a float32.
+- Binary rows that do not contain complete `(uint32, float32)` pairs.
+
+Null handling is permissive on whole rows but strict within them: nullable fields accept null rows, empty rows remain empty sparse vectors, and a non-null Struct whose two child lists are both null also represents an empty vector. However, a Struct with only one null child list, or null indices or weights inside a list, is rejected.
+
+<div class="alert note">
+
+- Adding a sparse vector field to an already-created external collection follows the same schema-evolution rules as other fields: map it with `external_field` and refresh the collection. For the evolution limits, refer to [Alter External Collection Schema](alter-external-collection-schema.md).
 
 </div>
 
