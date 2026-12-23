@@ -121,6 +121,12 @@ The following table lists the parameters that can be configured in `params` when
      <td><p><strong>Type</strong>: Boolean</p><p><strong>Range</strong>: <code>true</code>, <code>false</code></p><p><strong>Default value</strong>: <code>true</code></p></td>
      <td><p>Set to <code>true</code> for <strong>higher search accuracy</strong> and when storage space is not a primary concern. The original vector data enables more precise similarity calculations during re-ranking.</p><p>Set to <code>false</code> to <strong>reduce storage overhead</strong> and memory usage, especially for large datasets. However, this may result in slightly lower search accuracy as the re-ranking phase will use quantized vectors.</p><p><strong>Recommended</strong>: Use <code>true</code> for production applications where accuracy is critical.</p></td>
    </tr>
+   <tr>
+     <td><p><code>sub_dim</code></p></td>
+     <td><p>The dimension of each subspace in the quantization stage. The number of subquantizers equals the vector dimension divided by <code>sub_dim</code>. The vector dimension (<em>dim</em>) must be a multiple of <code>sub_dim</code>; otherwise index building fails.</p></td>
+     <td><p><strong>Type</strong>: Integer</p><p><strong>Range</strong>: [1, 65536]</p><p><strong>Default value</strong>: <code>2</code></p></td>
+     <td><p>In most cases, keep the default value of <code>2</code>. A larger <code>sub_dim</code> yields fewer subquantizers, which reduces index size and search accuracy; a smaller <code>sub_dim</code> improves quantization granularity at the cost of a larger index and slower search.</p><p>Ensure the vector dimension is a multiple of <code>sub_dim</code>.</p></td>
+   </tr>
 </table>
 
 ### Index-specific search params
@@ -136,9 +142,9 @@ The following table lists the parameters that can be configured in `search_param
    </tr>
    <tr>
      <td><p><code>reorder_k</code></p></td>
-     <td><p>Controls the number of candidate vectors that are refined during the re-ranking phase. This parameter determines how many top candidates from the initial partitioning and quantization stages are re-evaluated using more precise similarity calculations.</p></td>
-     <td><p><strong>Type</strong>: Integer</p><p><strong>Range</strong>: [1, <em>int_max</em>]</p><p><strong>Default value</strong>: None</p></td>
-     <td><p>A larger <code>reorder_k</code> generally leads to <strong>higher search accuracy</strong> as more candidates are considered during the final refinement phase. However, this also <strong>increases search time</strong> due to additional computation.</p><p>Consider increasing <code>reorder_k</code> when achieving high recall is critical and search speed is less of a concern. A good starting point is 2-5x your desired <code>limit</code> (TopK results to return).</p><p>Consider decreasing <code>reorder_k</code> to prioritize faster searches, especially in scenarios where a slight reduction in accuracy is acceptable.</p><p>In most cases, we recommend you set a value within this range: [<em>limit</em>, <em>limit</em> * 5].</p></td>
+     <td><p>Controls the number of candidate vectors that are refined during the re-ranking phase. This parameter determines how many top candidates from the initial partitioning and quantization stages are re-evaluated using more precise similarity calculations. If not set, <code>reorder_k</code> defaults to <em>limit</em> (the number of TopK results requested).</p></td>
+     <td><p><strong>Type</strong>: Integer</p><p><strong>Range</strong>: [1, <em>int_max</em>]</p><p><strong>Default value</strong>: <em>limit</em></p></td>
+     <td><p>A larger <code>reorder_k</code> generally leads to <strong>higher search accuracy</strong> as more candidates are considered during the final refinement phase. However, this also <strong>increases search time</strong> due to additional computation.</p><p>Its value must be greater than or equal to <em>limit</em>; otherwise the search returns an error.</p><p>Consider increasing <code>reorder_k</code> when achieving high recall is critical and search speed is less of a concern. A good starting point is 2-5x your desired <code>limit</code> (TopK results to return).</p><p>Consider decreasing <code>reorder_k</code> to prioritize faster searches, especially in scenarios where a slight reduction in accuracy is acceptable.</p><p>In most cases, we recommend you set a value within this range: [<em>limit</em>, <em>limit</em> * 5].</p></td>
    </tr>
    <tr>
      <td><p><code>nprobe</code></p></td>
