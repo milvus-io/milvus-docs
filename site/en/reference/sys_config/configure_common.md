@@ -135,96 +135,6 @@ summary: Learn how to configure common for Milvus.
 </table>
 
 
-## `common.arrow.cpuThreadPoolCoefficient`
-
-<table id="common.arrow.cpuThreadPoolCoefficient">
-  <thead>
-    <tr>
-      <th class="width80">Description</th>
-      <th class="width20">Default Value</th> 
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <li>Coefficient for the process-wide Arrow CPU pool, which is also the worker count of the shared storage runtime.</li>
-        <li>The pool size resolves to the number of CPU cores multiplied by this coefficient (at least 1), capped by <code>common.arrow.cpuThreadPoolMaxCapacity</code> when that value is greater than 0.</li>
-        <li>Setting this to 0 uses the number of CPU cores and ignores the max capacity.</li>
-        <li>Must be a finite, non-negative number. These settings configure the storage runtime once at startup and are shared by all components in the process; changing them requires a restart. This parameter is not exported to the default configuration file.</li>
-      </td>
-      <td>1</td>
-    </tr>
-  </tbody>
-</table>
-
-
-## `common.arrow.cpuThreadPoolMaxCapacity`
-
-<table id="common.arrow.cpuThreadPoolMaxCapacity">
-  <thead>
-    <tr>
-      <th class="width80">Description</th>
-      <th class="width20">Default Value</th> 
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <li>Upper bound on the Arrow CPU pool and shared storage runtime worker count. 0 disables the cap.</li>
-        <li>Has no effect when <code>common.arrow.cpuThreadPoolCoefficient</code> is 0.</li>
-        <li>Must be a non-negative integer. Changing this setting requires a restart.</li>
-      </td>
-      <td>0</td>
-    </tr>
-  </tbody>
-</table>
-
-
-## `common.arrow.ioThreadPoolCoefficient`
-
-<table id="common.arrow.ioThreadPoolCoefficient">
-  <thead>
-    <tr>
-      <th class="width80">Description</th>
-      <th class="width20">Default Value</th> 
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <li>Multiplier used to size the process-wide Arrow IO thread pool. The resulting pool size also sets the maximum number of blocking threads in the shared Rust (Tokio) runtime used by milvus-storage.</li>
-        <li>The pool size resolves to the number of CPU cores multiplied by this coefficient (at least 1), capped by <code>common.arrow.ioThreadPoolMaxCapacity</code> when that value is greater than 0.</li>
-        <li>Setting this to 0 uses 8 threads and ignores the max capacity. Note that this differs from the CPU pool, where 0 means the number of CPU cores.</li>
-        <li>Must be a finite, non-negative number. Changing this setting requires a restart. This parameter is not exported to the default configuration file.</li>
-      </td>
-      <td>1</td>
-    </tr>
-  </tbody>
-</table>
-
-
-## `common.arrow.ioThreadPoolMaxCapacity`
-
-<table id="common.arrow.ioThreadPoolMaxCapacity">
-  <thead>
-    <tr>
-      <th class="width80">Description</th>
-      <th class="width20">Default Value</th> 
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <li>Upper bound on the Arrow IO pool size and the blocking-thread limit of the shared Rust (Tokio) runtime used by milvus-storage. 0 disables the cap.</li>
-        <li>Has no effect when <code>common.arrow.ioThreadPoolCoefficient</code> is 0.</li>
-        <li>Must be a non-negative integer. Changing this setting requires a restart.</li>
-      </td>
-      <td>0</td>
-    </tr>
-  </tbody>
-</table>
-
-
 ## `common.gracefulTime`
 
 <table id="common.gracefulTime">
@@ -549,24 +459,6 @@ summary: Learn how to configure common for Milvus.
     <tr>
       <td>        Collection level admin privileges      </td>
       <td>Query,Search,IndexDetail,GetFlushState,GetLoadState,GetLoadingProgress,HasPartition,ShowPartitions,DescribeCollection,DescribeAlias,GetStatistics,ListAliases,Load,Release,Insert,Delete,Upsert,Import,Flush,Compaction,LoadBalance,CreateIndex,DropIndex,CreatePartition,DropPartition,CreateAlias,DropAlias</td>
-    </tr>
-  </tbody>
-</table>
-
-
-## `common.security.credentialBrokerAllowedEndpoints`
-
-<table id="common.security.credentialBrokerAllowedEndpoints">
-  <thead>
-    <tr>
-      <th class="width80">Description</th>
-      <th class="width20">Default Value</th> 
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>        Configured initial Broker URLs for external tables, including legacy Azure Brokers. The value is a JSON array string of HTTP(S) endpoint URLs, not a YAML list or a comma-separated string, for example <code>"[\"https://broker.example.com/token?scope=a,b\"]"</code>. An external table request whose <code>extfs.credential_endpoint</code> is not on this allow-list is rejected. Empty or <code>[]</code> denies all credential brokers. Redirects follow the storage SDK defaults; redirect targets are not checked. Changing this value requires restarting all Milvus components.      </td>
-      <td>[]</td>
     </tr>
   </tbody>
 </table>
