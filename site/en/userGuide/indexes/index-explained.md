@@ -33,7 +33,7 @@ The following table lists the mapping relationship between field data types and 
    </tr>
    <tr>
      <td><p>SPARSE_FLOAT_VECTOR</p></td>
-     <td><p>SPARSE_INVERTED_INDEX</p></td>
+     <td><ul><li><p>SPARSE_INVERTED_INDEX</p></li><li><p>SPARSE_WAND <sup>(deprecated since Milvus 2.5.4; still accepted for backward compatibility)</sup></p></li></ul></td>
    </tr>
    <tr>
      <td><p>VARCHAR</p></td>
