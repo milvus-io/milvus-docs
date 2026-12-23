@@ -817,6 +817,8 @@ Adding a write condition to an upsert request turns it into a partial update: fi
 | `op` | `gt` writes the row when the incoming version is greater than the stored version. `gte` also accepts an equal version. |
 | `on_missing` (REST: `onMissing`) | Policy for rows whose primary key does not exist: `insert` (default) inserts them as new entities, `skip` treats them as successful no-ops, and `error` fails the request. |
 
+Both `op` and `on_missing` values are case-insensitive.
+
 Outcome of the comparison for a row that exists:
 
 | Stored version | `gt` | `gte` |
@@ -835,7 +837,7 @@ Additional rules:
 - All rows in the request must carry the same set of fields, as in merge mode.
 - Each request must contain unique primary keys.
 - The comparison covers the partition that the request targets. Rows with the same primary key in other partitions are not protected.
-- Deleted rows lose their version history: a later insert of the same primary key accepts any version.
+- Deleted rows lose their version history: a later insert of the same primary key accepts any version. Under the default `insert` policy, such a request recreates the deleted row; set `on_missing` to `skip` if deleted rows should stay deleted.
 
 The following example updates `my_collection`, which stores an integer `version` column. Before running it, the collection contains `id=1` with `version=3` and `id=2` with `version=9`. The row with `id=1` carries a newer version and is written; the row with `id=2` carries a stale version and is skipped.
 
