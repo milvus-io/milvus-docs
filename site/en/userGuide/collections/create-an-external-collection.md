@@ -181,7 +181,7 @@ For a Lance dataset directory on AWS S3, set `external_source` to the dataset di
 }
 ```
 
-`snapshot_id` accepts the version number as a JSON number or a numeric string, such as `"1"`. After refreshing the collection, confirm that the pinned version is being read by comparing the row count — for example, `count(*)` through a query or the collection's `row_count` statistic — against the number of rows in that version of the dataset. A value that cannot be parsed as a version number is ignored and the collection reads the latest version, so double-check the value if rows from a newer overwrite appear.
+`snapshot_id` accepts the version number as a JSON number or a numeric string, such as `"1"`. After refreshing the collection, confirm that the pinned version is being read by comparing the row count — for example, `count(*)` through a query or the collection's `row_count` statistic — against the number of rows in that version of the dataset. A value that cannot be parsed as an integer, such as `"v2"`, is rejected: creating the collection or refreshing it fails with an invalid-spec error, rather than silently falling back to the latest version. Only omitting `snapshot_id` selects the latest version at refresh.
 
 </details>
 
@@ -425,7 +425,7 @@ Once you have obtained the IAM Role ARN and the External ID, you can set up the 
    </tr>
    <tr>
      <td><p><code>extfs.load_frequency</code></p></td>
-     <td><p>Interval at which {{var.product_name}} retrieves temporary authentication credentials in seconds.</p></td>
+     <td><p>Requested lifetime (TTL) of the temporary credentials, in seconds.</p></td>
      <td><p><code>900</code></p></td>
    </tr>
 </table>
@@ -456,7 +456,7 @@ The required settings differ by storage provider:
    </tr>
    <tr>
       <td><p>S3-compatible (<code>cloud_provider</code> of <code>aws</code>, <code>aliyun</code>, or <code>tencent</code>)</p></td>
-      <td><p><code>region</code>, plus <code>role_arn</code> (or <code>use_iam: "true"</code> to use the node identity instead of assuming a role)</p></td>
+      <td><p><code>region</code>, plus <code>role_arn</code> (or <code>use_iam: "true"</code> to have the broker use its own IAM identity instead of assuming the role)</p></td>
       <td><p><code>access_key_id</code>, <code>access_key_value</code>, <code>anonymous</code></p></td>
    </tr>
    <tr>
@@ -466,15 +466,15 @@ The required settings differ by storage provider:
    </tr>
    <tr>
       <td><p>Azure (<code>cloud_provider</code> of <code>azure</code>, with an <code>azure://</code> source URI)</p></td>
-      <td><p><code>access_key_id</code> carrying the storage account name, plus <code>azure_client_id</code>, <code>azure_tenant_id</code>, and <code>region</code>; with <code>use_iam: "true"</code>, only the storage account name is required</p></td>
-      <td><p><code>access_key_value</code>, <code>role_arn</code>, <code>anonymous</code>; broker IAM also rejects <code>external_id</code> and <code>session_name</code></p></td>
+      <td><p><code>access_key_id</code> carrying the storage account name, plus <code>azure_client_id</code>, <code>azure_tenant_id</code>, and <code>region</code>; with <code>use_iam: "true"</code>, only the storage account name is required when the source URI names the Azure Storage authority (<code>azure://&lt;authority&gt;/&lt;container&gt;/&lt;path&gt;</code>). With the <code>azure://&lt;container&gt;/&lt;path&gt;</code> form, <code>region</code> is still required so the authority can be resolved.</p></td>
+      <td><p><code>access_key_value</code>, <code>role_arn</code>, <code>gcp_target_service_account</code>, <code>anonymous</code>; broker IAM also rejects <code>external_id</code> and <code>session_name</code></p></td>
    </tr>
 </table>
 
 <div class="alert note">
 
-- Credential modes are mutually exclusive: an `external_spec` can use exactly one of static AK/SK, `role_arn`, `use_iam=true`, `gcp_target_service_account`, a credential broker, or `anonymous=true`.
-- The optional `load_frequency` credential-refresh interval must be an integer number of seconds between 900 and 3600 for broker-based access.
+- A credential broker is not a standalone credential mode: alongside `credential_endpoint`, the spec must carry the cloud identity settings for its provider — `role_arn` or `use_iam: "true"` for S3-compatible providers, `use_iam: "true"` or `gcp_target_service_account` for GCP, and the Azure settings above. Those identity settings remain mutually exclusive with one another and with static AK/SK and `anonymous=true`: an `external_spec` can use exactly one of them.
+- The optional `load_frequency` setting is the requested lifetime (TTL) of the temporary credentials, in seconds. It must be an integer between 900 and 3600 for S3-compatible and GCP credential brokers and for Azure broker IAM; the Azure non-IAM broker mode does not enforce this range.
 - The cluster operator must allow-list the broker endpoint in `common.security.credentialBrokerAllowedEndpoints`. This configuration defaults to an empty list, which means all credential broker requests are denied. For details, refer to [common.security.credentialBrokerAllowedEndpoints](configure_common.md#commonsecuritycredentialBrokerAllowedEndpoints).
 
 </div>
