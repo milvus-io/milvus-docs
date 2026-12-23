@@ -431,6 +431,29 @@ summary: Learn how to configure dataNode for Milvus.
 </table>
 
 
+## `dataNode.snapshot.copyConcurrencyPerCPUCore`
+
+<table id="dataNode.snapshot.copyConcurrencyPerCPUCore">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>Node-wide concurrent snapshot export/restore copy permits per CPU core: each DataNode allows up to CPU cores × this value concurrent file copies.</li>
+        <li>The permit pool is shared by snapshot export copy tasks and snapshot restore copy tasks on the node.</li>
+        <li>The pool is sized once at DataNode startup, so changing this value requires a restart.</li>
+        <li>This replaces the deprecated <code>dataCoord.snapshot.exportCopyConcurrency</code>, which no longer has any effect.</li>
+      </td>
+      <td>8</td>
+    </tr>
+  </tbody>
+</table>
+
+
 ## `dataNode.compaction.levelZeroBatchMemoryRatio`
 
 <table id="dataNode.compaction.levelZeroBatchMemoryRatio">
@@ -479,7 +502,7 @@ summary: Learn how to configure dataNode for Milvus.
   <tbody>
     <tr>
       <td>        Whether to enable mergeSort mode when performing mixCompaction.      </td>
-      <td>false</td>
+      <td>true</td>
     </tr>
   </tbody>
 </table>
@@ -516,6 +539,28 @@ summary: Learn how to configure dataNode for Milvus.
     <tr>
       <td>        The threshold for the ratio of unused space in existing LOB files for TEXT fields. During compaction, if this ratio is lower than the threshold, Milvus reuses the existing LOB files. If this ratio is greater than or equal to the threshold, Milvus rewrites the remaining LOB payloads into new LOB files to reclaim space.      </td>
       <td>0.3</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `dataNode.compaction.enableDeferredBloomFilter`
+
+<table id="dataNode.compaction.enableDeferredBloomFilter">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>Whether to defer sizing the primary-key Blocked Bloom filter in mix compactions that are estimated to produce multiple output segments. DataCoord reads this setting and passes it to DataNode in the compaction plan.</li>
+        <li>When enabled, Milvus builds the filter after compaction and sizes it by the actual number of rows written to each output segment instead of an upfront estimate; the estimated capacity is then only a hint for the initial hash cache. This avoids over-allocating memory when the estimate is too high, and an inaccurate estimate affects memory usage only, not correctness.</li>
+        <li>Mix compactions estimated to produce a single output segment always use the existing sizing path. This setting has no effect on the Basic Bloom filter type.</li>
+      </td>
+      <td>false</td>
     </tr>
   </tbody>
 </table>

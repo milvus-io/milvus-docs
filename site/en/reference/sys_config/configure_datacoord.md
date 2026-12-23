@@ -417,6 +417,29 @@ summary: Learn how to configure dataCoord for Milvus.
 </table>
 
 
+## `dataCoord.dataview.forceAllIndexReady`
+
+<table id="dataCoord.dataview.forceAllIndexReady">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>Whether to wait for all indexes on a segment to be ready before the segment appears in the indexed data view.</li>
+        <li>When true, both the vector and the scalar indexes of a segment must finish building before it enters the indexed data view. When false, only the indexes on vector fields are required.</li>
+        <li>A collection without vector fields falls back to requiring every scalar index on the collection to be finished.</li>
+        <li>This parameter is not exported to the default configuration file. To change it, add the key to your configuration file or update it at runtime. The default changed from false to true in v3.0.8.</li>
+      </td>
+      <td>true</td>
+    </tr>
+  </tbody>
+</table>
+
+
 ## `dataCoord.enableCompaction`
 
 <table id="dataCoord.enableCompaction">
@@ -1374,6 +1397,28 @@ summary: Learn how to configure dataCoord for Milvus.
     <tr>
       <td>        Indicates whether the import operation waits for the completion of index building.      </td>
       <td>true</td>
+    </tr>
+  </tbody>
+</table>
+
+
+## `dataCoord.import.maxSegmentsPerCopyTask`
+
+<table id="dataCoord.import.maxSegmentsPerCopyTask">
+  <thead>
+    <tr>
+      <th class="width80">Description</th>
+      <th class="width20">Default Value</th> 
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <li>Maximum segments per snapshot export or restore copy task, including TEXT snapshots; must be positive.</li>
+        <li>Export and restore jobs are split into copy tasks of at most this many segments each. This cap bounds the size of a single task; how many copies run at the same time on a DataNode is governed by <code>dataNode.snapshot.copyConcurrencyPerCPUCore</code>.</li>
+        <li>The former <code>dataCoord.snapshot.exportCopyConcurrency</code> knob is deprecated and no longer has any effect.</li>
+      </td>
+      <td>100</td>
     </tr>
   </tbody>
 </table>
