@@ -438,7 +438,7 @@ Related configuration of proxy, used to validate client requests and reduce the 
     <tr>
       <td>
         <li>Replica selection policy in multiple replicas load balancing: <code>round_robin</code>, <code>look_aside</code>, or <code>latency_weighted</code>.</li>
-        <li><code>latency_weighted</code> keeps per-channel, per-request-class latency statistics for each replica and sends each new read to the replica with the lowest expected latency, so a slow or failing replica receives a shrinking share of traffic while still being probed.</li>
+        <li><code>latency_weighted</code> spreads reads across eligible replicas in inverse proportion to their recent latency (or failure penalty) and in-flight count, keeping at least <code>proxy.latencyWeighted.minShare</code> on each replica so that slow or failing replicas receive a shrinking share of traffic while still being probed.</li>
         <li>Changed from <code>look_aside</code> to <code>latency_weighted</code> in v3.0.8.</li>
         <li>Live changes apply to new channel requests.</li>
       </td>
@@ -496,9 +496,9 @@ Related configuration of proxy, used to validate client requests and reduce the 
   <tbody>
     <tr>
       <td>
-        <li>Enable hedged Search/Query attempts across replicas, independent of <code>proxy.replicaSelectionPolicy</code>.</li>
+        <li>Enable hedged Search/Query attempts across replicas, independent of <code>proxy.replicaSelectionPolicy</code>. The default changed from <code>false</code> to <code>true</code> in Milvus 3.0.8.</li>
         <li>When a channel request has waited longer than the hedge delay (see <code>proxy.hedging.minDelay</code>) and a qualified alternative replica exists, the proxy dispatches at most one additional attempt to it; the first attempt to publish a result wins and the other is discarded.</li>
-        <li>The one hedge is counted across all retry rounds of the channel request, and hedges are suppressed when recent hedges rarely win, so healthy traffic pays no overhead.</li>
+        <li>The one hedge is counted across all retry rounds of the channel request. When recent hedges rarely win (win rate below 30%), hedges are suppressed except for a 10% probe rate, so healthy traffic pays little overhead; tail requests that have already waited longer than <code>max(minDelay, p99)</code> are still hedged. Channels with a single replica take a fast path without a hedge timer.</li>
       </td>
       <td>true</td>
     </tr>
@@ -939,7 +939,7 @@ Related configuration of proxy, used to validate client requests and reduce the 
   </thead>
   <tbody>
     <tr>
-      <td>        The minimum data ratio required to return a partial search result instead of failing. The default of `1` disables partial results: a search fails when the shard distribution is not fully serviceable. If set to a value between 0 and 1, a search is served once the loaded data ratio on a shard reaches this value, and results returned while some segments are still loading or not yet readable may be incomplete.      </td>
+      <td>        The minimum data ratio required to return a partial search result instead of failing. The default of <code>1</code> disables partial results: a search fails when the shard distribution is not fully serviceable. Any value below 1, including <code>0</code>, enables partial results. When this value is below 1, searches do not wait for the latest streaming data to become visible and read at the current timestamp instead. Coverage is checked against the loaded sealed-segment row count in two stages: shard admission requires the channel-wide loaded ratio to reach this value, and when segment search subtasks fail or required sealed segments are offline or still loading, a partial result is returned if the required segments, after partition filtering and pruning, meet the ratio (evaluated per sub-request in hybrid search). A search over growing segments only still fails even at <code>0</code>. Despite the <code>proxy.</code> prefix, this parameter is defined in the QueryNode configuration and read by QueryNodes; it is hot-updatable.      </td>
       <td>1</td>
     </tr>
   </tbody>

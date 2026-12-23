@@ -1097,7 +1097,7 @@ Related configuration of queryNode, used to run hybrid search between vector and
         <li>The share of the time a read task (search/query) has left before its deadline, at the moment it is queued, that it may wait in the queue. The resulting per-task limit is additionally capped by <code>maxQueueWait</code>; a task without a deadline may wait up to <code>maxQueueWait</code>.</li>
         <li>A task is refused at enqueue when the queue wait observed over <code>queueWaitSustainWindow</code> already exceeds half of its limit, so that the proxy can turn to another replica while the request still has time left. Without another eligible replica, the refusal is returned to the caller. Once let in, a task runs even if it waits past this limit; it is dropped only after waiting four times the limit.</li>
         <li>Tasks labeled as delete-by-expression queries or stage-2 requeries are exempt from this wait limit; queue capacity and deadlines still apply.</li>
-        <li>0 disables the limit: a task waits until it is executed or its deadline passes.</li>
+        <li>0 disables the limit: a task waits until it is executed or its deadline passes. The default changed from <code>0</code> to <code>0.15</code> in Milvus 3.0.8.</li>
       </td>
       <td>0.15</td>
     </tr>
@@ -1116,7 +1116,7 @@ Related configuration of queryNode, used to run hybrid search between vector and
   </thead>
   <tbody>
     <tr>
-      <td>        The longest a read task may wait in the queue when <code>maxQueueWaitRatio</code> is positive, whatever its deadline, and what a task without a deadline may wait. It supports duration strings such as 500ms and 1s.      </td>
+      <td>        Caps the per-task queue wait limit when <code>maxQueueWaitRatio</code> is positive: admission refuses a read task whose sustained wait exceeds half of this limit, and a task that has already been admitted is dropped once its wait exceeds four times this limit. The cap applies whatever the task's deadline; a task without a deadline may wait up to this limit. It supports duration strings such as 500ms and 1s.      </td>
       <td>1s</td>
     </tr>
   </tbody>
