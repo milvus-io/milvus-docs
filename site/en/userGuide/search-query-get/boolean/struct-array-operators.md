@@ -397,6 +397,9 @@ These functions accept the same analyzer configuration and parameters—such as 
 # Keyword match with minimum_should_match
 element_filter(chunks, TEXT_MATCH($[text], "vector index", minimum_should_match=2))
 
+# A review element must be English AND contain the exact phrase
+MATCH_ANY(reviews, $[lang] == "en" && PHRASE_MATCH($[body], "new york"))
+
 # Phrase match with slop combined with another subfield predicate
 MATCH_ANY(chunks, $[section] == "index" && PHRASE_MATCH($[text], "vector index", 2))
 
@@ -409,7 +412,9 @@ MATCH_ANY(chunks, TEXT_MATCH_FUZZY($[text], "vectro", max_edit_distance=1))
 
 Keep the following behavior and constraints in mind:
 
-- **Per-element indexing and phrase isolation**: Each Struct element is indexed as its own document in element-offset order. Phrase positions are isolated within individual elements, so a phrase cannot match across two separate elements at any slop value.
+- **Same-element conditions**: When an `element_filter` or `MATCH_*` predicate combines several subfield conditions with `&&`, all conditions must be satisfied by the same Struct element. `MATCH_ANY(reviews, $[lang] == "en" && PHRASE_MATCH($[body], "new york"))` selects an entity only when one review element has `lang` set to `"en"` and its `body` contains the exact phrase `"new york"`. An English review with a different body plus a separate review whose body contains the phrase do not match the filter.
+
+- **Per-element indexing and phrase isolation**: Each Struct element is indexed as its own document in element-offset order. Phrase positions are isolated within individual elements, so a phrase cannot match across two separate elements at any slop value. For example, review bodies `"new"` and `"york"` stored in two separate elements never satisfy `PHRASE_MATCH($[body], "new york")`.
 
 - **Null and empty-array semantics**: A null subfield value keeps its element position and validity, and follows the element-level null rules above: the predicate is unknown and the enclosing quantifier counts the element as a miss (see [Null values in element-level predicates](#Null-values-in-element-level-predicates--Milvus-306)). An empty StructArray contributes zero elements, and `MATCH_ANY` returns `false` while `MATCH_ALL` returns `true` on it.
 
