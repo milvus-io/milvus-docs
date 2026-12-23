@@ -431,6 +431,7 @@ summary: Learn how to configure dataCoord for Milvus.
       <td>
         <li>Whether to wait for all indexes on a segment to be ready before the segment appears in the indexed data view.</li>
         <li>When true, both the vector and the scalar indexes of a segment must finish building before it enters the indexed data view. When false, only the indexes on vector fields are required.</li>
+        <li>Even when true, a sorted segment whose row count is below <code>indexCoord.segment.minSegmentNumRowsToEnableIndex</code> (default <code>1024</code>) is exempt: it may enter the indexed data view and serve queries without its indexes finished.</li>
         <li>A collection without vector fields falls back to requiring every scalar index on the collection to be finished.</li>
         <li>This parameter is not exported to the default configuration file. To change it, add the key to your configuration file or update it at runtime. The default changed from false to true in v3.0.8.</li>
       </td>

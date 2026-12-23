@@ -207,13 +207,13 @@ With this setting, health probes and metrics scrapes remain open. Requests that 
 
 ## Cluster diagnostics authorization
 
-Some endpoints on the metrics port and two gRPC operations report data about the whole cluster: node addresses and hardware, segments, tasks, and the size and row count of every collection in every database.
+Some endpoints on the metrics port, the `GetMetrics` gRPC operation, and a RESTful quota endpoint report data about the whole cluster: node addresses and hardware, segments, tasks, and the size and row count of every collection in every database.
 
 | Endpoint or operation | What it returns |
 | --- | --- |
 | `GetMetrics` (gRPC), including the `system_info` metric | Cluster and node information reported through the metrics framework |
-| `GetQuotaMetrics` (gRPC), exposed in REST as `/v2/vectordb/quotacenter/describe` | Cluster quota and rate-limiting metrics |
-| Web console diagnostics routes: `/_cluster/info`, `/_qc/*`, `/_qn/*`, `/_dc/*`, `/_dn/*` | QueryCoord, QueryNode, DataCoord, and DataNode distributions, targets, replicas, resource groups, segments, and tasks |
+| `POST /v2/vectordb/quotacenter/describe` (RESTful; the server backs it with an internal `GetQuotaMetrics` RPC) | Cluster quota and rate-limiting metrics |
+| Web console diagnostics routes on the metrics port, under `/api/v1`: `/api/v1/_cluster/info`, `/api/v1/_qc/*`, `/api/v1/_qn/*`, `/api/v1/_dc/*`, `/api/v1/_dn/*`, `/api/v1/_index/list` | QueryCoord, QueryNode, DataCoord, and DataNode distributions, targets, replicas, resource groups, segments, tasks, and indexes |
 
 When `common.security.authorizationEnabled` is `true`, all of the above require cluster-admin privileges. A caller passes with any of the following:
 
@@ -221,7 +221,7 @@ When `common.security.authorizationEnabled` is `true`, all of the above require 
 - Membership in the built-in `ClusterAdmin` privilege group, which carries the `ManageOwnership` privilege.
 - Any role granted `ManageOwnership` globally.
 
-This check runs even when `adminAuthEnabled` is `false`. With the management gate off, the metrics port authenticates any configured user, but only callers holding the cluster-admin grant can read the diagnostics endpoints; a request that carries no verified caller identity is refused with HTTP 403. With `adminAuthEnabled` on, only `root` passes the management gate in the first place, and such requests then pass this check. When authorization is disabled, nothing changes.
+This check runs even when `adminAuthEnabled` is `false`. With the management gate off, the metrics port authenticates any configured user: a request that carries no valid user credentials is refused with HTTP 401 at the port's authentication layer, and a request that authenticates but does not hold the cluster-admin grant is refused with HTTP 403 by this check. With `adminAuthEnabled` on, only `root` passes the management gate in the first place, and such requests then pass this check. When authorization is disabled, nothing changes.
 
 The web console diagnostics are separate from Prometheus scraping: health probes and metrics scrapes of the metrics port remain open regardless of this setting.
 
