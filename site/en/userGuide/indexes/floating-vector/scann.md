@@ -116,6 +116,12 @@ The following table lists the parameters that can be configured in `params` when
      <td><p>A higher <em>nlist</em> increases pruning efficiency and typically speeds up coarse search, but partitions can get too small, which may reduce recall; a lower <em>nlist</em> scans larger clusters, improving recall but slowing search.</p></td>
    </tr>
    <tr>
+     <td><p><code>use_super_kmeans</code></p></td>
+     <td><p>Whether to use SuperKMeans, an optimized k-means implementation, to train the IVF-based coarse quantizer that creates the <code>nlist</code> partitions during index building.</p></td>
+     <td><p><strong>Type</strong>: Boolean</p><p><strong>Range</strong>: <code>true</code>, <code>false</code></p><p><strong>Default value</strong>: <code>true</code></p></td>
+     <td><p>In most cases, keep the default value of <code>true</code>. When the vector dimension is below 32, index building automatically falls back to standard k-means clustering regardless of this setting.</p><p>Set it to <code>false</code> only if you need to reproduce the training behavior of earlier Milvus versions or observe training issues with the default setting.</p></td>
+   </tr>
+   <tr>
      <td><p><code>with_raw_data</code></p></td>
      <td><p>Whether to store the original vector data alongside the quantized representation. When enabled, this allows for more accurate similarity calculations during the re-ranking phase by using the original vectors instead of quantized approximations.</p></td>
      <td><p><strong>Type</strong>: Boolean</p><p><strong>Range</strong>: <code>true</code>, <code>false</code></p><p><strong>Default value</strong>: <code>true</code></p></td>
@@ -128,6 +134,8 @@ The following table lists the parameters that can be configured in `params` when
      <td><p>In most cases, keep the default value of <code>2</code>. A larger <code>sub_dim</code> yields fewer subquantizers, which reduces index size and search accuracy; a smaller <code>sub_dim</code> improves quantization granularity at the cost of a larger index and slower search.</p><p>Ensure the vector dimension is a multiple of <code>sub_dim</code>.</p></td>
    </tr>
 </table>
+
+By default, SCANN trains the IVF-based coarse quantizer that creates the `nlist` partitions using **SuperKMeans**, an optimized k-means implementation (`use_super_kmeans` defaults to `true`). When the vector dimension is below 32, index building automatically falls back to standard k-means clustering. To disable SuperKMeans, set `use_super_kmeans` to `false` in the index-building `params`.
 
 ### Index-specific search params
 
