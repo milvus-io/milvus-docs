@@ -977,7 +977,7 @@ In addition, by configuring the `expr` parameter in an `AnnSearchRequest`, you c
 
 <div class="alert note">
 
-In Hybrid Search, each `AnnSearchRequest` can contain one or more queries. All `AnnSearchRequest` objects in the same hybrid search must contain the same number of queries. Milvus pairs the queries across requests by position and returns the merged results separately for each position. It does not validate the query order, so list the queries in the same order in every request; a mismatched order pairs different logical queries and mixes their merged results.
+In Hybrid Search, each `AnnSearchRequest` can contain one or more queries. All `AnnSearchRequest` objects in the same hybrid search must contain the same number of queries. {{var.product_name}} pairs the queries across requests by position and returns the merged results separately for each position. It does not validate the query order, so list the queries in the same order in every request; a mismatched order pairs different logical queries and mixes their merged results.
 
 </div>
 
