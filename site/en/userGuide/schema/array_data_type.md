@@ -1371,7 +1371,7 @@ The following example creates a collection with a scalar `ARRAY<INT64>` field `r
 ```python
 from pymilvus import DataType, MilvusClient
 
-client = MilvusClient(uri="http://localhost:19530")
+client = MilvusClient(uri="{{var.example_endpoint}}")
 
 schema = client.create_schema(auto_id=False)
 schema.add_field(field_name="pk", datatype=DataType.INT64, is_primary=True)
@@ -1427,7 +1427,7 @@ import (
 ctx, cancel := context.WithCancel(context.Background())
 defer cancel()
 
-milvusAddr := "localhost:19530"
+milvusAddr := "{{var.example_endpoint}}"
 
 client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
     Address: milvusAddr,
