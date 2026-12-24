@@ -175,9 +175,9 @@ These parameters influence how the DISKANN index is constructed. Adjusting them 
 
 <div class="alert note">
     
-The Vamana and PQ index building params in the list below can only be configured via your Milvus configuration file (`milvus.yaml`)
+<code>MaxDegree</code>, <code>SearchListSize</code>, <code>PQCodeBudgetGBRatio</code>, and <code>SearchCacheBudgetGBRatio</code> in the list below can only be configured via your Milvus configuration file (`milvus.yaml`)
 
-The navigation params (<code>quant_type</code> and <code>rbq_bits</code>) are set in the index build params, as shown in [RaBitQ navigation codes](diskann.md#RaBitQ-navigation-codes).
+<code>accelerate_build</code>, <code>disk_pq_dims</code>, and the navigation params (<code>quant_type</code> and <code>rbq_bits</code>) are set in the index build params, as shown in [RaBitQ navigation codes](diskann.md#RaBitQ-navigation-codes).
 
 </div>
 
@@ -219,6 +219,13 @@ The navigation params (<code>quant_type</code> and <code>rbq_bits</code>) are se
  In most cases, we recommend you set a value within this range: [0.0, 0.3).</p></td>
    </tr>
    <tr>
+     <td></td>
+     <td><p><code>accelerate_build</code></p></td>
+     <td><p>Skips the second refinement round of Vamana graph construction so the index builds faster, at the cost of a slight recall drop (about 30% faster builds with an about 1% recall regression).</p></td>
+     <td><p><strong>Type</strong>: Boolean<br><strong>Range</strong>: [<code>true</code>, <code>false</code>]<br><strong>Default value</strong>: <code>false</code></p></td>
+     <td><p>Set to <code>true</code> when index build time matters more than the last percentage point of recall, such as frequent full rebuilds or tight build windows. Keep the default <code>false</code> for the highest recall.</p></td>
+   </tr>
+   <tr>
      <td><p>PQ</p></td>
      <td><p><code>PQCodeBudgetGBRatio</code></p></td>
      <td><p>Controls the size of the PQ codes (compressed representations of data points) compared to the size of the uncompressed data.</p></td>
@@ -228,6 +235,13 @@ The navigation params (<code>quant_type</code> and <code>rbq_bits</code>) are se
      <td><p>A higher ratio leads to more accurate search results by allocating a larger proportion of memory for PQ codes, effectively storing more information about the original vectors. However, this requires more memory, limiting the capacity for handling large datasets.
  A lower ratio reduces memory usage but potentially sacrifices accuracy, as smaller PQ codes retain less information. This approach is suitable for scenarios where memory constraints are a concern, potentially enabling the indexing of larger datasets.</p>
 <p>In most cases, we recommend you set a value within this range: (0.0625, 0.25]</p></td>
+   </tr>
+   <tr>
+     <td></td>
+     <td><p><code>disk_pq_dims</code></p></td>
+     <td><p>Number of PQ dimensions used to compress the vectors stored on SSD. <code>0</code> stores the uncompressed vectors on SSD, which lets final rescoring approach exact accuracy. A positive value stores PQ-compressed vectors on SSD to save disk space at a recall cost. When compression is enabled, set this larger than the number of bytes used by the in-memory PQ codes.</p></td>
+     <td><p><strong>Type</strong>: Integer<br><strong>Default value</strong>: <code>0</code> (uncompressed vectors on SSD)</p></td>
+     <td><p>Keep the default <code>0</code> for the best recall. Set a positive value only when SSD capacity is the binding constraint; higher values preserve more accuracy but consume more disk.</p></td>
    </tr>
    <tr>
      <td><p>Navigation (RaBitQ)</p></td>
@@ -283,8 +297,15 @@ The <code>rbq_bits_query</code> in the list below can only be configured in the 
      <td><p>During a search operation, this parameter determines the size of the candidate pool that the algorithm maintains as it traverses the graph. A larger value increases the chances of finding the true nearest neighbors (higher recall) but also increases search latency.</p></td>
      <td><p><strong>Type</strong>: Integer
  <strong>Range</strong>: [1, <em>int_max</em>]</p>
-<p><strong>Default value</strong>: <code>100</code></p></td>
+<p><strong>Default value</strong>: <code>max(limit, 16)</code>. An explicit value must be greater than or equal to <code>limit</code>.</p></td>
      <td><p>For a good balance between performance and accuracy, it is recommended to set this value to be equal to or slightly larger than the number of results you want to retrieve (top_k).</p></td>
+   </tr>
+   <tr>
+     <td></td>
+     <td><p><code>filter_threshold</code></p></td>
+     <td><p>Threshold that decides when a filtered search switches to the PQ + Refine strategy, based on the fraction of the dataset left after filtering: once the matching fraction reaches this threshold, candidates are scored with PQ codes and refined against the vectors read from SSD. Negative values let the threshold be chosen dynamically based on <code>limit</code>.</p></td>
+     <td><p><strong>Type</strong>: Float<br><strong>Range</strong>: [-1.0, 1.0]<br><strong>Default value</strong>: <code>-1.0</code> (dynamic threshold)</p></td>
+     <td><p>Keep the default <code>-1.0</code> unless filtered-search latency is unsatisfactory. Adjust it only when you know the selectivity profile of your filters: a lower value switches to PQ + Refine earlier, favoring speed; a value closer to <code>1.0</code> keeps graph traversal until filters keep most of the dataset eligible, favoring accuracy.</p></td>
    </tr>
    <tr>
      <td><p>Navigation (RaBitQ)</p></td>

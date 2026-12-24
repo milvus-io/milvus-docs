@@ -157,6 +157,12 @@ The following table lists the parameters that can be configured in `search_param
      <td><p><strong>Type</strong>: Integer <strong>Range</strong>: [1, <em>int_max</em>]</p><p><strong>Default value</strong>: <code>max(limit, 16)</code> for ordinary kNN search; <code>512</code> for range search.</p><p>For ordinary kNN search, an explicit <code>ef</code> must be greater than or equal to <code>limit</code> (the number of nearest neighbors to return).</p></td>
      <td><p>A larger <code>ef</code> generally leads to <strong>higher search accuracy</strong> as more potential neighbors are considered. However, this also <strong>increases search time</strong>. Consider increasing <code>ef</code> when achieving high recall is critical and search speed is less of a concern.</p><p>Consider decreasing <code>ef</code> to prioritize faster searches, especially in scenarios where a slight reduction in accuracy is acceptable.</p><p>In most cases, we recommend you set a value within this range: [K, 10K].</p></td>
    </tr>
+   <tr>
+     <td><p><code>seed_ef</code></p></td>
+     <td><p>Size of the candidate list used when a [search iterator](with-iterators.md) seeds its traversal of the HNSW graph. This applies only to search-iterator usage; ordinary kNN searches ignore it.</p></td>
+     <td><p><strong>Type</strong>: Integer <strong>Range</strong>: [1, <em>int_max</em>]</p><p><strong>Default value</strong>: <code>40</code></p></td>
+     <td><p>A larger <code>seed_ef</code> improves the quality of the iterator's initial candidate set, which helps recall when results are drained in small batches. Increase it when iterator-based searches return lower-recall results than an equivalent ordinary search. Higher values increase the latency of the iterator's first batch.</p></td>
+   </tr>
 </table>
 
 ## Evaluate the trade-offs
