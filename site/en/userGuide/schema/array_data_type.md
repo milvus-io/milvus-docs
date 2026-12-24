@@ -1413,6 +1413,7 @@ client.insert(collection_name="nullable_array_demo", data=data)
 // java
 ```
 
+```go
 import (
     "context"
     "fmt"
@@ -1434,6 +1435,7 @@ client, err := milvusclient.New(ctx, &milvusclient.ClientConfig{
 if err != nil {
     fmt.Println(err.Error())
     // handle error
+}
 defer client.Close(ctx)
 
 schema := entity.NewSchema().
@@ -1460,6 +1462,7 @@ err = client.CreateCollection(ctx, milvusclient.NewCreateCollectionOption("nulla
 if err != nil {
     fmt.Println(err.Error())
     // handle error
+}
 
 // Compact mode: values hold non-null elements for non-null rows only;
 // elementValidData has one boolean per logical slot of each non-null row.
@@ -1472,6 +1475,7 @@ ratingsCol, err := column.NewElementNullableColumnInt64Array(
 if err != nil {
     fmt.Println(err.Error())
     // handle error
+}
 
 _, err = client.Insert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_array_demo").
     WithInt64Column("pk", []int64{1, 2, 3, 4}).
@@ -1492,6 +1496,7 @@ if err != nil {
 // nodejs
 ```
 
+```bash
 curl --request POST \
 --url "${CLUSTER_ENDPOINT}/v2/vectordb/collections/create" \
 --header "Authorization: Bearer ${TOKEN}" \
@@ -1575,6 +1580,7 @@ client.upsert(
 // java
 ```
 
+```go
 // Set logical slot 1 to null: [null, 5, 3] -> [null, null, 3]
 nullSlot, err := column.NewElementNullableColumnInt64Array(
     "ratings",
@@ -1584,6 +1590,7 @@ nullSlot, err := column.NewElementNullableColumnInt64Array(
 if err != nil {
     fmt.Println(err.Error())
     // handle error
+}
 
 _, err = client.Upsert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_array_demo").
     WithInt64Column("pk", []int64{1}).
@@ -1593,6 +1600,7 @@ _, err = client.Upsert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_ar
 if err != nil {
     fmt.Println(err.Error())
     // handle error
+}
 
 // Set logical slot 0 to 4: [null, null, 3] -> [4, null, 3]
 valueSlot, err := column.NewElementNullableColumnInt64Array(
@@ -1603,6 +1611,7 @@ valueSlot, err := column.NewElementNullableColumnInt64Array(
 if err != nil {
     fmt.Println(err.Error())
     // handle error
+}
 
 _, err = client.Upsert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_array_demo").
     WithInt64Column("pk", []int64{1}).
@@ -1612,6 +1621,11 @@ _, err = client.Upsert(ctx, milvusclient.NewColumnBasedInsertOption("nullable_ar
 if err != nil {
     fmt.Println(err.Error())
     // handle error
+}
+```
+
+```javascript
+// nodejs
 ```
 
 ```bash
@@ -1645,11 +1659,6 @@ curl --request POST \
     ]
 }'
 ```
-
-```javascript
-// nodejs
-```
-
 
 Filter expressions on `element_nullable=True` scalar `ARRAY` fields follow three-valued logic:
 
