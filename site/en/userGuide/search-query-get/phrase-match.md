@@ -35,7 +35,9 @@ Powered by the [Tantivy](https://github.com/quickwit-oss/tantivy) search engine 
 
 ## Enable phrase match
 
+<!-- doc:block:start id="phrase-match-enable-intro" -->
 Phrase match works on match-enabled string fields. The examples on this page use [`VARCHAR`](string.md), which is supported across client SDKs. In Milvus 3.0.x, [`TEXT`](text.md) fields also support phrase match when Storage V3 is enabled. To enable phrase matching, configure your collection schema by setting both `enable_analyzer` and `enable_match` parameters to `True`, similar to [text match](keyword-match.md).
+<!-- doc:block:end id="phrase-match-enable-intro" -->
 
 ### Set `enable_analyzer` and `enable_match`
 
