@@ -199,7 +199,10 @@ At a high level:
 <!-- doc:block:end id="structarray-filter-function-support" -->
 
 
+<!-- doc:block:start id="structarray-text-match-support" -->
+
 - In Milvus 3.0.8 and later, `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` are supported on scalar `VARCHAR` subfields with `enable_analyzer=True` and `enable_match=True`. They are not supported on nested array subfields, and analyzer flags stored on `VARCHAR` subfields by versions that predate StructArray text-match support remain inactive after upgrade. For syntax and per-element matching semantics, see [Text matching on VARCHAR subfields](struct-array-operators.md#Text-matching-on-VARCHAR-subfields--Milvus-308).
+<!-- doc:block:end id="structarray-text-match-support" -->
 
 <!-- doc:block:start id="structarray-element-predicate-null-note" -->
 
