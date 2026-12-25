@@ -18,11 +18,14 @@ This guide covers schema changes for user-defined fields and for Functions with 
 
 **Add user-defined fields**
 
+<!-- doc:block:start id="alter-schema-userdefined-limits" -->
+
 - Added user-defined fields must be nullable. Set `nullable=True` when calling `add_collection_field()`. For existing entities, the added field is `NULL` unless you add a scalar field with a `default_value`.
 
 - When adding a top-level single-level scalar `ARRAY` field with `add_collection_field()`, you can also set `element_nullable=True` alongside `nullable=True` so new entities can store null elements inside the array. Existing entities still return `NULL` for the added array field. Adding a top-level nested array (`ARRAY<ARRAY<T>>`) is not supported, and adding an element-nullable `ARRAY` field is rejected when growing-source flush (`common.storage.enableGrowingSourceFlush`) is enabled with Storage V3 (`common.storage.useLoonFFI`).
 
 - Adding user-defined scalar fields is supported in Milvus 2.6.x and later. Adding user-defined vector fields is supported in Milvus 2.6.18 and later.
+<!-- doc:block:end id="alter-schema-userdefined-limits" -->
 
 <!-- doc:block:start id="alter-schema-struct-availability" -->
 
