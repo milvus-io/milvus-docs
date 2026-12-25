@@ -70,6 +70,8 @@ To build an `IVF_RABITQ` index on a vector field in Milvus, use the `add_index()
 ```python
 from pymilvus import MilvusClient
 
+client = MilvusClient(uri="http://localhost:19530")
+
 # Prepare index building params
 index_params = MilvusClient.prepare_index_params()
 
@@ -134,7 +136,7 @@ search_params = {
     # highlight-end
 }
 
-res = MilvusClient.search(
+res = client.search(
     collection_name="your_collection_name", # Collection name
     anns_field="vector_field", # Vector field name
     data=[[0.1, 0.2, 0.3, 0.4, 0.5]], # Query vector

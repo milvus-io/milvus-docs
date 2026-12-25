@@ -15,6 +15,8 @@ To build a `BIN_IVF_FLAT` index on a vector field in Milvus, use the `add_index(
 ```python
 from pymilvus import MilvusClient
 
+client = MilvusClient(uri="http://localhost:19530")
+
 # Prepare index building params
 index_params = MilvusClient.prepare_index_params()
 
@@ -54,7 +56,7 @@ search_params = {
     }
 }
 
-res = MilvusClient.search(
+res = client.search(
     collection_name="your_collection_name", # Collection name
     anns_field="binary_vector_field",  # Binary vector field
     data=[query_binary_vector],  # Query binary vector
