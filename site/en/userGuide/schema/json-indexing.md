@@ -12,7 +12,9 @@ For documents with diverse query paths, consider [JSON Shredding](json-shredding
 
 ## Legacy JSON flat index definitions
 
+<!-- doc:block:start id="json-legacy-flat-index-note" -->
 Milvus versions before 3.0.8 could build a single flat index over an entire JSON field by setting `json_cast_type` to `JSON` with no `json_path` (or with a subtree path). Milvus 3.0.8 no longer builds physical indexes of this kind, but it keeps old definitions working:
+<!-- doc:block:end id="json-legacy-flat-index-note" -->
 
 - Existing `json_cast_type=JSON` definitions remain visible and are preserved as-is, including their names and parameters. Creating such an index succeeds with a deprecation hint, but no per-segment index is built and none is loaded at query time.
 - Index descriptions still report these definitions as `Finished` with `indexed_rows` equal to `total_rows` and `pending_index_rows` of `0`. For legacy flat definitions, completion only means the request required no build — it is **not** evidence that a loadable index artifact exists.

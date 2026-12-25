@@ -807,10 +807,6 @@ curl -X POST "{{var.example_endpoint}}/v2/vectordb/entities/upsert" \
 
 ## Conditional upserts | Milvus 3.0.7+
 
-<!-- Conditional upserts: milvus-io/milvus#55589 (shipped in Milvus v3.0.7, commit 8cc69fe18).
-     PyMilvus support: milvus-io/pymilvus#3952 (shipped in PyMilvus v3.0.4).
-     Go SDK support: milvus-io/milvus#56109 (on 3.0 branch; add Go tab once client/v3.0.2+ is tagged). -->
-
 A conditional upsert is a partial update that writes each row only when the version value carried in the request passes a comparison against the stored version of that row. Use it to apply updates that can arrive out of order: a row carrying a stale business version is skipped instead of overwriting newer data.
 
 Adding a write condition to an upsert request turns it into a partial update: fields omitted from the request retain their stored values, so you do not need to set `partial_update` (REST: `partialUpdate`).
@@ -922,7 +918,9 @@ The response reports only the written rows: `upsert_count` and `ids` (REST: `ups
 
 <div class="alert warning">
 
+<!-- doc:block:start id="conditional-upserts-proxy-note" -->
 Every serving Milvus proxy must support conditional upserts before you send them: a proxy older than Milvus 3.0.7 silently ignores the write condition and performs an unconditional upsert, which can overwrite newer data with older data. Do not send conditional upserts during a mixed-version upgrade, and stop sending them before downgrading.
+<!-- doc:block:end id="conditional-upserts-proxy-note" -->
 
 Client SDKs released before write-condition support are equally unsafe. PyMilvus requires **v3.0.4 or later**—releases through v3.0.3 accept and silently ignore a `write_condition` keyword argument and perform an unconditional upsert. For other SDKs that do not yet document write-condition support, use PyMilvus v3.0.4+ or RESTful v2 for conditional upserts and apply version checks client-side everywhere else.
 

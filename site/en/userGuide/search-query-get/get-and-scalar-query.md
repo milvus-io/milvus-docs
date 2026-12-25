@@ -1535,7 +1535,9 @@ if (!status.IsOk()) {
 
 ### Base64-encoded float vectors in REST responses
 
+<!-- doc:block:start id="base64-array-availability" -->
 Available in Milvus v3.0.7 and later.
+<!-- doc:block:end id="base64-array-availability" -->
 
 By default, RESTful API responses return `FLOAT_VECTOR` fields as numeric arrays. You can opt in to Base64 encoding by sending the `Accept-Type-Float-Vector-Encoding: base64` header on any request to the following endpoints: `/v2/vectordb/entities/get`, `/v2/vectordb/entities/query`, `/v2/vectordb/entities/search`, `/v2/vectordb/entities/advanced_search`, and `/v2/vectordb/entities/hybrid_search`.
 
@@ -1544,7 +1546,9 @@ The header accepts a single value:
 - `array` (default): float vectors are returned as numeric arrays, one number per dimension.
 - `base64`: each `FLOAT_VECTOR` value is returned as a standard Base64 string of the raw vector bytes, encoded as little-endian 32-bit IEEE-754 floats (four bytes per dimension, in dimension order). This also applies to `FLOAT_VECTOR` fields nested inside [Struct Array](array-of-structs.md) fields. Other vector types (`FLOAT16_VECTOR`, `BF16_VECTOR`, `BINARY_VECTOR`, and sparse vectors) are unaffected and keep their existing response formats.
 
+<!-- doc:block:start id="base64-numeric-arrays-note" -->
 If you omit the header or leave it empty, Milvus returns numeric arrays. Milvus rejects unsupported values and repeated headers, even when the values are identical.
+<!-- doc:block:end id="base64-numeric-arrays-note" -->
 
 The following example requests Base64-encoded float vectors in a query:
 

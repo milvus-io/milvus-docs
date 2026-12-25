@@ -1063,7 +1063,9 @@ Negating a predicate does not make NULL values match. `NOT UNKNOWN` still evalua
 UNKNOWN applies beyond nullable scalar fields: [Nullable elements in ARRAY fields](array_data_type.md#Nullable-elements-in-ARRAY-fields) and [Null values in element-level predicates](struct-array-operators.md#Null-values-in-element-level-predicates--Milvus-306) describe how null ARRAY elements and null StructArray subfield values are evaluated.
 
 ## Element-level nullability for ARRAY fields
+<!-- doc:block:start id="nullable-element-nullable-note" -->
 Starting in Milvus v3.0.8, in addition to row-level `nullable`, a top-level single-level scalar `ARRAY` field can set `element_nullable=True` (`element_nullable=True` in PyMilvus v3.0.3 and later, `WithElementNullable(true)` in the Go SDK, `"elementNullable": true` in RESTful API v2) to allow individual elements inside a non-null array to be `NULL`.
+<!-- doc:block:end id="nullable-element-nullable-note" -->
 
 `nullable` and `element_nullable` are configured independently:
 

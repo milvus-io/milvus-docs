@@ -29,11 +29,13 @@ Here's an example of how ARRAY fields store data:
 - **Array Capacity**: The number of elements in an ARRAY field must be less than or equal to the maximum capacity defined when the Array was created, as specified by `max_capacity`. The value must be greater than 0 and must not exceed `proxy.maxArrayCapacity`, which defaults to **4096**.
 
 - **Text Match**: `TEXT_MATCH`, `TEXT_MATCH_FUZZY`, and `PHRASE_MATCH` support only `VARCHAR` and `TEXT` fields; applying them to an ARRAY field returns an error. `enable_analyzer` and `enable_match` have no effect on ARRAY fields. For details on text match, refer to [Text Match](keyword-match.md).
+<!-- doc:block:start id="array-element-nullable-limits" -->
 - **Nullable Elements (`element_nullable`)**:
   - `element_nullable` applies to single-level scalar `ARRAY` fields and is configured independently of field-level `nullable`. Once set at field creation time, `element_nullable` cannot be changed afterward. Requires Milvus v3.0.8 or later.
   - Do not create scalar indexes on `ARRAY` fields with `element_nullable=True`; Milvus does not support them. Filters on these fields are evaluated against raw data (subscript predicates such as `ratings[0]` never use a scalar index), and an index on such a field does not track null elements.
   - The `ARRAY_APPEND` and `ARRAY_REMOVE` partial-update operators are not supported on `ARRAY` fields with `element_nullable=True`. Milvus rejects such requests. Use `PATH_REPLACE` or full-field replacement instead.
   - Element-nullable `ARRAY` fields require Storage V2 or V3 (not Storage V1), are not supported when growing-source flush (`common.storage.enableGrowingSourceFlush`) is enabled with Storage V3 (`common.storage.useLoonFFI`), and are not supported in external collections.
+<!-- doc:block:end id="array-element-nullable-limits" -->
 - **String Handling**: String values in Array fields are stored as-is, without semantic escaping or conversion. For example, `'a"b'`, `"a'b"`, `'a\'b'`, and `"a\"b"` are stored as entered, while `'a'b'` and `"a"b"` are considered invalid values.
 
 ## Add ARRAY field
@@ -1339,11 +1341,17 @@ curl --request POST \
 ```
 
 For containment and length filters, see [ARRAY Operators](array-operators.md).
+
+<!-- doc:block:start id="array-operators-reference" -->
 Additionally, Milvus supports advanced Array filtering operators like `ARRAY_CONTAINS`, `ARRAY_CONTAINS_ALL`, `ARRAY_CONTAINS_ANY`, and `ARRAY_LENGTH` to further enhance query capabilities. For more details, refer to [ARRAY Operators](array-operators.md).
+<!-- doc:block:end id="array-operators-reference" -->
 
 ## Nullable elements in ARRAY fields
 
+<!-- doc:block:start id="array-nullable-elements-intro" -->
 Starting in Milvus v3.0.8, a single-level scalar `ARRAY` field can allow null elements by setting `element_nullable=True` (`element_nullable=True` in PyMilvus v3.0.3 and later, `WithElementNullable(true)` in the Go SDK, `"elementNullable": true` in RESTful API v2). Element nullability is independent of field-level `nullable`:
+<!-- doc:block:end id="array-nullable-elements-intro" -->
+
 | `nullable` | `element_nullable` | Null array row (`None` / `null`) | Null elements inside an array (e.g., `[10, None, 30]`) |
 | --- | --- | --- | --- |
 | `False` | `False` | Not allowed | Not allowed |

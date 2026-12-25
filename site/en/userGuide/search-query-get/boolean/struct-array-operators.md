@@ -389,7 +389,9 @@ MATCH_ANY(chunks, $[embedding] IS NULL)
 
 ## Text matching on VARCHAR subfields | Milvus 3.0.8
 
+<!-- doc:block:start id="structarray-text-match-intro" -->
 In Milvus v3.0.8 and later, a scalar `VARCHAR` subfield configured with both `enable_analyzer=True` and `enable_match=True` supports `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` inside `element_filter` and all five `MATCH_*` quantifiers (`MATCH_ANY`, `MATCH_ALL`, `MATCH_LEAST`, `MATCH_MOST`, and `MATCH_EXACT`).
+<!-- doc:block:end id="structarray-text-match-intro" -->
 
 These functions accept the same analyzer configuration and parameters—such as `minimum_should_match`, phrase `slop`, and `max_edit_distance`, all of which must be integers—as top-level `VARCHAR` fields:
 
@@ -412,6 +414,7 @@ MATCH_ANY(chunks, TEXT_MATCH_FUZZY($[text], "vectro", max_edit_distance=1))
 
 Keep the following behavior and constraints in mind:
 
+<!-- doc:block:start id="structarray-text-match-legacy" -->
 - **Same-element conditions**: When an `element_filter` or `MATCH_*` predicate combines several subfield conditions with `&&`, all conditions must be satisfied by the same Struct element. `MATCH_ANY(reviews, $[lang] == "en" && PHRASE_MATCH($[body], "new york"))` selects an entity only when one review element has `lang` set to `"en"` and its `body` contains the exact phrase `"new york"`. An English review with a different body plus a separate review whose body contains the phrase do not match the filter.
 
 - **Per-element indexing and phrase isolation**: Each Struct element is indexed as its own document in element-offset order. Phrase positions are isolated within individual elements, so a phrase cannot match across two separate elements at any slop value. For example, review bodies `"new"` and `"york"` stored in two separate elements never satisfy `PHRASE_MATCH($[body], "new york")`.
@@ -425,6 +428,7 @@ Keep the following behavior and constraints in mind:
 - **Scope**: Text match functions are supported only on scalar `VARCHAR` subfields of a StructArray inside `element_filter` or `MATCH_*`. They are not supported on top-level `Array<VARCHAR>` fields, nested array subfields, or `$[subfield]` expressions outside `element_filter` / `MATCH_*`.
 
 - **Legacy collections**: `VARCHAR` subfields created in Milvus versions prior to StructArray text-match support that had `enable_analyzer` or `enable_match` stored remain inactive after upgrade.
+<!-- doc:block:end id="structarray-text-match-legacy" -->
 
 ## Unsupported predicates
 
