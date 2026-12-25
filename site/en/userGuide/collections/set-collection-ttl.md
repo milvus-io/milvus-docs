@@ -14,11 +14,13 @@ There are two TTL modes:
 
 - **Entity-level TTL** — each entity carries its own absolute expiration time in a dedicated `TIMESTAMPTZ` field, marked as the TTL field through the `ttl_field` property.
 
+<!-- doc:block:start id="ttl-managed-scope" -->
 <div class="alert note">
 
 This feature applies only to managed collections.
 
 </div>
+<!-- doc:block:end id="ttl-managed-scope" -->
 
 ## Limits
 
