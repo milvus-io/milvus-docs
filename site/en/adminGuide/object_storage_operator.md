@@ -11,11 +11,11 @@ Milvus uses MinIO or S3 as object storage to persist large-scale files, such as 
 
 This topic assumes that you have deployed Milvus Operator.
 
-<div class="alert note">See <a href="https://milvus.io/docs/v2.2.x/install_cluster-milvusoperator.md">Deploy Milvus Operator</a> for more information. </div>
+<div class="alert note">See <a href="install_cluster-milvusoperator.md">Deploy Milvus Operator</a> for more information. </div>
 
 You need to specify a configuration file for using Milvus Operator to start a Milvus cluster.
 
-```YAML
+```bash
 kubectl apply -f https://raw.githubusercontent.com/zilliztech/milvus-operator/main/config/samples/milvus_cluster_default.yaml
 ```
 
@@ -51,16 +51,16 @@ spec:
         pvcDeletion: true # default: false
 ```
 
-After the above configuration applies, the in-cluster MinIO will run in standalone mode with a memory limit of up to 100Mi. Note that 
+After the above configuration applies, the in-cluster MinIO will run in standalone mode with a memory request of 100Mi. Note that
 
-- The `deletionPolicy` field specifies the deletion policy of the in-cluster MinIO. It defaults to `Delete` and has `Retain` as the alternative option.
+- The `deletionPolicy` field specifies the deletion policy of the in-cluster MinIO. It defaults to `Retain` and has `Delete` as the alternative option.
 
   - `Delete` indicates that the in-cluster object storage is deleted when you stop your Milvus instance. 
   - `Retain` indicates that the in-cluster object storage is retained as the dependency service for later startups of your Milvus instance.
 
 - The `pvcDeletion` field specifies whether to delete the PVC(Persistent Volume Claim) when the in-cluster MinIO is deleted.
 
-The fields under `inCluster.values` are the same as those in Milvus Helm Chart, and you can find them [here](https://github.com/milvus-io/milvus-helm/blob/master/charts/minio/values.yaml).
+The fields under `inCluster.values` are the same as those in Milvus Helm Chart, and you can find them [here](https://github.com/zilliztech/milvus-helm/blob/milvus-5.0.22/charts/minio/values.yaml).
 
 ### External object storage
 
@@ -217,7 +217,11 @@ AWS S3 object storage is not the only choice. You can also use the object storag
   Then, you can configure your Milvus instance to use the above `ServiceAccount` and enable AssumeRole by setting `spec.config.minio.useIAM` to `true` as follows:
 
   ```YAML
-  labels:
+  apiVersion: milvus.io/v1beta1
+  kind: Milvus
+  metadata:
+    name: my-release
+    labels:
       app: milvus
   spec:
     # Omit other fields ...

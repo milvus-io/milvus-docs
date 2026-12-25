@@ -71,8 +71,8 @@ spec:
   mode: cluster
   components:
     nodeSelector: {}
-    tolerations: {}
-    env: {}
+    tolerations: []
+    env: []
     resources:
       limits:
         cpu: '4'
@@ -97,7 +97,7 @@ Cluster resources will be updated according to the configuration file if there i
 Originally in Milvus 2.0, a Milvus cluster includes seven components: proxy, root coord, data coord, query coord, index node, data node, and query node. However, a new component, mix coord, is released along with Milvus 2.1.0. Mix coord includes all coordinator components. Therefore, starting a mix coord means that you do not need to install and start other coordinators including root coord, data coord, and query coord.
 
 Common fields used to configure each component include:
-- `replica`: The number of replicas of each component.
+- `replicas`: The number of replicas of each component.
 - `port`: The listen port number of each component.
 - The four commonly used fields in global resource configuration: `image`, `env`, `nodeSelector`, `tolerations`, `resources` (see above). For more configurable fields, click on each component in [this documentation](https://pkg.go.dev/github.com/zilliztech/milvus-operator/apis/milvus.io/v1beta1#MilvusComponents).
 
@@ -105,7 +105,7 @@ Common fields used to configure each component include:
 In addition, when configuring proxy, there is an extra field called `serviceType`. This field defines the type of service Milvus provides in the K8s cluster.
 </div>
 
-To configure resources for a specific component, add the component name in the field under `spec.componets` first and then configure its private resources.
+To configure resources for a specific component, add the component name in the field under `spec.components` first and then configure its private resources.
 
 <div class="filter">
 <a href="#component">Components or dependencies</a> <a href="#purpose">Configuration purposes</a> 
@@ -260,7 +260,7 @@ To configure resources for a specific component, add the component name in the f
 
 ### Example
 
-The example below configures the replicas and compute resources of proxy and datanode in the `milvuscluster.yaml` file.
+The example below configures the replicas and compute resources of mix coord and proxy in the `milvuscluster.yaml` file.
 
 ```
 apiVersion: milvus.io/v1beta1
@@ -279,18 +279,14 @@ spec:
       requests:
         cpu: 200m
         memory: 512Mi
-    rootCoord: 
+    mixCoord:
       replicas: 1
-      port: 8080
       resources:
         limits:
           cpu: '6'
           memory: '10Gi'
-    dataCoord: {}
-    queryCoord: {}
-    indexCoord: {}
+    streamingNode: {}
     dataNode: {}
-    indexNode: {}
     queryNode: {}
     proxy:
       replicas: 1
@@ -307,7 +303,7 @@ spec:
 ```
 
 <div class="alert note">
-This example configures not only global resources but also private compute resources for root coord and proxy. When using this configuration file to start a Milvus cluster, the private resources configurations will be applied to root coord and proxy, while the rest of the components will follow the global resource configuration.
+This example configures not only global resources but also private compute resources for mix coord and proxy. When using this configuration file to start a Milvus cluster, the private resources configurations will be applied to mix coord and proxy, while the rest of the components will follow the global resource configuration.
 </div>
 
 Run the following command to apply new configurations:
