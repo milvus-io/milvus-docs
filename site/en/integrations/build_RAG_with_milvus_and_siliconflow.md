@@ -33,7 +33,7 @@ If you are using Google Colab, to enable dependencies just installed, you may ne
 
 </div>
 
-SiliconFlow enables the OpenAI-style API. You can login to its official website and prepare the [api key](https://docs.siliconflow.cn/quickstart) `SILICON_FLOW_API_KEY` as an environment variable.
+SiliconFlow enables the OpenAI-style API. You can login to its official website and prepare the [api key](https://docs.siliconflow.com/en/userguide/quickstart) `SILICON_FLOW_API_KEY` as an environment variable.
 
 
 ```python
