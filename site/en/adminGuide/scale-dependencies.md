@@ -13,6 +13,14 @@ For Milvus Operator users, refer to [Configure Object Storage with Milvus Operat
 
 </div>
 
+<div class="alert note">
+
+The `helm upgrade` commands on this page use `--reset-then-reuse-values`, which requires Helm 3.14 or later. With this option, Helm resets the values to the defaults of the chart version set in `--version`, applies the values of your current release, and then applies the values from `-f` and `--set`. To find `<current-chart-version>`, run `helm list` and remove the `milvus-` prefix from the value in the `CHART` column. If you run `helm upgrade` with `-f` or `--set` but without `--reset-then-reuse-values` or `--reuse-values`, Helm does not keep the values that you set at install time.
+
+The `helm` commands on this page use the chart repository alias `zilliztech`. If you have not added it, run `helm repo add zilliztech https://zilliztech.github.io/milvus-helm/` and `helm repo update`. If you added the same repository as `milvus`, use `milvus/milvus` instead of `zilliztech/milvus`.
+
+</div>
+
 ## Scale MinIO
 
 ### Increase resources per MinIO pod
@@ -31,17 +39,17 @@ minio:
 After saving the file, apply the changes with the following command:
 
 ```shell
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```
 
-You can also increase the disk capacity for the MioIO cluster by manually changing the value of `spec.resources.requests.storage` for each MioIO Persistent Volume Claim (PVC). Note that your default storage class should allow volume expansion.
+You can also increase the disk capacity for the MinIO cluster by manually changing the value of `spec.resources.requests.storage` for each MinIO Persistent Volume Claim (PVC). Note that your default storage class should allow volume expansion.
 
 ### Add an extra MinIO server pool (Recommended)
 
-You are advised to add an extra MioIO server pool for your Milvus instance.
+You are advised to add an extra MinIO server pool for your Milvus instance.
 
 ```yaml
-# new-values.yam;
+# new-values.yaml
 minio:
   zones: 2
 ```
@@ -49,7 +57,7 @@ minio:
 After saving the file, apply the changes with the following command:
 
 ```shell
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```
 
 This adds an additional server pool to your MinIO cluster, allowing Milvus to write to the MinIO server pool based on the free disk capacity of each server pool. For example, if a group of three pools has a total of 10 TiB free space distributed across the pools as follows:
@@ -84,7 +92,7 @@ kafka:
 After saving the file, apply the changes with the following command:
 
 ```bash
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```
 
 You can also increase the disk capacity for the Kafka cluster by manually changing the value of `spec.resources.requests.storage` for each Kafka Persistent Volume Claim (PVC). Ensure your default storage class allows volume expansion.
@@ -102,7 +110,7 @@ kafka:
 After saving the file, apply the changes with the following command:
 
 ```shell
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```
 
 This will add an extra broker to your Kafka cluster. 
@@ -121,7 +129,7 @@ Pulsar separates computation and storage. You can independently increase the cap
 
 ```yaml
 # new-values.yaml
-pulsar:
+pulsarv3:
   broker:
     resources:
        limits:
@@ -132,14 +140,14 @@ pulsar:
 After saving the file, apply the changes with the following command:
 
 ```shell
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```
 
 ## Increase resources per Pulsar bookie pod
 
 ```yaml
 # new-values.yaml
-pulsar:
+pulsarv3:
   bookkeeper:
     resources:
        limits:
@@ -150,14 +158,14 @@ pulsar:
 After saving the file, apply the changes with the following command:
 
 ```shell
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```
 
 You can also increase the disk capacity for the Pulsar cluster by manually changing the value of `spec.resources.requests.storage` for each Pulsar bookie's Persistent Volume Claim (PVC). Note that your default storage class should allow volume expansion.
 
-A Pulsar bookie pod has two types of storage: `journal` and `legers`. For the `journal` type of storage, consider using `ssd` or `gp3` as the storage class. Here's an example to specify storageclass for pulsar journal.
+A Pulsar bookie pod has two types of storage: `journal` and `ledgers`. For the `journal` type of storage, consider using `ssd` or `gp3` as the storage class. Here's an example to specify storageclass for pulsar journal.
 ```
-pulsar:
+pulsarv3:
   bookkeeper:
     volumes:
       journal:
@@ -169,7 +177,7 @@ pulsar:
 
 ```yaml
 # new-values.yaml
-pulsar:
+pulsarv3:
   broker:
     replicaCount: 3
 ```
@@ -177,7 +185,7 @@ pulsar:
 After saving the file, apply the changes with the following command:
 
 ```shell
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```
 
 
@@ -185,7 +193,7 @@ helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
 
 ```yaml
 # new-values.yaml
-pulsar:
+pulsarv3:
   bookkeeper:
     replicaCount: 3
 ```
@@ -193,7 +201,7 @@ pulsar:
 After saving the file, apply the changes with the following command:
 
 ```shell
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```
 
 ## etcd
@@ -212,7 +220,7 @@ etcd:
 After saving the file, apply the changes with the following command:
 
 ```shell
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```
 
 ### Add extra etcd pods
@@ -228,5 +236,5 @@ etcd:
 After saving the file, apply the changes with the following command:
 
 ```shell
-helm upgrade <milvus-release> --reuse-values -f new-values.yaml milvus/milvus
+helm upgrade <milvus-release> zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f new-values.yaml
 ```

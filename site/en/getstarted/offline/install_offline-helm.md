@@ -18,7 +18,7 @@ To install Milvus offline, you need to pull and save all images in an online env
 1. Add and update Milvus Helm repository locally.
 
 ```
-helm repo add milvus https://zilliztech.github.io/milvus-helm/
+helm repo add zilliztech https://zilliztech.github.io/milvus-helm/
 helm repo update
 ```
 
@@ -27,33 +27,33 @@ helm repo update
 - For Milvus standalone:
 
 ```
-helm template my-release --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false milvus/milvus > milvus_manifest.yaml
+helm template my-release --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false zilliztech/milvus --version {{var.milvus_helm_chart_version}} > milvus_manifest.yaml
 ```
 
 - For Milvus cluster:
 
 ```cluster
-helm template my-release milvus/milvus > milvus_manifest.yaml
+helm template my-release zilliztech/milvus --version {{var.milvus_helm_chart_version}} > milvus_manifest.yaml
 ```
 
-If you want to change multiple configurations, you can download a [`value.yaml`](https://github.com/milvus-io/milvus-helm/blob/master/charts/milvus/values.yaml) file, specify configurations in it, and generate a manifest based on it.
+If you want to change multiple configurations, you can download a [`values.yaml`](https://github.com/zilliztech/milvus-helm/blob/milvus-{{var.milvus_helm_chart_version}}/charts/milvus/values.yaml) file, specify configurations in it, and generate a manifest based on it.
 
 ```bash
-wget https://raw.githubusercontent.com/milvus-io/milvus-helm/master/charts/milvus/values.yaml
-helm template -f values.yaml my-release milvus/milvus > milvus_manifest.yaml
+wget https://raw.githubusercontent.com/zilliztech/milvus-helm/milvus-{{var.milvus_helm_chart_version}}/charts/milvus/values.yaml
+helm template -f values.yaml my-release zilliztech/milvus --version {{var.milvus_helm_chart_version}} > milvus_manifest.yaml
 ```
 
 3. Download requirement and script files.
 
 ```
-$ wget https://raw.githubusercontent.com/milvus-io/milvus/master/deployments/offline/requirements.txt
-$ wget https://raw.githubusercontent.com/milvus-io/milvus/master/deployments/offline/save_image.py
+$ wget https://raw.githubusercontent.com/milvus-io/milvus/v{{var.milvus_release_tag}}/deployments/offline/requirements.txt
+$ wget https://raw.githubusercontent.com/milvus-io/milvus/v{{var.milvus_release_tag}}/deployments/offline/save_image.py
 ```
 
 4. Pull and save images.
 
 ```
-pip3 install -r requirements.txt
+pip3 install -r requirements.txt PyYAML
 python3 save_image.py --manifest milvus_manifest.yaml
 ```
 
@@ -64,7 +64,8 @@ The images are stored in the <code>/images</code> folder.
 5. Load the images.
 
 ```
-cd images/for image in $(find . -type f -name "*.tar.gz") ; do gunzip -c $image | docker load; done
+cd images/
+for image in $(find . -type f -name "*.tar.gz") ; do gunzip -c $image | docker load; done
 ```
 
 ## Install Milvus offline
@@ -96,6 +97,6 @@ Having installed Milvus, you can:
   - [Single-Vector Search](single-vector-search.md)
   - [Hybrid Search](multi-vector-search.md)
 
-- [Upgrade Milvus Using Helm Chart](upgrade_milvus_cluster-helm.md).
+- To upgrade a Milvus release that was installed with an earlier version, follow [Upgrade Milvus Cluster with Helm Chart](upgrade_milvus_cluster-helm.md). That guide covers upgrading from 2.6.x to v{{var.milvus_release_version}}.
 - [Scale your Milvus cluster](scaleout.md).
 - [Monitor Milvus with Prometheus](monitor.md).

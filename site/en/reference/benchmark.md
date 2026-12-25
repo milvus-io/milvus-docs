@@ -92,7 +92,7 @@ All tests are performed under the following environments.
 
 - Milvus instances (standalone or cluster) are deployed via [Helm](https://milvus.io/docs/install_standalone-helm.md) on a Kubernetes cluster based on physical or virtual machines.
 - Different tests merely vary in the number of CPU cores, the size of memory, and the number of replicas (worker nodes), which only applies to Milvus clusters.
-- Unspecified configurations are identical to [default configurations](https://github.com/milvus-io/milvus-helm/blob/master/charts/milvus/values.yaml).
+- Unspecified configurations are identical to [default configurations](https://github.com/zilliztech/milvus-helm/blob/milvus-3.3.0/charts/milvus/values.yaml).
 - Milvus dependencies (MinIO, Pulsar and Etcd) store data on the local SSD in each node.
 - Search requests are sent to the Milvus instances via [Milvus GO SDK](https://github.com/milvus-io/milvus-sdk-go/tree/master/tests).
 
