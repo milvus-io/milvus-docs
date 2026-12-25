@@ -77,7 +77,9 @@ analyzerParams='{
 }'
 ```
 
+<!-- doc:block:start id="thai-position-mode-note" -->
 Starting with Milvus 3.0.8, the `thai` tokenizer accepts an optional `position_mode` parameter through the object form of `tokenizer`. Possible values:
+<!-- doc:block:end id="thai-position-mode-note" -->
 
 - `"char"` (default): Token positions count Unicode characters, including the whitespace and punctuation segments that the tokenizer skips out of its output. Phrase and proximity matching therefore behaves as if skipped characters occupy their positions in the text.
 - `"token"`: Token positions count emitted word tokens only. Skipped whitespace and punctuation segments neither produce tokens nor occupy positions.

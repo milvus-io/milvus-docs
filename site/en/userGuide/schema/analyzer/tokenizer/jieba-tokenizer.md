@@ -300,6 +300,7 @@ analyzerParams='{
 }'
 ```
 
+<!-- doc:block:start id="jieba-position-mode-table" -->
 <table>
    <tr>
      <th><p>Parameter</p></th>
@@ -332,6 +333,7 @@ analyzerParams='{
      <td><p><code>"char"</code></p></td>
    </tr>
 </table>
+<!-- doc:block:end id="jieba-position-mode-table" -->
 
 In `"char"` mode (the default), the position of each token is its character offset in the input; in `"token"` mode, positions are sequential token indexes. Analyzer settings are fixed when the field is created, so choose the mode before you ingest data.
 

@@ -37,7 +37,9 @@ The following examples use `{"tokenizer": "standard"}` with no filters. The toke
 
 ### Optional UAX #29 word segmentation
 
+<!-- doc:block:start id="standard-uax29-note" -->
 Starting with Milvus 3.0.8, the `standard` tokenizer accepts a `uax29` flag that switches token boundaries to the word boundaries defined in [Unicode Standard Annex #29](https://www.unicode.org/reports/tr29/). The flag is disabled by default, so configurations written before 3.0.8 keep the boundaries described above.
+<!-- doc:block:end id="standard-uax29-note" -->
 
 | Configuration | Input | Output tokens |
 | --- | --- | --- |

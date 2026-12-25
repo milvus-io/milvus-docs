@@ -930,7 +930,9 @@ Element-level null follows these rules:
 
 ## Enable text matching on a VARCHAR subfield | Milvus 3.0.8
 
+<!-- doc:block:start id="structarray-text-match-elements" -->
 In Milvus v3.0.8 and later, `TEXT_MATCH`, `PHRASE_MATCH`, and `TEXT_MATCH_FUZZY` work on a scalar `VARCHAR` subfield inside `element_filter` or `MATCH_*` expressions. Set both `enable_analyzer=True` and `enable_match=True` when defining the subfield:
+<!-- doc:block:end id="structarray-text-match-elements" -->
 
 ```python
 chunk_schema.add_field(
