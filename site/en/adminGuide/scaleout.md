@@ -30,7 +30,7 @@ Scaling out refers to increasing the number of nodes in a cluster. Unlike scalin
 
 ![Scaleup](https://milvus-docs.s3.us-west-2.amazonaws.com/assets/scale_up.jpg)
 
-According to the [Milvus architecture](architecture_overview.md), stateless worker nodes include query node, data node, index node, and proxy. Therefore, you can scale out these type of nodes to suit your business needs and application scenarios. You can either scale out the Milvus cluster manually or automatically.
+According to the [Milvus architecture](architecture_overview.md), stateless worker nodes include query node, data node, and proxy. Therefore, you can scale out these type of nodes to suit your business needs and application scenarios. You can either scale out the Milvus cluster manually or automatically.
 
 Generally, you will need to scale out the Milvus cluster you created if it is over-utilized. Below are some typical situations where you may need to scale out the Milvus cluster:
 
@@ -62,8 +62,6 @@ NAME                                            READY   STATUS       RESTARTS   
 my-release-etcd-0                               1/1     Running      0          1m
 my-release-milvus-datacoord-7b5d84d8c6-rzjml    1/1     Running      0          1m
 my-release-milvus-datanode-665d4586b9-525pm     1/1     Running      0          1m
-my-release-milvus-indexcoord-9669d5989-kr5cm    1/1     Running      0          1m
-my-release-milvus-indexnode-b89cc5756-xbpbn     1/1     Running      0          1m
 my-release-milvus-proxy-7cbcc8ffbc-4jn8d        1/1     Running      0          1m
 my-release-milvus-pulsar-6b9754c64d-4tg4m       1/1     Running      0          1m
 my-release-milvus-querycoord-75f6c789f8-j28bg   1/1     Running      0          1m
@@ -80,11 +78,17 @@ Milvus only supports adding the worker nodes and does not support adding the coo
 
 You can scale in your Milvus cluster either manually or automatically. For automatic scaling with Horizontal Pod Autoscaling (HPA), see [Configure HPA for Milvus](hpa.md). If autoscaling is enabled, the Milvus cluster will shrink or expand automatically when CPU and memory resources consumption reaches the value you have set.
 
-Currently, Milvus 2.1.0 only supports scaling in and out manually.
+<div class="alert note">
+
+The `helm upgrade` commands on this page use `--reset-then-reuse-values`, which requires Helm 3.14 or later. With this option, Helm resets the values to the defaults of the chart version set in `--version`, applies the values of your current release, and then applies the values from `-f` and `--set`. To find `<current-chart-version>`, run `helm list` and remove the `milvus-` prefix from the value in the `CHART` column. If you run `helm upgrade` with `-f` or `--set` but without `--reset-then-reuse-values` or `--reuse-values`, Helm does not keep the values that you set at install time.
+
+The `helm` commands on this page use the chart repository alias `zilliztech`. If you have not added it, run `helm repo add zilliztech https://zilliztech.github.io/milvus-helm/` and `helm repo update`. If you added the same repository as `milvus`, use `milvus/milvus` instead of `zilliztech/milvus`.
+
+</div>
 
 #### Scaling out
 
-Run `helm upgrade my-release milvus/milvus --set queryNode.replicas=3 --reuse-values` to manually scale out the query node.
+Run `helm upgrade my-release zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values --set queryNode.replicas=3` to manually scale out the query node.
 
 If successful, three running pods on the query node are added as shown in the following example.
 
@@ -93,8 +97,6 @@ NAME                                            READY   STATUS    RESTARTS   AGE
 my-release-etcd-0                               1/1     Running   0          2m
 my-release-milvus-datacoord-7b5d84d8c6-rzjml    1/1     Running   0          2m
 my-release-milvus-datanode-665d4586b9-525pm     1/1     Running   0          2m
-my-release-milvus-indexcoord-9669d5989-kr5cm    1/1     Running   0          2m
-my-release-milvus-indexnode-b89cc5756-xbpbn     1/1     Running   0          2m
 my-release-milvus-proxy-7cbcc8ffbc-4jn8d        1/1     Running   0          2m
 my-release-milvus-pulsar-6b9754c64d-4tg4m       1/1     Running   0          2m
 my-release-milvus-querycoord-75f6c789f8-j28bg   1/1     Running   0          2m
@@ -107,7 +109,7 @@ my-release-minio-5564fbbddc-9sbgv               1/1     Running   0          2m
 
 #### Scaling in
 
-Run `helm upgrade my-release milvus/milvus --set queryNode.replicas=1 --reuse-values` to scale in the query node.
+Run `helm upgrade my-release zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values --set queryNode.replicas=1` to scale in the query node.
 
 If successful, three running pods on the query node are reduced to one as shown in the following example.
 
@@ -116,8 +118,6 @@ NAME                                            READY   STATUS    RESTARTS   AGE
 my-release-etcd-0                               1/1     Running   0          2m
 my-release-milvus-datacoord-7b5d84d8c6-rzjml    1/1     Running   0          2m
 my-release-milvus-datanode-665d4586b9-525pm     1/1     Running   0          2m
-my-release-milvus-indexcoord-9669d5989-kr5cm    1/1     Running   0          2m
-my-release-milvus-indexnode-b89cc5756-xbpbn     1/1     Running   0          2m
 my-release-milvus-proxy-7cbcc8ffbc-4jn8d        1/1     Running   0          2m
 my-release-milvus-pulsar-6b9754c64d-4tg4m       1/1     Running   0          2m
 my-release-milvus-querycoord-75f6c789f8-j28bg   1/1     Running   0          2m
@@ -138,4 +138,4 @@ my-release-minio-5564fbbddc-9sbgv               1/1     Running   0          2m
   - Learn how to [Deploy Milvus on Microsoft Azure With Kubernetes](azure.md)
 - If you are looking for instructions on how to allocate resources:
 
-  - [Allocate Resources on Kubernetes](allocate.md#standalone)
+  - [Allocate Resources on Kubernetes](allocate.md)

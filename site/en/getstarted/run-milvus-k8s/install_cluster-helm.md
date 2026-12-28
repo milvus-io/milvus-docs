@@ -136,7 +136,7 @@ The command above deploys Milvus with recommended configurations. For production
 
 - **Release naming**: Use only letters, numbers, and dashes (no dots allowed)
 
-For more information, see [Milvus Helm Chart](https://artifacthub.io/packages/helm/milvus/milvus) and [Helm documentation](https://helm.sh/docs/).
+For more information, see [Milvus Helm Chart](https://artifacthub.io/packages/helm/milvus-helm/milvus) and [Helm documentation](https://helm.sh/docs/).
 
 </div>
 
@@ -180,7 +180,7 @@ With `streaming.woodpecker.embedded=false`, Woodpecker runs as a **dedicated Sta
 
 </div>
 
-You can also access the **Milvus WebUI** at `http://127.0.0.1:9091/webui/` once port forwarding is set up (see next step). For details, refer to [Milvus WebUI](milvus-webui.md).
+You can also access the **Milvus WebUI** at `http://localhost:27018/webui/` once port forwarding is set up (see next step). For details, refer to [Milvus WebUI](milvus-webui.md).
 
 ### 3. Connect to Milvus
 
@@ -238,7 +238,7 @@ You can update the configurations of your Milvus cluster by editing the `values.
 1. Apply the `values.yaml` file.
 
   ```shell
-  helm upgrade my-release zilliztech/milvus --namespace my-namespace -f values.yaml
+  helm upgrade my-release zilliztech/milvus --namespace my-namespace --version {{var.milvus_helm_chart_version}} --reset-then-reuse-values -f values.yaml
   ```
 
 1. Check the updated configurations.
@@ -260,7 +260,7 @@ $ kubectl port-forward --address 0.0.0.0 service/my-release-milvus 27018:9091
 Forwarding from 0.0.0.0:27018 -> 9091
 ```
 
-Now, you can access Milvus Web UI at `http://localhost:27018`.
+Now, you can access Milvus Web UI at `http://localhost:27018/webui/`.
 
 ## Offline install
 
@@ -288,8 +288,8 @@ The above command renders chart templates for a Milvus cluster and saves the out
 The image-pulling script is developed in Python. You should download the script along with its dependencies in the `requirement.txt` file.
 
 ```shell
-$ wget https://raw.githubusercontent.com/milvus-io/milvus/master/deployments/offline/requirements.txt
-$ wget https://raw.githubusercontent.com/milvus-io/milvus/master/deployments/offline/save_image.py
+$ wget https://raw.githubusercontent.com/milvus-io/milvus/v{{var.milvus_release_tag}}/deployments/offline/requirements.txt
+$ wget https://raw.githubusercontent.com/milvus-io/milvus/v{{var.milvus_release_tag}}/deployments/offline/save_image.py
 ```
 
 ### 3. Pull and save images
@@ -297,7 +297,7 @@ $ wget https://raw.githubusercontent.com/milvus-io/milvus/master/deployments/off
 Run the following command to pull and save the required images.
 
 ```shell
-$ pip3 install -r requirements.txt
+$ pip3 install -r requirements.txt PyYAML
 $ python3 save_image.py --manifest milvus_manifest.yaml
 ```
 
@@ -348,7 +348,7 @@ This deployment runs **Woodpecker** as the message queue, **etcd** for metadata,
 
 ## What's next
 
-Having installed Milvus in Docker, you can:
+Having installed Milvus on Kubernetes, you can:
 
 - Check [Hello Milvus](quickstart.md) to see what Milvus can do.
 

@@ -42,19 +42,12 @@ Helm is a K8s package manager that can help you deploy Milvus quickly.
 1. Add Milvus Helm repository.
 
 ```
-$ helm repo add milvus https://zilliztech.github.io/milvus-helm/
+$ helm repo add zilliztech https://zilliztech.github.io/milvus-helm/
 ```
 
 <div class="alert note">
 
-The Milvus Helm Charts repo at `https://milvus-io.github.io/milvus-helm/` has been archived and you can get further updates from `https://zilliztech.github.io/milvus-helm/` as follows:
-
-```shell
-helm repo add zilliztech https://zilliztech.github.io/milvus-helm
-helm repo update
-# upgrade existing helm release
-helm upgrade my-release zilliztech/milvus
-```
+The Milvus Helm Charts repo at `https://milvus-io.github.io/milvus-helm/` has been archived and you can get further updates from `https://zilliztech.github.io/milvus-helm/`, the repo that the commands on this page use.
 
 The archived repo is still available for the charts up to 4.0.31. For later releases, use the new repo instead.
 
@@ -98,7 +91,7 @@ Milvus with GPU support allows you to assign one or more GPU devices.
   ```
 
   ```bash
-  $ helm install my-release milvus/milvus -f custom-values.yaml
+  $ helm install my-release zilliztech/milvus --version {{var.milvus_helm_chart_version}} --set image.all.tag=v{{var.milvus_release_tag}}-gpu -f custom-values.yaml
   ```
 
 - Milvus standalone
@@ -115,7 +108,7 @@ Milvus with GPU support allows you to assign one or more GPU devices.
   ```
 
   ```bash
-  $ helm install my-release milvus/milvus --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false -f custom-values.yaml
+  $ helm install my-release zilliztech/milvus --version {{var.milvus_helm_chart_version}} --set image.all.tag=v{{var.milvus_release_tag}}-gpu --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false -f custom-values.yaml
   ```
 
 ### 2. Assign multiple GPU devices
@@ -141,7 +134,7 @@ In addition to a single GPU device, you can also assign multiple GPU devices to 
   EOF
   ```
 
-  In the configuration above, there are four CPUs available, and each dataNode and queryNode uses two GPUs. To assign different GPUs to the dataNode and the queryNode, you can modify the configuration accordingly by setting `extraEnv` in the configuration file as follows:
+  In the configuration above, there are four GPUs available, and each dataNode and queryNode uses two GPUs. To assign different GPUs to the dataNode and the queryNode, you can modify the configuration accordingly by setting `extraEnv` in the configuration file as follows:
 
   ```bash
   cat <<EOF > custom-values.yaml
@@ -167,16 +160,14 @@ In addition to a single GPU device, you can also assign multiple GPU devices to 
   ```
 
   ```bash
-  $ helm install my-release milvus/milvus -f custom-values.yaml
+  $ helm install my-release zilliztech/milvus --version {{var.milvus_helm_chart_version}} --set image.all.tag=v{{var.milvus_release_tag}}-gpu -f custom-values.yaml
   ```
 
   <div class="alert note">
     <ul>
       <li>The release name should only contain letters, numbers and dashes. Dots are not allowed in the release name.</li>
       <li>The default command line installs cluster version of Milvus while installing Milvus with Helm. Further setting is needed while installing Milvus standalone.</li>
-      <li>According to the <a href="https://kubernetes.io/docs/reference/using-api/deprecation-guide/#v1-25">deprecated API migration guide of Kuberenetes</a>, the <b>policy/v1beta1</b> API version of PodDisruptionBudget is not longer served as of v1.25. You are suggested to migrate manifests and API clients to use the <b>policy/v1</b> API version instead. <br/>As a workaround for users who still use the <b>policy/v1beta1</b> API version of PodDisruptionBudget on Kuberenetes v1.25 and later, you can instead run the following command to install Milvus:<br/>
-      <code>helm install my-release milvus/milvus --set pulsar.bookkeeper.pdb.usePolicy=false,pulsar.broker.pdb.usePolicy=false,pulsar.proxy.pdb.usePolicy=false,pulsar.zookeeper.pdb.usePolicy=false</code></li> 
-      <li>See <a href="https://artifacthub.io/packages/helm/milvus/milvus">Milvus Helm Chart</a> and <a href="https://helm.sh/docs/">Helm</a> for more information.</li>
+      <li>See <a href="https://artifacthub.io/packages/helm/milvus-helm/milvus">Milvus Helm Chart</a> and <a href="https://helm.sh/docs/">Helm</a> for more information.</li>
     </ul>
   </div>
 
@@ -184,13 +175,7 @@ In addition to a single GPU device, you can also assign multiple GPU devices to 
 
   ```bash
   cat <<EOF > custom-values.yaml
-  dataNode:
-    resources:
-      requests:
-        nvidia.com/gpu: "2"
-      limits:
-        nvidia.com/gpu: "2"
-  queryNode:
+  standalone:
     resources:
       requests:
         nvidia.com/gpu: "2"
@@ -199,33 +184,8 @@ In addition to a single GPU device, you can also assign multiple GPU devices to 
   EOF
   ```
 
-  In the configuration above, there are four CPUs available, and each dataNode and queryNode uses two GPUs. To assign different GPUs to the dataNode and the queryNode, you can modify the configuration accordingly by setting extraEnv in the configuration file as follows:
-
   ```bash
-  cat <<EOF > custom-values.yaml
-  dataNode:
-    resources:
-      requests:
-        nvidia.com/gpu: "1"
-      limits:
-        nvidia.com/gpu: "1"
-    extraEnv:
-      - name: CUDA_VISIBLE_DEVICES
-        value: "0"
-  queryNode:
-    resources:
-      requests:
-        nvidia.com/gpu: "1"
-      limits:
-        nvidia.com/gpu: "1"
-    extraEnv:
-      - name: CUDA_VISIBLE_DEVICES
-        value: "1"
-  EOF
-  ```  
-
-  ```bash
-  $ helm install my-release milvus/milvus --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false -f custom-values.yaml
+  $ helm install my-release zilliztech/milvus --version {{var.milvus_helm_chart_version}} --set image.all.tag=v{{var.milvus_release_tag}}-gpu --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false -f custom-values.yaml
   ```
 
 ### 2. Check Milvus status
@@ -283,8 +243,7 @@ After Milvus starts, the `READY` column displays `1/1` for all pods.
 Verify which local port the Milvus server is listening on. Replace the pod name with your own.
 
 ```bash
-$ kubectl get pod my-release-milvus-proxy-6bd7f5587-ds2xv --template
-='{{(index (index .spec.containers 0).ports 0).containerPort}}{{"\n"}}'
+$ kubectl get pod my-release-milvus-proxy-6bd7f5587-ds2xv --template='{{(index (index .spec.containers 0).ports 0).containerPort}}{{"\n"}}'
 19530
 ```
 

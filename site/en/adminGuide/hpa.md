@@ -8,7 +8,7 @@ title: Configure Horizontal Pod Autoscaling (HPA) for Milvus
 
 ## Overview
 
-Horizontal Pod Autoscaling (HPA) is a Kubernetes feature that automatically adjusts the number of Pods in a deployment based on resource utilization, such as CPU or memory. In Milvus, HPA can be applied to stateless components like `proxy`, `queryNode`, `dataNode`, and `indexNode` to dynamically scale the cluster in response to workload changes.
+Horizontal Pod Autoscaling (HPA) is a Kubernetes feature that automatically adjusts the number of Pods in a deployment based on resource utilization, such as CPU or memory. In Milvus, HPA can be applied to stateless components like `proxy`, `queryNode`, and `dataNode` to dynamically scale the cluster in response to workload changes.
 
 This guide explains how to configure HPA for Milvus components using the Milvus Operator.
 
@@ -55,7 +55,7 @@ To enable HPA in a Milvus cluster managed by the Milvus Operator, follow these s
    ```
 2. **Define an HPA Resource**:
 
-   Create an HPA resource to target the deployment of the desired component. Below is an example for the `proxy` component:
+   Create an HPA resource to target the deployment of the desired component. Below is an example for the `proxy` component. Save it as `hpa.yaml`:
 
    ```yaml
    apiVersion: autoscaling/v2

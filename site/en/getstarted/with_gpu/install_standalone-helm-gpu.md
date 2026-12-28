@@ -19,7 +19,7 @@ Milvus now can use GPU devices to build indexes and perform ANN searches thanks 
 
 Before installing Milvus with GPU support, make sure you have the following prerequisites:
 
-- The compute capability of your GPU device is 6.0、7.0、7.5、8.0、8.6、9.0. To check whether your GPU device suffices the requirement, check [Your GPU Compute Capability](https://developer.nvidia.com/cuda-gpus) on the NVIDIA developer website.
+- The compute capability of your GPU device is 6.0, 7.0, 7.5, 8.0, 8.6, 9.0. To check whether your GPU device suffices the requirement, check [Your GPU Compute Capability](https://developer.nvidia.com/cuda-gpus) on the NVIDIA developer website.
 
 - You have installed the NVIDIA driver for your GPU device on one of [the supported Linux distributions](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#linux-distributions) and then the NVIDIA Container Toolkit following [this guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
 
@@ -79,11 +79,11 @@ If you prefer to use GPU-enabled worker nodes, you can follow the steps below to
 
 ### 1. Prepare GPU worker nodes
 
-See [Prepare GPU worker nodes](https://gitlab.com/nvidia/kubernetes/device-plugin/-/blob/main/README.md#preparing-your-gpu-nodes) for more information.
+See [Prepare GPU worker nodes](https://github.com/NVIDIA/k8s-device-plugin#preparing-your-gpu-nodes) for more information.
 
 ### 2. Enable GPU support on Kubernetes
 
-See [install nvidia-device-plugin with helm](https://gitlab.com/nvidia/kubernetes/device-plugin/-/blob/main/README.md#deployment-via-helm) for more information.
+See [install nvidia-device-plugin with helm](https://github.com/NVIDIA/k8s-device-plugin#deployment-via-helm) for more information.
 
 After setting up, run `kubectl describe node <gpu-worker-node>` to view the GPU resources. The command output should be similar to the following:
 
@@ -122,19 +122,12 @@ Helm is a K8s package manager that can help you deploy Milvus quickly.
 1. Add Milvus to Helm's repository.
 
 ```bash
-$ helm repo add milvus https://zilliztech.github.io/milvus-helm/
+$ helm repo add zilliztech https://zilliztech.github.io/milvus-helm/
 ```
 
 <div class="alert note">
 
-The Milvus Helm Charts repo at `https://milvus-io.github.io/milvus-helm/` has been archived and you can get further updates from `https://zilliztech.github.io/milvus-helm/` as follows:
-
-```shell
-helm repo add zilliztech https://zilliztech.github.io/milvus-helm
-helm repo update
-# upgrade existing helm release
-helm upgrade my-release zilliztech/milvus
-```
+The Milvus Helm Charts repo at `https://milvus-io.github.io/milvus-helm/` has been archived and you can get further updates from `https://zilliztech.github.io/milvus-helm/`, the repo that the commands on this page use.
 
 The archived repo is still available for the charts up to 4.0.31. For later releases, use the new repo instead.
 
@@ -170,24 +163,16 @@ Milvus allows you to assign one or more GPU devices to Milvus.
   ```
 
   ```bash
-  $ helm install my-release milvus/milvus --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false -f custom-values.yaml
+  $ helm install my-release zilliztech/milvus --version {{var.milvus_helm_chart_version}} --set image.all.tag=v{{var.milvus_release_tag}}-gpu --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false -f custom-values.yaml
   ```
 
 - Assign multiple GPU devices
 
   Run the following commands to assign multiple GPU devices to Milvus:
 
-  Run the following commands to assign multiple GPU devices to Milvus:
-
   ```bash
   cat <<EOF > custom-values.yaml
-  indexNode:
-    resources:
-      requests:
-        nvidia.com/gpu: "2"
-      limits:
-        nvidia.com/gpu: "2"
-  queryNode:
+  standalone:
     resources:
       requests:
         nvidia.com/gpu: "2"
@@ -196,33 +181,8 @@ Milvus allows you to assign one or more GPU devices to Milvus.
   EOF
   ```
 
-  In the configuration above, the indexNode and queryNode share two GPUs. To assign different GPUs to the indexNode and the queryNode, you can modify the configuration accordingly by setting `extraEnv` in the configuration file as follows:
-
   ```bash
-  cat <<EOF > custom-values.yaml
-  indexNode:
-    resources:
-      requests:
-        nvidia.com/gpu: "1"
-      limits:
-        nvidia.com/gpu: "1"
-    extraEnv:
-      - name: CUDA_VISIBLE_DEVICES
-        value: "0"
-  queryNode:
-    resources:
-      requests:
-        nvidia.com/gpu: "1"
-      limits:
-        nvidia.com/gpu: "1"
-    extraEnv:
-      - name: CUDA_VISIBLE_DEVICES
-        value: "1"
-  EOF
-  ```
-
-  ```bash
-  $ helm install my-release milvus/milvus --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false -f custom-values.yaml
+  $ helm install my-release zilliztech/milvus --version {{var.milvus_helm_chart_version}} --set image.all.tag=v{{var.milvus_release_tag}}-gpu --set cluster.enabled=false --set etcd.replicaCount=1 --set minio.mode=standalone --set pulsarv3.enabled=false -f custom-values.yaml
   ```
 
   <div class="alert note">

@@ -29,11 +29,11 @@ minikube is required when running Kubernetes cluster locally. minikube requires 
 
 | Operating system | Software                                                     | Note                                                         |
 | ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| Linux platforms  | <ul><li>Kubernetes 1.16 or later</li><li>kubectl</li><li>Helm 3.0.0 or later</li><li>minikube (for Milvus standalone)</li><li>Docker 19.03 or later (for Milvus standalone)</li></ul> | See [Helm Docs](https://helm.sh/docs/) for more information. |
+| Linux platforms  | <ul><li>Kubernetes 1.16 or later</li><li>kubectl</li><li>Helm 3.0.0 or later (3.14.0 or later for <code>--reset-then-reuse-values</code>)</li><li>minikube (for Milvus standalone)</li><li>Docker 19.03 or later (for Milvus standalone)</li></ul> | See [Helm Docs](https://helm.sh/docs/) for more information. |
 
 | Software | Version                       | Note |
 | -------- | ----------------------------- | ---- |
-| etcd     | 3.5.0                         |  See [additional disk requirements](#Additional-disk-requirements). |
+| etcd     | 3.5.25                        |  The chart deploys the image <code>milvusdb/etcd:3.5.25-r1</code>. See [additional disk requirements](#Additional-disk-requirements). |
 | MinIO    |  RELEASE.2024-12-18T13-15-44Z | |
 | Woodpecker | Bundled with Milvus in embedded mode. Use server image `v{{var.woodpecker_release_version}}` with Milvus v{{var.milvus_release_version}} in service mode. | Default message queue. For a dedicated Woodpecker service, set `woodpecker.image.tag` to the [recommended image for your Milvus release](woodpecker.md#Milvus-and-Woodpecker-versions). |
 | Pulsar   | 2.8.2                         | Optional — only if you switch the message queue to Pulsar; not installed by default. |

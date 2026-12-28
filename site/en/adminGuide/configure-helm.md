@@ -20,11 +20,15 @@ You can configure Milvus with a configuration file `values.yaml`.
 
 ### Download a configuration file
 
-[Download](https://raw.githubusercontent.com/zilliztech/milvus-helm/master/charts/milvus/values.yaml) `values.yaml` directly or with the following command.
+[Download](https://raw.githubusercontent.com/zilliztech/milvus-helm/milvus-{{var.milvus_helm_chart_version}}/charts/milvus/values.yaml) the `values.yaml` file of chart version {{var.milvus_helm_chart_version}} directly, or get the file for the chart version that your release uses with the following command.
 
 ```
-$ wget https://raw.githubusercontent.com/milvus-io/milvus-helm/master/charts/milvus/values.yaml
+$ helm show values zilliztech/milvus --version <current-chart-version> > values.yaml
 ```
+
+To find `<current-chart-version>`, run `helm list` and remove the `milvus-` prefix from the value in the `CHART` column.
+
+The `helm` commands on this page use the chart repository alias `zilliztech`. If you have not added it, run `helm repo add zilliztech https://zilliztech.github.io/milvus-helm/` and `helm repo update`. If you added the same repository as `milvus`, use `milvus/milvus` instead of `zilliztech/milvus`.
 
 ### Modify the configuration file
 
@@ -41,8 +45,8 @@ Specifically, search for `extraConfigFiles` in `values.yaml` and put your config
 # in the image and helm chart.
 extraConfigFiles:
   user.yaml: |+
-    #    For example to set the graceful time for query nodes
-    #    queryNodes:
+    #    For example to set the graceful time
+    #    common:
     #      gracefulTime: 10
 ```
 
@@ -195,15 +199,23 @@ Sorted by:
 
 </div>
 
-For other parameters specifically to Kubernetes installation, See [Milvus Helm Chart Configuration](https://github.com/zilliztech/milvus-helm/tree/master/charts/milvus#configuration).
+For other parameters specifically to Kubernetes installation, See [Milvus Helm Chart Configuration](https://github.com/zilliztech/milvus-helm/tree/milvus-{{var.milvus_helm_chart_version}}/charts/milvus#configuration).
 
 ### Start Milvus
 
 Having finished modifying the configuration file, you can then start Milvus with the file.
 
 ```
-$ helm upgrade my-release milvus/milvus -f values.yaml
+$ helm upgrade my-release zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f values.yaml
 ```
+
+<div class="alert note">
+
+`--reset-then-reuse-values` requires Helm 3.14 or later. With this option, Helm resets the values to the defaults of the chart version set in `--version`, applies the values of your current release, and then applies the values from `-f` and `--set`. Every value in `values.yaml` therefore overrides the value of your current release, and the `user.yaml` entry under `extraConfigFiles` is replaced as a whole.
+
+If you run `helm upgrade` with `-f` or `--set` but without `--reset-then-reuse-values` or `--reuse-values`, Helm does not keep the values that you set at install time.
+
+</div>
 
 ## Configure multiple Deployments and strict resource group isolation
 
@@ -444,16 +456,26 @@ Alternatively, you can upgrade Milvus configurations directly with the Helm comm
 Before upgrade, you can check the configurable parameters with Helm charts.
 
 ```
-$ helm show values milvus/milvus
+$ helm show values zilliztech/milvus --version <current-chart-version>
 ```
 
 ### Start Milvus
 
 Configure and start Milvus by adding `--values` or `--set` in the command for upgrade.
 
+Milvus parameters, such as `dataCoord.enableCompaction`, are not chart values, and the chart does not use them when you pass them with `--set`. Put them under the `user.yaml` entry of `extraConfigFiles` in a values file instead. For instance, to upgrade the Milvus cluster with compaction disabled, save the following as `compaction.yaml`:
+
+```yaml
+extraConfigFiles:
+  user.yaml: |+
+    dataCoord:
+      enableCompaction: false
 ```
-# For instance, upgrade the Milvus cluster with compaction disabled
-$ helm upgrade my-release milvus/milvus --set dataCoord.enableCompaction=false
+
+If your release already sets `user.yaml` under `extraConfigFiles`, add those settings to `compaction.yaml` as well, because the new `user.yaml` replaces the earlier one. Then run the following command:
+
+```
+$ helm upgrade my-release zilliztech/milvus --version <current-chart-version> --reset-then-reuse-values -f compaction.yaml
 ```
 
 ## What's next
@@ -463,4 +485,4 @@ $ helm upgrade my-release milvus/milvus --set dataCoord.enableCompaction=false
   - Learn [Visualize Milvus Metrics in Grafana](visualize.md).
 
 - If you are looking for instructions on how to allocate resources:
-  - [Allocate Resources on Kubernetes](allocate.md#standalone)
+  - [Allocate Resources on Kubernetes](allocate.md)
