@@ -11,7 +11,7 @@ Milvus uses etcd for storing metadata. This topic introduces how to configure me
 
 This topic assumes that you have deployed Milvus Operator.
 
-<div class="alert note">See <a href="https://milvus.io/docs/v2.2.x/install_cluster-milvusoperator.md">Deploy Milvus Operator</a> for more information. </div>
+<div class="alert note">See <a href="install_cluster-milvusoperator.md">Deploy Milvus Operator</a> for more information. </div>
 
 You need to specify a configuration file for using Milvus Operator to start a Milvus cluster.
 
@@ -66,7 +66,7 @@ spec:
 The following example configures an internal etcd service.
 
 ```YAML
-apiVersion: milvus.io/v1alpha1
+apiVersion: milvus.io/v1beta1
 kind: Milvus
 metadata:
   name: my-release

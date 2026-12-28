@@ -43,11 +43,7 @@ standard (default)    k8s.io/minikube-hostpath     Delete           Immediate   
 You can install Milvus Operator with Helm or `kubectl` command. If you choose to use Helm, you can skip this step and proceed directly to <a href="install_cluster-milvusoperator.md#Install-Milvus-Operator">Install Milvus Operator</a>.
 </div>
 
-Milvus Operator uses [cert-manager](https://cert-manager.io/docs/installation/supported-releases/) to provide certificate for webhook server. Run the following command to install cert-manager.
-
-```
-$ kubectl apply -f https://github.com/jetstack/cert-manager/releases/download/v1.5.3/cert-manager.yaml
-```
+For Milvus Operator v{{var.milvus_operator_version}}, [cert-manager](https://cert-manager.io/docs/installation/kubectl/) is optional: the `kubectl` manifest of this version contains no webhook configuration, and its Helm chart sets `enableWebhook: false` and `cert-manager.enabled: false` by default. If you want to install cert-manager anyway, follow the [official cert-manager installation guide](https://cert-manager.io/docs/installation/kubectl/).
 
 If cert-manager is installed, you can see the following output.
 
@@ -100,7 +96,7 @@ validatingwebhookconfiguration.admissionregistration.k8s.io/cert-manager-webhook
 ```
 
 <div class="alert note">
-cert-manager version 1.13 or later is required.
+Choose a cert-manager release that supports the Kubernetes version of your cluster. See <a href="https://cert-manager.io/docs/releases/">Supported Releases</a> for compatibility details.
 </div>
 
 Run `$ kubectl get pods -n cert-manager` to check if cert-manager is running. You can see the following output if all the pods are running.
@@ -148,7 +144,7 @@ CRD Documentation can be found in https://github.com/zilliztech/milvus-operator/
 #### Install by `kubectl` command
 
 ```
-$ kubectl apply -f https://raw.githubusercontent.com/zilliztech/milvus-operator/main/deploy/manifests/deployment.yaml
+$ kubectl apply -f https://raw.githubusercontent.com/zilliztech/milvus-operator/v{{var.milvus_operator_version}}/deploy/manifests/deployment.yaml
 ```
 
 If Milvus Operator is installed, you can see the following output.

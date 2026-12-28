@@ -11,7 +11,7 @@ In Milvus 3.x, Woodpecker is the default message queue (see [Woodpecker](woodpec
 
 This topic assumes that you have deployed Milvus Operator.
 
-<div class="alert note">See <a href="https://milvus.io/docs/v2.2.x/install_cluster-milvusoperator.md">Deploy Milvus Operator</a> for more information. </div>
+<div class="alert note">See <a href="install_cluster-milvusoperator.md">Deploy Milvus Operator</a> for more information. </div>
 
 You need to specify a configuration file for using Milvus Operator to start a Milvus cluster.
 
@@ -106,14 +106,16 @@ Fields used to configure an external Pulsar service include:
 The following example configures an external Pulsar service.
 
 ```YAML
-apiVersion: milvus.io/v1alpha1
+apiVersion: milvus.io/v1beta1
 kind: Milvus
 metadata:
   name: my-release
   labels:
     app: milvus
 spec:
+  mode: cluster
   dependencies: # Optional
+    msgStreamType: "pulsar"
     pulsar: # Optional
       # Whether (=true) to use an existed external pulsar as specified in the field endpoints or 
       # (=false) create a new pulsar inside the same kubernetes cluster for milvus.
@@ -134,14 +136,16 @@ spec:
 The following example configures an internal Pulsar service.
 
 ```YAML
-apiVersion: milvus.io/v1alpha1
+apiVersion: milvus.io/v1beta1
 kind: Milvus
 metadata:
   name: my-release
   labels:
     app: milvus
 spec:
+  mode: cluster
   dependencies:
+    msgStreamType: "pulsar"
     pulsar:
       inCluster:
         values:
@@ -203,13 +207,14 @@ Fields used to configure an external Kafka service include:
 The following example configures an external Kafka service.
 
 ```yaml
-apiVersion: milvus.io/v1alpha1
+apiVersion: milvus.io/v1beta1
 kind: Milvus
 metadata:
   name: my-release
   labels:
     app: milvus
 spec:
+  mode: cluster
   config:
     kafka:
       # securityProtocol supports: PLAINTEXT, SSL, SASL_PLAINTEXT, SASL_SSL 
@@ -240,13 +245,14 @@ spec:
 The following example configures an internal Kafka service.
 
 ```yaml
-apiVersion: milvus.io/v1alpha1
+apiVersion: milvus.io/v1beta1
 kind: Milvus
 metadata:
   name: my-release
   labels:
     app: milvus
 spec: 
+  mode: cluster
   dependencies:
     msgStreamType: "kafka"
     kafka:
