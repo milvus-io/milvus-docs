@@ -67,6 +67,8 @@ To build an `HNSW_PRQ` index on a vector field in Milvus, use the `add_index()` 
 ```python
 from pymilvus import MilvusClient
 
+client = MilvusClient(uri="http://localhost:19530")
+
 # Prepare index building params
 index_params = MilvusClient.prepare_index_params()
 
@@ -81,7 +83,7 @@ index_params.add_index(
         "m": 384, 
         "nbits": 8,
         "nrq": 1,
-        "refine": true, # Whether to enable the refinement step
+        "refine": True, # Whether to enable the refinement step
         "refine_type": "SQ8" # Precision level of data used for refinement
     } # Index building params
 )
@@ -109,7 +111,7 @@ search_params = {
     }
 }
 
-res = MilvusClient.search(
+res = client.search(
     collection_name="your_collection_name", # Collection name
     anns_field="vector_field",  # Vector field name
     data=[[0.1, 0.2, 0.3, 0.4, 0.5]],  # Query vector
