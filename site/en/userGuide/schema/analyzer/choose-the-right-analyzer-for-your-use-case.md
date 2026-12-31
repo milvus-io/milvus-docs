@@ -884,7 +884,7 @@ Common issues to check:
 
 - **Missing tokens**: Important terms being filtered out
 
-For detailed usage, refer to [run_analyzer](https://milvus.io/api-reference/pymilvus/v2.6.x/MilvusClient/CollectionSchema/run_analyzer.md).
+For detailed usage, refer to [run_analyzer](https://milvus.io/api-reference/pymilvus/v2.6.x/MilvusClient/Collections/CollectionSchema/run_analyzer.md).
 
 ## Recommended configurations by use case
 
@@ -892,7 +892,7 @@ This section provides recommended tokenizer and filter configurations for common
 
 <div class="alert note">
 
-Before applying an analyzer to your collection, we recommend you use [`run_analyzer`](https://milvus.io/api-reference/pymilvus/v2.6.x/MilvusClient/CollectionSchema/run_analyzer.md) to test and validate text analysis performance.
+Before applying an analyzer to your collection, we recommend you use [`run_analyzer`](https://milvus.io/api-reference/pymilvus/v2.6.x/MilvusClient/Collections/CollectionSchema/run_analyzer.md) to test and validate text analysis performance.
 
 </div>
 
