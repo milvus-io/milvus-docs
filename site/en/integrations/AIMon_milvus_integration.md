@@ -474,7 +474,7 @@ This is a **baseline** LLM app quality score. You can also see the individual me
 
 Now, we will improve the quality score by adding in a vector DB. This will also help improve query latency compared to the previous approach.
 
-There are two main components we need to be aware of: Ingestion and RAG based Q&A. The ingestion pipeline processes the transcripts from the Meeting Bank dataset and stores it in the Milvus Vector database. The RAG Q&A pipeline processes a user query by first retrieving the relevant documents from the vector store. These documents will then be used as grounding documents for the LLM to generate its response. We leverage AIMon to calculate the quality score and continuously monitor the application for [hallucination](https://docs.aimon.ai/detectors/hallucination), , [instruction adherence](https://docs.aimon.ai/detectors/instruction_adherence),  [context relevance](https://docs.aimon.ai/checker-models/context_relevance). These are the same 3 metrics we used to define the `quality` score above.
+There are two main components we need to be aware of: Ingestion and RAG based Q&A. The ingestion pipeline processes the transcripts from the Meeting Bank dataset and stores it in the Milvus Vector database. The RAG Q&A pipeline processes a user query by first retrieving the relevant documents from the vector store. These documents will then be used as grounding documents for the LLM to generate its response. We leverage AIMon to calculate the quality score and continuously monitor the application for [hallucination](https://docs.aimon.ai/metrics/output-quality/groundedness), , [instruction adherence](https://docs.aimon.ai/metrics/output-quality/instruction_adherence),  [context relevance](https://docs.aimon.ai/metrics/rag-and-data/context_query_relevance). These are the same 3 metrics we used to define the `quality` score above.
 
 
 ![workflow](https://milvus-docs.s3.us-west-2.amazonaws.com/assets/aimon-workflow.png)
@@ -810,7 +810,7 @@ Notice that the overall quality score across all queries improved after using a 
 
 # 3. Add Re-ranking to your retrieval
 
-Now, we will add in AIMon's [domain adaptable re-ranker](https://docs.aimon.ai/retrieval#domain-adaptable-re-ranking) using AIMon's LlamaIndex [postprocessor re-rank integration](https://docs.llamaindex.ai/en/latest/examples/node_postprocessor/AIMonRerank/).
+Now, we will add in AIMon's [domain adaptable re-ranker](https://docs.aimon.ai/retrieval#domain-adaptable-re-ranking) using AIMon's LlamaIndex [postprocessor re-rank integration](https://docs.aimon.ai/integrations/LlamaIndex/Reranking).
 
 As shown in the figure below, reranking helps bubble up the most relevant documents to the top by using a more advanced Query-Document matching function. The unique feature of AIMon's re-ranker is the ability to customize it per domain. Similar to how you would prompt engineer an LLM, you can customize reranking performance per domain using the `task_definition` field. This state-of-the-art reranker runs at ultra low sub second latency (for a ~2k context) and its performance ranks in the top 5 of the MTEB reranking leaderboard.
 
@@ -937,7 +937,7 @@ In sum, as shown in the figure below, we demonstrated the following:
 * Further improved the quality score using AIMon's low-latency, domain adaptable re-ranker.
 * We also showed how retrieval relevance improves significantly by adding in AIMon's re-ranker.
 
-We encourage you to experiment with the different components shown in this notebook to further **increase the quality score**. One idea is to add your own definitions of quality using the `instructions` field in the instruction_adherence detector above. Another idea is to add another one of [AIMon's checker models](https://docs.aimon.ai/category/checker-models) as part of the quality metric calculation.
+We encourage you to experiment with the different components shown in this notebook to further **increase the quality score**. One idea is to add your own definitions of quality using the `instructions` field in the instruction_adherence detector above. Another idea is to add another one of [AIMon's checker models](https://docs.aimon.ai/metrics/overview) as part of the quality metric calculation.
 
 
 ```python
