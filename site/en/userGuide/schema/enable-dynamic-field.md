@@ -278,7 +278,8 @@ const res = await client.createCollection({
         data_type: DataType.FloatVector,
         type_params: {
           dim: '5',
-      }
+        },
+      },
    ],
    enable_dynamic_field: true
 });

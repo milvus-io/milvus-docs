@@ -118,7 +118,7 @@ Create a function to generate embeddings for a given video URL:
 
 ```python
 def generate_embedding(video_url):
-	"""
+    """
     Generate embeddings for a given video URL using the Twelve Labs API.
 
     This function creates an embedding task for the specified video URL using

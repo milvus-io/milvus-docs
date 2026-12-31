@@ -276,7 +276,7 @@ All code samples on this page are in PyMilvus {{var.milvus_python_sdk_real_versi
     You can drop a resource group that hold no query node (`limits.node_num = 0`) at any time. In this guide, resource group `rg` now has one query node. You need to change the configuration `limits.node_num` of resource group into zero first.
 
     ```python
-    resource_group = "rg
+    resource_group = "rg"
     try:
         milvus_client.update_resource_groups({
             resource_group: ResourceGroupConfig(

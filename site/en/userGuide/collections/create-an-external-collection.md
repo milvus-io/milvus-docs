@@ -46,12 +46,12 @@ from pymilvus import MilvusClient, DataType
 
 schema = MilvusClient.create_schema(
     external_source='s3://s3.<region-id>.amazonaws.com/<bucket>/',
-    external_spec='{
+    external_spec='''{
         "format": "parquet",
         "extfs": {
             ...
         }
-    }'
+    }'''
 )
 ```
 

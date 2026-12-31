@@ -76,7 +76,6 @@ milvus::CollectionSchemaPtr schema = std::make_shared<milvus::CollectionSchema>(
 
 ```javascript
 import { MilvusClient, DataType } from "@zilliz/milvus2-sdk-node";
-import { DataType } from "@zilliz/milvus2-sdk-node";
 
 const schema = []
 ```
