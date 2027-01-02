@@ -120,7 +120,7 @@ spec:
 
         deletionPolicy: Retain # Optional ("Delete", "Retain") default="Retain"
 
-        # When deletionPolicy="Delete" whether the PersistantVolumeClaim shoud be deleted when the storage is deleted
+        # When deletionPolicy="Delete" whether the PersistentVolumeClaim should be deleted when the storage is deleted
 
         pvcDeletion: false
 

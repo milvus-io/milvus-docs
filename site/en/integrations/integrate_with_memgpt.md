@@ -33,7 +33,7 @@ $ memgpt configure
 ```
 You just set the URI to the local file path, e.g. `~/.memgpt/milvus.db`, which will automatically invoke the local Milvus service instance through Milvus Lite.
 
-If you have large scale of data such as more than a million docs, we recommend setting up a more performant Milvus server on [docker or kubenetes](https://milvus.io/docs/quickstart.md).
+If you have large scale of data such as more than a million docs, we recommend setting up a more performant Milvus server on [Docker or Kubernetes](https://milvus.io/docs/quickstart.md).
 And in this case, your URI should be the server URI, e.g. `http://localhost:19530`.
 
 ## Creating an external data source

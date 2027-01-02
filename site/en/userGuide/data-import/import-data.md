@@ -428,7 +428,7 @@ The possible values are as follows:
 
 ## Constraints
 
-Before importing data, ensure that you have acknowledged the constaints in terms of the following Milvus behaviors:
+Before importing data, ensure that you have acknowledged the constraints in terms of the following Milvus behaviors:
 
 - Constraints regarding the Load behavior:
 
@@ -448,7 +448,7 @@ Before importing data, ensure that you have acknowledged the constaints in terms
 
     - Before the import job status is **Completed**, deletion is not guaranteed and may or may not succeed.
 
-    - Deletion after the job status is **Completed** is guaranted to succeed.
+    - Deletion after the job status is **Completed** is guaranteed to succeed.
 
 ## Recommendations
 

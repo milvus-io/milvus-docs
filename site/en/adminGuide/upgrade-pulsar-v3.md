@@ -90,7 +90,7 @@ If you have only a small number of collections in your working Milvus deployment
 
     ```
 
-3. Trigger the action of persisting all inserted data from Pulsar to Ojbect Storage​.
+3. Trigger the action of persisting all inserted data from Pulsar to Object Storage​.
 
     ```bash
     curl 127.0.0.1:9091/api/v1/collections \

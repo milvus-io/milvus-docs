@@ -112,7 +112,7 @@ $ sudo docker compose ps
 
 By default, the command lists only running containers. Check that the output lists the **milvus-etcd**, **milvus-minio**, and **milvus-standalone** containers, and that the `STATUS` column of each of them starts with `Up`.
 
-You can also access Milvus WebUI at `http://127.0.0.1:9091/webui/` to learn more about the your Milvus instance. For details, refer to [Milvus WebUI](milvus-webui.md).
+You can also access Milvus WebUI at `http://127.0.0.1:9091/webui/` to learn more about your Milvus instance. For details, refer to [Milvus WebUI](milvus-webui.md).
 
 To change the GPU devices that Milvus uses after it has started, edit the `device_ids` field under `deploy.resources.reservations.devices` of the `standalone` service in docker-compose.yml as shown in step 1, and then run the following command. Because the service configuration has changed, `docker compose up` stops and recreates the **milvus-standalone** container. For details, see [Run Docker Compose services with GPU access](https://docs.docker.com/compose/how-tos/gpu-support/).
 

@@ -87,7 +87,7 @@ print("Document ID:", documents[0].doc_id)
 
 ### Create an index across the data
 
-Now that we have a document, we can can create an index and insert the document. For the index we will use a MilvusVectorStore. MilvusVectorStore takes in a few arguments:
+Now that we have a document, we can create an index and insert the document. For the index we will use a MilvusVectorStore. MilvusVectorStore takes in a few arguments:
 
 #### basic args
 
@@ -99,7 +99,7 @@ Now that we have a document, we can can create an index and insert the document.
 #### scalar fields including doc id & text
 
 - `doc_id_field (str, optional)`: The name of the doc_id field for the collection. Defaults to DEFAULT_DOC_ID_KEY.
-- `text_key (str, optional)`: What key text is stored in in the passed collection. Used when bringing your own collection. Defaults to DEFAULT_TEXT_KEY.
+- `text_key (str, optional)`: What key text is stored in the passed collection. Used when bringing your own collection. Defaults to DEFAULT_TEXT_KEY.
 - `scalar_field_names (list, optional)`: The names of the extra scalar fields to be included in the collection schema.
 - `scalar_field_types (list, optional)`: The types of the extra scalar fields.
 

@@ -8,7 +8,7 @@ summary: "Milvus Standalone is a single-machine server deployment. All component
 
 Milvus Standalone is a single-machine server deployment. All components of Milvus Standalone are packed into a single [Docker image](install_standalone-docker.md), making deployment convenient. This topic describes how to scale a Milvus instance running in this mode.
 
-## Prerequsites
+## Prerequisites
 
 When deploying Milvus Standalone with [Docker](install_standalone-docker.md) or [Docker Compose](install_standalone-docker-compose.md), the deployment script (`standalone_embed.sh`) or configuration file (`docker-compose.yml`) creates several volumes and maps them to host directories to ensure data persistence. 
 

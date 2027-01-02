@@ -74,7 +74,7 @@ milvus-standalone   …       "/tini -- milvus run…"   standalone   2 minutes 
 
 The `PORTS` column can also list each published port with the IPv6 address `[::]`, for example `[::]:19530->19530/tcp`, because Docker publishes a port without a host address on both `0.0.0.0` and `[::]`.
 
-You can also access Milvus WebUI at `http://127.0.0.1:9091/webui/` to learn more about the your Milvus instance. For details, refer to [Milvus WebUI](milvus-webui.md).
+You can also access Milvus WebUI at `http://127.0.0.1:9091/webui/` to learn more about your Milvus instance. For details, refer to [Milvus WebUI](milvus-webui.md).
 
 To try the running server, follow the **Use an existing Milvus server** path in [Quickstart](quickstart.md) and connect to `http://localhost:19530`. Do not use the local `.db` connection block, which starts a separate Milvus Lite database.
 

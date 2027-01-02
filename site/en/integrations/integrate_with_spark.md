@@ -198,7 +198,7 @@ To resolve this, we introduce **mjson** data format to generate data that meets 
     }
     ```
 
-This will be improved in the future. We recommend using parquet format in spark-milvus intergration if your Milvus version is v2.3.7+ which supports bulkinsert with Parquet format. See [Demo](https://github.com/zilliztech/spark-milvus/blob/main/examples/src/main/scala/BulkInsertDemo.scala) on Github.
+This will be improved in the future. We recommend using parquet format in spark-milvus integration if your Milvus version is v2.3.7+ which supports bulkinsert with Parquet format. See [Demo](https://github.com/zilliztech/spark-milvus/blob/main/examples/src/main/scala/BulkInsertDemo.scala) on Github.
 
 ## MilvusUtils
 
@@ -324,7 +324,7 @@ In this demo, we will
 
 <div class="alert notes">
 
-The PCA model is a tranformation model that reduces the dimensionality of embedding vectors, which is a common operation in machine learning.
+The PCA model is a transformation model that reduces the dimensionality of embedding vectors, which is a common operation in machine learning.
 You can add any other processing operations, such as filtering, joining, or normalizing, to the transformation step.
 
 </div>

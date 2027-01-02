@@ -20,7 +20,7 @@ The following table compares the features of Milvus Web UI and Birdwatcher/Attu:
 | Target users | Maintainers, developers | Maintainers | Developers |
 | Installation | Built-in | Standalone tool | Standalone tool |
 | Dependencies | Milvus | Milvus / etcd | Milvus |
-| Primary Functionalities | Runtime environment, database/collection details, segments, channles, tasks, and slow query requests | Metadata inspection and Milvus API execution | Database management and operational tasks |
+| Primary Functionalities | Runtime environment, database/collection details, segments, channels, tasks, and slow query requests | Metadata inspection and Milvus API execution | Database management and operational tasks |
 | Available since | v2.5.0 | v2.0.0 | v0.1.8 |
 
 As of v2.5.0, you can access Milvus Web UI using the following URL on a running Milvus instance:
@@ -66,7 +66,7 @@ Milvus Web UI provides the following features:
 
 - [Tools](#Tools)
 
-    You can access the two built-in tools, pprof and Milvus data visualzation tool, from the Web UI.
+    You can access the two built-in tools, pprof and Milvus data visualization tool, from the Web UI.
 
 ## Home
 

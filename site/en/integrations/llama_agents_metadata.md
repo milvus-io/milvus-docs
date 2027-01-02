@@ -140,7 +140,7 @@ from llama_index.llms.ollama import Ollama
 Settings.llm = Ollama("mistral-nemo")
 ```
 
-## Instanciate Milvus and Load Data
+## Instantiate Milvus and Load Data
 
 [Milvus](https://milvus.io/) is a popular open-source vector database that powers AI applications with highly performant and scalable vector similarity search.
 
@@ -351,7 +351,7 @@ Based on the provided context, which pertains to Lyft's Risk Factors section in 
 - Risks related to attracting and retaining qualified drivers and riders.
 ```
 
-In this example, the system incorrectly provides information about Lyft instead of Uber, leading to a misleading response. It starts by saying that it doens't have the information but then just goes on and on.
+In this example, the system incorrectly provides information about Lyft instead of Uber, leading to a misleading response. It starts by saying that it doesn't have the information but then just goes on and on.
 
 ## Using an Agent to Extract Metadata Filters
 

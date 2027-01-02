@@ -47,7 +47,7 @@ A dependency is a program that another program relies on to work. Milvus' depend
 
 ## Dynamic schema
 
-Dynamic schema allows you to insert entities with new fields into a collection without modifying the existing schema. This means that you can insert data without knowing the full schema of a collection and can include fields that are not yet defined. You can enable this schema-free capability by enableing the dynamic field when creating a collection. For more information, refer to [Enable Dynamic Field](enable-dynamic-field.md).
+Dynamic schema allows you to insert entities with new fields into a collection without modifying the existing schema. This means that you can insert data without knowing the full schema of a collection and can include fields that are not yet defined. You can enable this schema-free capability by enabling the dynamic field when creating a collection. For more information, refer to [Enable Dynamic Field](enable-dynamic-field.md).
 
 ## Embeddings
 

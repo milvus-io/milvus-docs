@@ -16,7 +16,7 @@ In addition to dense + sparse hybrid search, hybrid strategies can also combine 
 
 LangChain Milvus integration provides a flexible way to implement hybrid search, it supports any number of vector fields, and any custom dense or sparse embedding models, which allows LangChain Milvus to flexibly adapt to various hybrid search usage scenarios, and at the same time compatible with other capabilities of LangChain.
 
-In this tutorial, we will start with the most common dense + sparse case, and then introduce any number of general hybrid search usage approachs.
+In this tutorial, we will start with the most common dense + sparse case, and then introduce any number of general hybrid search usage approaches.
 
 <div class="alert note">
 
