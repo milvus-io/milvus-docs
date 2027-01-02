@@ -23,7 +23,7 @@ $ wget https://github.com/milvus-io/pymilvus-assets/releases/download/imagedata/
 $ unzip -q -o reverse_image_search.zip
 ```
 
-## Prequisites
+## Prerequisites
 
 To run this notebook, you need to have the following dependencies installed:
 - pymilvus>=2.4.2

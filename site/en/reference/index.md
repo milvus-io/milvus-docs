@@ -253,7 +253,7 @@ From Milvus 2.5.4 onward, `SPARSE_WAND` is being deprecated. Instead, it is reco
 
 For vector similarity search applications that require perfect accuracy and depend on relatively small (million-scale) datasets, the FLAT index is a good choice. FLAT does not compress vectors, and is the only index that can guarantee exact search results. Results from FLAT can also be used as a point of comparison for results produced by other indexes that have less than 100% recall.
 
-FLAT is accurate because it takes an exhaustive approach to search, which means for each query the target input is compared to every set of vectors in a dataset. This makes FLAT the slowest index on our list, and poorly suited for querying massive vector data. There are no parameters required for the FLAT index in Milvus, and using it does not need extra index buidling.
+FLAT is accurate because it takes an exhaustive approach to search, which means for each query the target input is compared to every set of vectors in a dataset. This makes FLAT the slowest index on our list, and poorly suited for querying massive vector data. There are no parameters required for the FLAT index in Milvus, and using it does not need extra index building.
 
 - Search parameters
 
@@ -426,7 +426,7 @@ Combined with SQ, HNSW_SQ offers a controllable trade-off between index size and
 
 ### HNSW_PQ
 
-The basic idea of PQ is to split the vector into `m` sub-vectors, each of which will find 2^{*nbits*} centroids based on kmeans, and each sub-vector will select the nearest centroid as its approximate sub-vector. Then we record all the centriods, so each subvector can be encoded as `nbits`, and a floating vector of length `dim` can be encoded as *m ⋅ nbits* bits.
+The basic idea of PQ is to split the vector into `m` sub-vectors, each of which will find 2^{*nbits*} centroids based on kmeans, and each sub-vector will select the nearest centroid as its approximate sub-vector. Then we record all the centroids, so each subvector can be encoded as `nbits`, and a floating vector of length `dim` can be encoded as *m ⋅ nbits* bits.
 
 Combined with PQ, HNSW_PQ offers a controllable tradeoff between index size and accuracy, but it has a lower QPS value and a higher recall rate than HNSW_SQ for the same compression rate. Compared with HNSW_SQ, it takes longer to build the index.
 

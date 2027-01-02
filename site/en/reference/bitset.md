@@ -63,7 +63,7 @@ All entities are in the vector database when `ts` = 250. Therefore, the `filter_
 
 As for the deletion bitset `del_bitset`, the initial value is `[0, 0, 0, 0, 0, 0, 1, 1]`. However, entities 7 and 8 were not deleted until `ts` is 300. Therefore, when `ts` is 250, entities 7 and 8 are still valid. As a result, the `del_bitset` after Time Travel is `[0, 0, 0, 0, 0, 0, 0, 0]`. 
 
-Now we have two bitsets after Time Travel and attribute filtering: `filter_bitset` `[0, 1, 0, 1, 0, 1, 0, 1]` and `del_bitset` `[0, 0, 0, 0, 0, 0, 0, 0]`. Combine these two bitsets with the `OR` binary logic operator. The result_bitset is `[0, 1, 0, 1, 0, 1, 0, 1]`. That is to say, only entites [1, 3, 5, 7] will be computed in the following search or query stage.
+Now we have two bitsets after Time Travel and attribute filtering: `filter_bitset` `[0, 1, 0, 1, 0, 1, 0, 1]` and `del_bitset` `[0, 0, 0, 0, 0, 0, 0, 0]`. Combine these two bitsets with the `OR` binary logic operator. The result_bitset is `[0, 1, 0, 1, 0, 1, 0, 1]`. That is to say, only entities [1, 3, 5, 7] will be computed in the following search or query stage.
 
 ![Figure 2. Search with Time Travel = 250.](https://milvus-docs.s3.us-west-2.amazonaws.com/assets/bitset_2.jpg)
 

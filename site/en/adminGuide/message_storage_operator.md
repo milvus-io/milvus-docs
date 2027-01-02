@@ -34,7 +34,7 @@ There are also other limitations for specifying the message storage:
   - standalone mode: Woodpecker (default) > RocksMQ > Pulsar > Kafka
   - cluster mode: Woodpecker (default) > Pulsar > Kafka
 - The message storage cannot be changed while the Milvus system is running. 
-- Only Kafka 2.x or 3.x verison is supported.
+- Only Kafka 2.x or 3.x version is supported.
 - **Upgrade limitations**: {{fragments/mq_upgrade_limitation.md}}
 
 ## Configure RocksMQ

@@ -74,7 +74,7 @@ sudo docker inspect --format '{{.State.Health.Status}}' milvus-standalone
 
 Wait for `healthy` before following [Quickstart](quickstart.md). When using this server, connect the SDK to `http://localhost:19530`; a local `.db` URI starts Milvus Lite instead.
 
-You can access Milvus WebUI at `http://127.0.0.1:9091/webui/` to learn more about the your Milvus instance. For details, refer to [Milvus WebUI](milvus-webui.md).
+You can access Milvus WebUI at `http://127.0.0.1:9091/webui/` to learn more about your Milvus instance. For details, refer to [Milvus WebUI](milvus-webui.md).
 
 ## (Optional) Update Milvus configurations
 

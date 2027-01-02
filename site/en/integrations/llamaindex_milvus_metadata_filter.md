@@ -167,7 +167,7 @@ for node in result_nodes:
     
 
 
-### Multiple Metdata Filters
+### Multiple Metadata Filters
 
 You can also combine multiple metadata filters to create more complex queries. LlamaIndex supports both `AND` and `OR` conditions to combine filters. This allows for more precise and flexible retrieval of documents based on their metadata attributes.
 

@@ -26,7 +26,7 @@ Feast solves several common issues in this flow:
    available and needs to be precomputed from other data sources.
    * Feast manages deployment to a variety of online stores (e.g. Milvus, DynamoDB, Redis, Google Cloud Datastore) and 
      ensures necessary features are consistently _available_ and _freshly computed_ at inference time.
-2. **Vector Search:** Feast has built support for vector similarity search that is easily configured declaritively so users can focus on their application. Milvus provides powerful and efficient vector similarity search capabilities.
+2. **Vector Search:** Feast has built support for vector similarity search that is easily configured declaratively so users can focus on their application. Milvus provides powerful and efficient vector similarity search capabilities.
 3. **Richer structured data:** Along with vector search, users can query standard structured fields to inject into the LLM context for better user experiences.
 4. **Feature/Context and versioning:** Different teams within an organization are often unable to reuse 
    data across projects and services, resulting in duplicate application logic. Models have data dependencies that need 
@@ -143,7 +143,7 @@ These files work together to create a feature store that combines Milvus's vecto
 
 ## Inspect the Data
 
-The raw feature data we have in this demo is stored in a local parquet file. The dataset Wikipedia summaries of diferent cities. Let's inspect the data first.
+The raw feature data we have in this demo is stored in a local parquet file. The dataset contains Wikipedia summaries of different cities. Let's inspect the data first.
 
 
 ```python
@@ -255,7 +255,7 @@ display(df.head())
 
 After downloading the `feature_repo`, we need to run `feast apply` to register the feature views and entities defined in `example_repo.py`, and sets up **Milvus** as the online store tables. 
 
-Make sure you have nagivated to the `feature_repo` directory before running the command. 
+Make sure you have navigated to the `feature_repo` directory before running the command. 
 
 ```bash
 feast apply

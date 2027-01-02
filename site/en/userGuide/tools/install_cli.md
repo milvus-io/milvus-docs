@@ -27,7 +27,7 @@ pip install milvus-cli
 
 ## Install with Docker
 
-You can instal Milvus_CLI with docker.
+You can install Milvus_CLI with Docker.
 
 ### Prerequisites
 

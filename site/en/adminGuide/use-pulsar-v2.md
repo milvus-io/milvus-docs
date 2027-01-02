@@ -1,13 +1,13 @@
 ---
 id: use-pulsar-v2.md
 related_key: use pulsar v2 with milvus v2.5.x
-summary: Milvus recommands you to upgrade Pulsar to v3 for Milvus v2.5.x. However, if you prefer to use Pulsar v2, this article will guide you through the steps to continue using Pulsar v2 with Milvus v2.5.x.
+summary: Milvus recommends that you upgrade Pulsar to v3 for Milvus v2.5.x. However, if you prefer to use Pulsar v2, this article will guide you through the steps to continue using Pulsar v2 with Milvus v2.5.x.
 title: Use Pulsar v2 with Milvus v2.5.x
 ---
 
 # Use Pulsar v2 with Milvus v2.5.x
 
-Milvus recommands you to upgrade Pulsar to v3 for running Milvus v2.5.x. For details, refer to [Upgrade Pulsar](upgrade-pulsar-v3.md). However, if you prefer to use Pulsar v2 with Milvus v2.5.x, this article will guide you through the procedure for running Milvus v2.5.x with Pulsar v2.
+Milvus recommends that you upgrade Pulsar to v3 for running Milvus v2.5.x. For details, refer to [Upgrade Pulsar](upgrade-pulsar-v3.md). However, if you prefer to use Pulsar v2 with Milvus v2.5.x, this article will guide you through the procedure for running Milvus v2.5.x with Pulsar v2.
 
 If you already have a running Milvus instance and want to upgrade it to v2.5.x but continue using Pulsar v2, you can follow the steps on this page.
 
@@ -25,13 +25,13 @@ Once the upgrade is complete, you can continue using Pulsar v2 with your Milvus 
 
 Before the upgrade, ensure that
 
-- Your Helm version is above v3.12, and the latest version is recommanded.
+- Your Helm version is above v3.12, and the latest version is recommended.
 
   For more information, refer to [Install Helm](https://helm.sh/docs/intro/install/).
 
-- Your Kubernetes veresion is above v1.20.
+- Your Kubernetes version is above v1.20.
 
-Operations in this article assumes that:
+Operations in this article assume that:
 
 - Milvus has been installed in the `default` namespace.
 

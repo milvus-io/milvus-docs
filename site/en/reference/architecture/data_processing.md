@@ -26,7 +26,7 @@ The Streaming Node assigns a Timestamp Oracle (TSO) to each data packet to estab
 
 Meanwhile, the StreamingNode also asynchronously chops the committed WAL entries into discrete segments. There are two segment types:
 
-- **Growing segment**: any data that has not been presisted into the object storage.
+- **Growing segment**: any data that has not been persisted into the object storage.
 - **Sealed segment**: all data has been persisted into the object storage, the data of sealed segment is immutable.
 
 The transition of a growing segment into a sealed segment is called a flush. The Streaming Node triggers a flush as soon as it has ingested and written all available WAL entries for that segment—i.e., when there are no more pending records in the underlying write-ahead log—at which point the segment is finalized and made read-optimized.

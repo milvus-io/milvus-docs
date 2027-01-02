@@ -40,7 +40,7 @@ import os
 os.environ["OPENAI_API_KEY"] = "sk-xxxx"
 ```
 
-## Initalize Milvus
+## Initialize Milvus
 
 Import the packages and initialize the Milvus vector database instance.
 
@@ -57,7 +57,7 @@ vector_db = Milvus(
 )
 ```
 
-Specify the collection name and the uri and token(optinal) for your Milvus server.
+Specify the collection name and the uri and token (optional) for your Milvus server.
 
 <div class="alert note">
 

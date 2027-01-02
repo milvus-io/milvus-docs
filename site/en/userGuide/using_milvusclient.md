@@ -50,7 +50,7 @@ client = MilvusClient(
 
 With the MilvusClient created we can begin to insert data. Data is inserted in the form of a list of dictionaries where each dict corresponds to a row in the collection. Each dict must include values for all the columns in the collection, otherwise the insert will throw an exception.
 
-If the client was created on a collection that doesnt exist or overwrite is set to True, the first entry in the list of dicts will be used to construct the schema of the collection. All subsequent inserts will need to contain the same fields as the first dict. If no index parameteres were supplied at construction time, then a default HNSW index will be used to index the data. 
+If the client was created on a collection that doesn't exist or overwrite is set to True, the first entry in the list of dicts will be used to construct the schema of the collection. All subsequent inserts will need to contain the same fields as the first dict. If no index parameters were supplied at construction time, then a default HNSW index will be used to index the data. 
 
 ```python
 data = [
@@ -92,7 +92,7 @@ res = client.search_data(
 # ]]
 ```
 
-The search results will come in the form of a list of lists. For each search vector, you will recieve a list of dicts, with each dict containing the distance and the corresponding result data. If not all of the data is needed you can adjust what data is returned using the return_fields argument. 
+The search results will come in the form of a list of lists. For each search vector, you will receive a list of dicts, with each dict containing the distance and the corresponding result data. If not all of the data is needed you can adjust what data is returned using the return_fields argument. 
 
 ## Advanced
 

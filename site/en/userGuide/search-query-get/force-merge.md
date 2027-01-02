@@ -54,7 +54,7 @@ dataCoord:
     forceMerge:
       datanodeMemoryFactor: 4.0
                          # DataNode memory divided by this factor
-                         # determines the the largest segment
+                         # determines the largest segment
                          # size the system can allow.
       querynodeMemoryFactor: 4.0
                          # Minimum QueryNode memory divided by this

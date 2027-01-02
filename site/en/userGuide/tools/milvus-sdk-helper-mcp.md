@@ -41,7 +41,7 @@ Find your AI IDE, configure it with one click, and unlock a worry-free coding jo
 
 ## Cursor
 
-Go to: `Settings` -> `Cursor Settings` -> `Tools & Intergrations` -> `Add new global MCP server`
+Go to: `Settings` -> `Cursor Settings` -> `Tools & Integrations` -> `Add new global MCP server`
 
 ![Cursor Mcp Settings](https://milvus-docs.s3.us-west-2.amazonaws.com/assets/cursor-mcp-settings.png)
 

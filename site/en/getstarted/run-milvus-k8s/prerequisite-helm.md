@@ -40,7 +40,7 @@ minikube is required when running Kubernetes cluster locally. minikube requires 
 
 ### Additional disk requirements
 
-Disk performance is critical to etcd. It is highly recommended that you use local NVMe SSDs. Slower disk reponse may cause frequent cluster elections that will eventually degrade the etcd service.
+Disk performance is critical to etcd. It is highly recommended that you use local NVMe SSDs. Slower disk response may cause frequent cluster elections that will eventually degrade the etcd service.
 
 To test if your disk is qualified, use [fio](https://github.com/axboe/fio).
 
@@ -84,7 +84,7 @@ Ensure that you can access the K8s cluster via `kubectl`. If you have not instal
 ## What's next
 
 - If your hardware and software meet the requirements, you can:
-  - [Run Milvus in Kubernets with Milvus Operator](install_cluster-milvusoperator.md)
+  - [Run Milvus in Kubernetes with Milvus Operator](install_cluster-milvusoperator.md)
   - [Run Milvus in Kubernetes with Helm](install_cluster-helm.md)
 
 - See [System Configuration](system_configuration.md) for parameters you can set while installing Milvus.

@@ -34,7 +34,7 @@ This page provides a list of tutorials for you to interact with Milvus and third
 | [Milvus Integration with OpenAI Agents: A Step-by-Step Guide](openai_agents_milvus.md) | Agents | Milvus, OpenAI |
 | [RAG Evaluation with Ragas and Milvus](integrate_with_ragas.md) | Evaluation | Milvus, Ragas |
 | [Evaluation with DeepEval](evaluation_with_deepeval.md) | Evaluation & Observability | Milvus, DeepEval |
-| [Evaluation with Arize Pheonix](evaluation_with_phoenix.md) | Evaluation & Observability | Milvus, Arize Pheonix |
+| [Evaluation with Arize Phoenix](evaluation_with_phoenix.md) | Evaluation & Observability | Milvus, Arize Phoenix |
 | [Milvus in Langfuse](integrate_with_langfuse.md) | Observability | Milvus, Langfuse |
 | [Semantic Search with Milvus and OpenAI](integrate_with_openai.md) | Semantic Search | Milvus, OpenAI |
 | [Question Answering Using Milvus and Cohere](integrate_with_cohere.md) | Semantic Search | Milvus, Cohere |
